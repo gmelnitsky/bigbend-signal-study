@@ -1,0 +1,25 @@
+{
+ "name": "formula-optimum-standin",
+ "source": "stand-in for Michael+Noah: formula model, multistart SLSQP (formula.py)",
+ "C": 124.835,
+ "lights": {
+  "051": {
+   "g_main": 36.073,
+   "offset_s": 0.0
+  },
+  "040": {
+   "g_main": 53.31,
+   "offset_s": 50.709
+  },
+  "063": {
+   "g_main": 70.44,
+   "offset_s": 98.715
+  },
+  "034": {
+   "g_main": 59.109,
+   "offset_s": 47.221
+  }
+ },
+ "L_s": 24.25,
+ "notes": "formula delay 114.22 veh-h/h; 27 successful starts; distinct optima [114.22, 114.23, 116.4, 116.87, 124.5, 124.54, 124.56, 128.89]"
+}

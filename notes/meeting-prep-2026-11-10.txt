@@ -1,0 +1,425 @@
+Traffic Light Timing — Meeting Prep &
+Problem Model
+CSE 5403 final project · ​Nov 10, 2026 · ​@Michael
+TL;DR
+What we're building: a tool that picks the timing for a row of traffic lights on one busy
+road so cars wait as little as possible in total.
+What it decides: how long each full light cycle is, how much green each direction gets,
+and how the lights are staggered so cars can ride a "green wave."
+Why it fits CSE 5403: the waiting-time formula is curved (nonlinear), and the
+staggering part creates many "fake best answers" (nonconvex), so it is a real nonlinear
+optimization problem, not a toy.
+How we'll prove it works: solve it with a math model, then drop the timing into SUMO
+(a free traffic simulator) and compare against (a) today's timing and (b) a simple
+equal-split plan.
+Good news: a working prototype on a made-up 4-light road already runs (results
+below). Tomorrow is mainly about agreeing on the model and splitting up work.
+The problem in plain English
+Picture a main road (say east–west) with several traffic lights in a row. Each light also
+serves a side street (north–south).
+  Side St 1      Side St 2      Side St 3      Side St 4
+      |              |              |              |
+======[1]====300m====[2]====450m====[3]====250m====[4]======  Main road
+      |              |              |              |
+Every light repeats the same pattern over and over:
+1. Main road gets green.
+2. A few seconds of yellow / all-red ("lost time").
+3. Side street gets green.
+4. Lost time again, then repeat.
+Three knobs control the whole road:
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 1 of 12
+
+Cycle length — how long one full pattern takes (e.g., 90 seconds). All lights share the
+same cycle, otherwise a green wave can't line up.
+Green split — at each light, how the cycle is shared between main road and side
+street.
+Offset — how many seconds each light's green starts after the first light's green. This
+is the "green wave" knob: if light 2 turns green right when cars from light 1 arrive, they
+don't stop.
+Goal: choose these knobs to make the total waiting time of all cars (main road + side
+streets, both directions) as small as possible.
+The tension that makes it interesting:
+More green for the main road means longer waits on side streets.
+Longer cycles waste less time on yellows but make everyone wait longer at red.
+An offset that gives eastbound cars a perfect green wave can make westbound cars
+hit every red.
+The math model
+Inputs (the data we collect)
+N lights in a row, numbered i = 1 … N.
+Distance between light i and i+1, and the speed limit → travel time τᵢ (seconds).
+For each light and each direction a ∈ {EB, WB, NB, SB}:
+qᵢₐ = arrival rate (cars per second; counts per hour ÷ 3600)
+sᵢₐ = saturation flow = max cars per second that can drive through on green
+(about 1800 cars/hour per lane is the textbook number)
+L = lost time per cycle (yellows + all-reds, about 4 s per phase → 8 s for two phases).
+p = share of main-road cars that arrive in a bunch ("platoon") from the previous light,
+e.g. 0.8.
+Decision variables (what the optimizer picks)
+C = cycle length, shared by all lights (seconds).
+gᵢ = main-road green at light i (seconds). Side-street green is whatever is left: C − L −
+gᵢ.
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 2 of 12
+
+ωᵢ = offset of light i as a fraction of the cycle (0 to 1). Actual offset θᵢ = ωᵢ · C. Light 1 is
+the reference, so ω₁ = 0.
+For 4 lights that is 1 + 4 + 3 = 8 variables. Writing offsets as a fraction of the cycle keeps
+every variable inside a simple box, which solvers like.
+Piece 1 — Webster's delay (random arrivals)
+For one approach with green ratio λ = g / C and "how full" ratio x = q / (λ s), Webster (1958)
+says the average wait per car is:
+d_W = \underbrace{\frac{C(1-\lambda)^2}{2(1-\lambda x)}}_{\text{waiting for 
+red to end}} + \underbrace{\frac{x^2}{2q(1-x)}}_{\text{extra wait when nearly 
+full}}
+First term: cars that show up during red wait for it to end.
+Second term: blows up as x → 1 (road nearly at capacity). This is the "grows steeply
+near capacity" part from our proposal.
+Webster also has a small third correction term (usually 5–15%). We drop it to keep
+things simple; worth saying so in the report.
+We use plain Webster for side streets and for cars entering the corridor at each end.
+Piece 2 — Platoon delay (this is where offsets matter)
+Webster assumes cars arrive randomly. On a corridor they don't: they leave light i in a
+bunch during its green and reach light i+1 about τᵢ seconds later. So:
+Eastbound bunch arrives at light i+1 this many seconds after its green starts:
+\phi^{EB}_{i+1} = (\theta_i + \tau_i - \theta_{i+1}) \bmod C
+Westbound is the mirror image: φ = (θᵢ₊₁ + τᵢ − θᵢ) mod C at light i.
+Assume the bunch is spread evenly over the upstream green (g of the upstream light).
+A car arriving t seconds into the downstream cycle waits w(t) = 0 if the light is green,
+otherwise until the next green:
+w(t) = \begin{cases} 0 & t \bmod C < g_{\text{down}} \\ C - (t \bmod C) & 
+\text{otherwise} \end{cases}
+\qquad
+d_P(\phi) = \frac{1}{g_{\text{up}}} \int_{\phi}^{\phi + g_{\text{up}}} w(t)\, 
+dt
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 3 of 12
+
+The integral has a simple closed form (piecewise quadratic), so it is fast to compute.
+Sanity check: if cars arrived spread over the whole cycle instead of a bunch, d_P
+becomes C(1−λ)²/2, which is exactly Webster's first term at low traffic. Good sign the
+two pieces agree.
+Main-road delay at a downstream light mixes the two:
+d_{\text{main}} = (1-p)\, d_{\text{uniform}} + p\, d_P(\phi) + 
+d_{\text{overflow}}
+Objective
+Total waiting time of every car, every direction, every light (car-hours per hour):
+\min_{C,\ g,\ \omega} \; \sum_{i=1}^{N} \sum_{a \in \{EB,WB,NB,SB\}} q_{ia} 
+\, d_{ia}(C, g, \omega)
+Constraints
+\begin{aligned}
+& C_{\min} \le C \le C_{\max} && \text{(e.g. 60 to 150 s)} \\
+& g_i \ge g_{\min}, \quad C - L - g_i \ge g_{\min} && \text{(enough time for 
+pedestrians to cross)} \\
+& q_{ia} \, C \le x_{\max} \, s_{ia} \, g_{ia} && \text{(no approach over } 
+x_{\max} = 0.9 \text{ full)} \\
+& 0 \le \omega_i < 1, \quad \omega_1 = 0 && \text{(offsets)}
+\end{aligned}
+Nice detail: the capacity constraint looks nonlinear (x = qC / sg) but multiplying out
+gives a linear constraint. Good point for the report.
+Without it, Webster's formula divides by zero or goes negative, so it also keeps the
+model well-defined.
+Why it's nonlinear and nonconvex (why it fits the class)
+Nonlinear: Webster's formula has squares and divisions. As a road fills up (x → 1),
+delay shoots up instead of growing in a straight line.
+Nonconvex: offsets wrap around the cycle (60 s past green is the same as 0 s on a 60
+s cycle). Anything that repeats like that has many valleys, so a solver can get stuck in a
+"pretty good" answer that isn't the best.
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 4 of 12
+
+Two directions fight each other: a green wave for eastbound usually hurts
+westbound, so there's no single obvious answer.
+Not perfectly smooth: the platoon delay has corners (when the bunch starts to clip
+the red), which matters for gradient-based solvers.
+Evidence from the prototype: 30 random starting points with a standard solver ended at
+about 6 clearly different answers, ranging from 56.5 to 62.3 vehicle-hours of delay per
+hour. The chart walks in a straight line between the best answer and a worse one. In a
+convex problem the curve could never rise above the dashed line; here it bulges well
+above it.
+Interesting detail: every answer picked the same cycle length (68.2 s), and green
+splits moved only a few seconds. The offsets are what changed most. So the "hard"
+part of the problem is the offsets, which suggests the two-stage idea in the
+comparison section.
+Prototype results (made-up 4-light corridor)
+Setup (all numbers invented to look like rush hour; swap in real counts later):
+4 lights, 300 m / 450 m / 250 m apart, 30 mph (13.4 m/s).
+Main road: 1,040–1,380 cars/hour per direction, 2 lanes. Side streets: 270–740
+cars/hour, 1 lane.
+Prototype run on the made-up 4-light corridor (signal_opt.py), 26 points along the path
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 5 of 12
+
+Lost time 8 s, min green 10 s, cycle 60–150 s, no approach over 90% full, 80% of main-
+road cars arrive in bunches.
+Code: Python + SciPy, about 250 lines (signal_opt.py, shared in chat).
+Timing plans compared (lower delay is better)
+What this tells us:
+Coordinating offsets is where most of the win is (75.8 → 56.5).
+The model picks a shorter cycle than Webster's recipe. Shorter cycles help green
+waves on short blocks.
+Big caveat: these delays are the model grading its own homework. The real test is
+SUMO, which doesn't share our model's assumptions. Expect the gap to shrink there.
+Solvers compared (all found the same best answer, 56.5)
+Plan
+Cycle
+(s)
+Offsets
+used?
+Total delay (veh-h
+per hour)
+vs equal
+split
+Equal split (each direction gets
+half)
+90
+No
+96.9
+—
+Webster's classic recipe, each
+light on its own
+82.7
+No
+82.3
+−15%
+Our model, cycle + splits only
+68.2
+No
+75.8
+−22%
+Our full model (cycle + splits +
+offsets)
+68.2
+Yes
+56.5
+−42%
+Solver
+Time
+Notes
+SLSQP (gradient-based) from 30
+random starts
+2.3 s
+Only 8 of 30 starts reached the best
+answer; the rest got stuck in about 5 other
+valleys
+Differential evolution (global, no
+gradients)
+9.5 s
+~37,000 delay evaluations; reliable but
+slowest
+Two-stage with traffic know-how
+0.7 s
+Solve cycle + splits first, start offsets at a
+green wave, then polish everything
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 6 of 12
+
+Times are on a cloud test machine; only the relative speed matters.
+Bug-turned-idea: a few starts got stuck with an offset sitting exactly at 0 or at the full
+cycle. Those are the same offset (it wraps around), but the solver treats them as walls.
+Letting offsets move freely and wrapping them inside the formula should remove these
+fake answers. That's a small, well-motivated solver customization we can report.
+Model and solver comparison plan (a course requirement)
+The project description says Applications projects must do at least one of: compare
+models, customize a solver, or use domain knowledge to speed things up. We can cover
+two cheaply.
+Study 1 — Compare models: formula vs. simulator
+The story for the report: how much accuracy do we buy with how much extra compute?
+If Model A's plan is nearly as good in SUMO as Model B's plan, the cheap model wins.
+Model A: Webster + platoon
+formula (ours)
+Model B: Simulation-based
+What "delay"
+means
+Our equations
+Delay measured by running SUMO
+Time per
+evaluation
+Under a millisecond
+Several seconds per SUMO run
+Solver
+SLSQP, differential evolution
+Derivative-free (e.g., Nelder–Mead
+or a small differential evolution
+budget), started from Model A's
+answer
+Strength
+Fast, gives gradients, easy to
+explain
+Captures queues spilling back,
+turning cars, real car-following
+behavior
+Weakness
+Assumes things (no queue
+spillback, even platoons)
+Slow, noisy (random seeds), no
+gradients
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 7 of 12
+
+Study 2 — Use traffic know-how to solve faster
+The prototype already shows this: solving cycle + splits first (smooth part), then
+starting offsets at a green wave, found the best answer about 3× faster than random
+restarts and 13× faster than differential evolution.
+On the real corridor we report: success rate, time, and final delay for each strategy.
+Baselines we compare against
+1. Current timing on the street (from the city, or approximated from a published study).
+2. Equal split (the plan from our proposal).
+3. Webster's classic recipe per light, no coordination.
+4. SUMO's built-in helper tools: one adjusts green splits to the traffic, another adjusts
+offsets to create green waves (SUMO traffic light docs). A free "industry-style"
+baseline.
+What we measure in SUMO
+Total delay (main goal), number of stops, average travel time end-to-end in each
+direction, longest queue.
+Run each plan with several random seeds and report the average, since SUMO results
+vary run to run.
+Data plan: corridor, counts, SUMO
+Strong candidate: Hampton Avenue (south St. Louis)
+A 2019 traffic study for the City already did a lot of our data work (Hampton Corridor
+Traffic Study):
+7 signalized intersections from Chippewa St. to Gravois Ave.; 6 run on the City's
+coordinated system (Gravois is run by MoDOT).
+Peak-hour turning-movement counts for AM (7:15–8:15) and PM (4:30–5:30), counted
+Feb–Mar 2019 (Figure 6 and Appendix A).
+Posted speed 35 mph; PM cycle length noted as 140 s.
+Delay and level of service per intersection from traffic software (Appendix E). This
+gives us a ready-made "current conditions" number to check SUMO against.
+Gaps we'd fill ourselves:
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 8 of 12
+
+Green splits and offsets aren't in the report → ask the City's Traffic and Lighting
+Division, or approximate (time a few cycles with a phone stopwatch).
+Distances between lights → measure on Google Maps / OpenStreetMap.
+Counts are from 2019 and the study proposed a lane reduction ("road diet") → check
+current lane layout on street view before building the network.
+Backup: a corridor near campus, counted ourselves
+Pick 3–5 lights in a row. Five people = one person per intersection for one rush hour,
+tallying cars per direction in 15-minute blocks.
+Also time each light's green/red with a stopwatch to get today's timing.
+More fun and more "ours," but more effort and only one day of data.
+Other data sources
+MoDOT Data Zone: interactive daily-traffic map by direction with hourly breakdowns,
+mostly for state routes.
+St. Louis Regional Data Exchange has traffic count datasets for St. Louis County and
+St. Charles County.
+City Traffic and Lighting Division (for current signal timing): (314) 647-3111 (contact
+page).
+SUMO setup (validation)
+1. Export the corridor from OpenStreetMap into SUMO (its web wizard tool does this).
+2. Clean up lanes and turn bays to match street view.
+3. Generate cars from our hourly counts.
+4. Write each timing plan as a SUMO traffic-light program: phase durations + an offset
+per light (format docs). Our optimizer's output maps straight onto this.
+5. Run every plan with several random seeds, collect delay and stops.
+Tomorrow's meeting
+Agenda (about 45 min)
+1. Walk through the model (10 min): the three knobs, the delay formula, the constraints.
+Make sure everyone can explain it in one sentence.
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 9 of 12
+
+2. Show the prototype (5 min): the plan comparison table and the nonconvexity chart.
+3. Make the decisions below (15 min).
+4. Split the work (10 min).
+5. Set the next check-in (5 min).
+Decisions to make
+Suggested task split (5 people)
+Corridor: Hampton Ave (data already exists) or a corridor near campus that we count
+ourselves?
+Time period: AM peak, PM peak, or both? (Both = two experiments for almost no extra
+work.)
+Scope of v1: two phases per light (main / side) only, or also left-turn arrows? Suggest
+two phases first, left turns as "future work."
+Objective: total delay only, or delay + number of stops? Suggest delay only for v1.
+Which comparison studies: suggest both Study 1 (formula vs. simulator) and Study 2
+(know-how speed-up).
+Who emails the City about current signal timing, and by when?
+Role
+What they do
+Report sections
+Background & related
+work (Ross)
+Literature on signal timing (Webster,
+TRANSYT, MAXBAND, simulation
+methods)
+Intro, Related work
+Data lead
+Corridor numbers: counts, distances,
+speeds, current timing; contact the
+City
+Problem setup, data
+tables
+Model & optimizer
+Extend the prototype to real data;
+sensitivity tests (platoon share p,
+Webster's 3rd term)
+Technical details
+SUMO lead
+Build the corridor network, load
+counts, turn any timing plan into a
+SUMO program, run seeds
+Experimental setup
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 10 of 12
+
+Everyone writes their part of "Contributions of team members" (the project description
+warns this affects everyone's grade).
+Timeline (presentation could be as early as Nov 24)
+1. Nov 11–17: pick corridor, collect data, build the SUMO network, prototype runs on real
+numbers.
+2. Nov 18–23: SUMO validation of all plans; first comparison results; draft slides.
+3. Nov 24 – Dec 3: present (15–20 min, exact slot TBD); finish Study 1 (simulator-in-the-
+loop).
+4. Dec 4–12: write the 8–12 page report; README so the TA can rerun everything.
+5. Dec 13, 11:59 pm: submit report on Canvas + email code package to the TA, cc all group
+members. No extensions.
+Open questions for the group
+Do we have current signal timing anywhere, or do we need to approximate it?
+Python + SciPy for the optimizer, or does anyone prefer AMPL/MATLAB (both
+mentioned in the course)?
+Is anyone already familiar with SUMO? If not, whoever takes it should start the
+tutorial this week.
+Related work and sources
+Starting points for the related-work section
+Webster (1958), "Traffic Signal Settings," Road Research Technical Paper No. 39. The
+delay formula and optimal-cycle rule we build on. Good plain summary of the formula
+and its terms: Akgüngör, analytical delay models.
+Allsop (1971), delay-minimizing settings for a single junction. Improves on Webster's
+recipe by directly minimizing estimated delay, i.e. an early nonlinear optimization of
+one intersection (listing).
+Role
+What they do
+Report sections
+Experiments & integration
+Run all comparisons, make the tables
+and charts, assemble slides and
+report
+Results, Discussion
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 11 of 12
+
+Robertson (1969), TRANSYT. The classic corridor/network tool: models platoons
+moving between lights and minimizes delay + stops. Closest relative of our Piece 2
+(reference list).
+Little, Kelson & Gartner (1981), MAXBAND. The other classic approach: instead of
+minimizing delay, maximize the width of the "green wave" in both directions, solved as
+a mixed-integer linear program (TRID record). Nice contrast: linear + integer vs. our
+continuous + nonlinear.
+Survey: A Survey on Traffic Signal Control Methods (arXiv 1904.08117), covers classic
+methods through reinforcement learning.
+SUMO: Lopez et al. (2018), "Microscopic Traffic Simulation using SUMO," IEEE ITSC
+(record); traffic light docs.
+Data sources
+Hampton Corridor Traffic Study (2019)
+MoDOT Data Zone traffic maps
+St. Louis Regional Data Exchange — traffic counts
+City of St. Louis Traffic and Lighting Division contact
+Course requirements this plan covers
+a) Well-defined problem ✓ · b) survey existing models ✓ (above) · c) our own model ✓ ·
+d) existing solver (SciPy) ✓ · e) verify with real data (SUMO + St. Louis counts) — next
+step.
+Required extra study: model comparison (Study 1) + domain knowledge (Study 2).
+Traffic Light Timing — Meeting Prep & Problem Model
+Page 12 of 12

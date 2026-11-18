@@ -1,0 +1,120 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Website Walkthrough</title>
+<style>
+@page { size: letter; margin: 0.65in 0.75in; }
+html,body{margin:0}
+body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.45;color:#000;background:#fff}
+h1{font-size:21pt;margin:0 0 2px;text-align:center} .sub{text-align:center;color:#333;margin:0 0 16px}
+h2{font-size:14.5pt;margin:20px 0 6px;border-bottom:1.5px solid #000;padding-bottom:2px;page-break-after:avoid}
+p{margin:4px 0 7px}
+.lbl{font-weight:700}
+.box{border:1.2px solid #000;padding:9px 12px;margin:10px 0}
+.take{border-left:3px solid #000;padding:3px 0 3px 10px;margin:8px 0 4px}
+.words{font-size:11pt;color:#222;margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:11pt;margin:6px 0}
+th,td{border-bottom:1px solid #aaa;padding:4px 6px;text-align:left;vertical-align:top}
+thead th{border-top:1.4px solid #000;border-bottom:1px solid #000}
+ol,ul{margin:4px 0;padding-left:22px} li{margin:3px 0}
+.pb{page-break-before:always}
+</style></head><body>
+
+<h1>The Project Website, Explained</h1>
+<p class="sub">A plain-English walk through <b>bigbend-signal-study.pages.dev</b>, section by section, for someone who has never seen the project</p>
+
+<h2>The story in one minute</h2>
+<p>Everyone has sat at a red light on an empty cross street and wondered who decided the timing. Our class project asks: <b>could the four traffic lights on Big Bend Boulevard, next to WashU, be timed better, so drivers wait less at evening rush hour?</b></p>
+<p>The group split the work. Two members write the <b>math</b>: a formula that estimates how long drivers wait under any timing, and a program that searches for the timing with the least waiting. My partner and I make it <b>real</b>: we got the County's actual traffic numbers and light settings, built a <b>computer simulation of the street</b>, and used it to test every proposed timing before trusting it.</p>
+<p>The website is our progress report to the rest of the group. Nothing on it is typed by hand: the tables and charts are produced by our programs straight from the real data.</p>
+<div class="box"><b>Where things stand:</b> we have the real data, the simulation works and matches real traffic, and our tests suggest smarter timing could cut rush-hour waiting by about a third. The written report and the group's final math program are still to come.</div>
+
+<h2>Top of the page: title and summary</h2>
+<p><span class="lbl">In plain words:</span> the title, the class, and one paragraph with the headline numbers.</p>
+<p><span class="lbl">The key number:</span> delay is measured as the <b>total extra time all drivers lose at the lights during the rush hour</b>. With today's County timing, drivers on this stretch collectively lose about <b>251 hours</b> in that one hour. With the best timing we found, about <b>170 hours</b>.</p>
+<p class="words"><b>Word you'll see:</b> "veh-h/h" is just that total: hours lost, per hour of rush.</p>
+
+<h2>§1 Where and when</h2>
+<p><span class="lbl">In plain words:</span> a street map with our four intersections numbered (Forest Park Pkwy, Forsyth, Wydown, Clayton Rd), a simple diagram of how many cars arrive at each, and a small table of the distances between lights.</p>
+<p><span class="lbl">What we did:</span> picked a stretch with good data (the County had records for all four lights) and one hour to study, <b>weekday 5–6 PM</b>, the evening rush.</p>
+<p><span class="lbl">Why it matters:</span> lights close together affect each other. If the second light turns green just as cars from the first arrive, they sail through: a "green wave". The distances tell us how long cars take between lights, which is what green waves are built from.</p>
+
+<h2>§2 The data</h2>
+<p><span class="lbl">In plain words:</span> three tables: where our information came from, how many cars come from each direction and where they turn, and how the County currently times each light.</p>
+<p><span class="lbl">What we did:</span> we emailed St. Louis County, and they sent one document per light with two things:</p>
+<ul>
+<li><b>The light's settings</b>: how long each green, yellow and red lasts at rush hour, and how the four lights are coordinated. All four repeat a <b>2-minute cycle</b>.</li>
+<li><b>Traffic counts</b>: people stood at each intersection and counted every car, noting where it came from and whether it turned left, went straight or turned right.</li>
+</ul>
+<p>Two of the count sheets were scanned photos, so we typed the numbers in. A program then <b>re-added every row and column and compared them with the totals printed on the sheets</b>; everything matched. We also used state road records (lanes, speed limits) and map data.</p>
+<p><span class="lbl">Why it matters:</span> real data was the biggest risk in the project. Without it, everything would rest on guesses. Every number is labelled as <b>measured</b> (from a real source), <b>derived</b> (calculated from measured numbers) or <b>assumed</b> (a standard textbook value, where nothing was measured).</p>
+<p class="words"><b>Words you'll see:</b> <b>NB/SB/EB/WB</b> = northbound, southbound, eastbound, westbound. <b>L/T/R</b> = share turning left / going straight / turning right. <b>Cycle</b> = one full round of a light. <b>Offset</b> = how the lights' cycles are staggered relative to each other.</p>
+
+<div class="pb"></div>
+<h2>§3 How we did it</h2>
+<p><span class="lbl">In plain words:</span> the steps our programs follow (3.1), a one-line description of the math (3.2), and how the simulation is set up (3.3).</p>
+<p><span class="lbl">The workflow, like an assembly line:</span></p>
+<ol>
+<li><b>Read the County documents</b> and check every number.</li>
+<li><b>Organize everything into one master data file</b>, each number labelled with its source.</li>
+<li><b>Hand the math team</b> the numbers they need.</li>
+<li><b>Build a virtual copy of the street</b>: the four intersections, their lanes and turn lanes, the distances, the speed limits.</li>
+<li><b>Fill it with virtual traffic</b> matching the real counts: the same number of cars, turning the same ways.</li>
+<li><b>Prepare the light timings to test</b>: today's County timing, a few textbook methods, and the math team's best timing.</li>
+<li><b>Run each timing in the simulation</b> and measure the waiting.</li>
+<li><b>Check the simulation against the real counts.</b></li>
+<li><b>Produce the tables, charts and this website.</b></li>
+</ol>
+<p>The whole line reruns with <b>one command</b>, in about two minutes. If new data arrives, we drop it in and press go. The course also requires that the grader can rerun our work, and this is how.</p>
+<p><span class="lbl">The simulation:</span> we use free software called <b>SUMO</b>. Think of it as a <b>flight simulator for traffic</b>: thousands of individual virtual cars drive the street, stop at reds, queue, turn and accelerate. Because each run has a bit of randomness (exactly when each car shows up), we run every timing <b>10 times and average</b>, like rolling dice several times instead of trusting one roll. Each run plays 15 minutes to fill the road, then measures one full hour.</p>
+<p><span class="lbl">Realistic touches:</span> the virtual lights follow the County's actual programs, including left-turn arrows; right turn on red is allowed; and a few cars join or leave between intersections, standing in for side streets and driveways.</p>
+
+<h2>§4 Can we trust the simulation?</h2>
+<p><span class="lbl">In plain words:</span> a table comparing how many cars the simulation sends through each point with how many the County actually counted.</p>
+<p><span class="lbl">What we did:</span> like checking a weather model against yesterday's real weather, we checked the virtual street against the real one. The important checks are the six points <b>between</b> lights, where the simulation has to produce the right traffic on its own.</p>
+<div class="take"><b>Result:</b> all six match within the standard traffic-engineering tolerance (the "GEH" score is under 5). The virtual street behaves like the real one, which is why its results are believable.</div>
+
+<h2>§5 Results: which timing works best?</h2>
+<p><span class="lbl">In plain words:</span> every timing we tested, ranked by how much waiting it causes, with a bar chart.</p>
+<table><thead><tr><th>Timing tested</th><th>In plain words</th><th>Hours lost</th></tr></thead><tbody>
+<tr><td>Searched in the simulation</td><td>The computer tried many timings directly in the virtual street and kept the best</td><td>170</td></tr>
+<tr><td>Math team's best</td><td>The best timing according to the math (currently my version of their method)</td><td>179</td></tr>
+<tr><td>Simulation software's own tool</td><td>SUMO's built-in automatic timing</td><td>203</td></tr>
+<tr><td>Textbook method</td><td>A classic 1958 formula ("Webster")</td><td>226–230</td></tr>
+<tr><td><b>Today's County timing</b></td><td><b>What actually runs on Big Bend now</b></td><td><b>251</b></td></tr>
+<tr><td>Half and half</td><td>A deliberately naive timing: equal green for both streets</td><td>310</td></tr>
+</tbody></table>
+<div class="take"><b>What it means:</b> in the simulation, the math team's timing would cut rush-hour waiting by about <b>29%</b>, and even the textbook methods beat today's settings. Every timing moved the same number of cars, so this is a fair comparison. These numbers are provisional until the math team's own program is plugged in.</div>
+
+<div class="pb"></div>
+<h2>§6 Study 1: the math vs the simulation</h2>
+<p><span class="lbl">In plain words:</span> the experiment assigned to my partner and me. Two ways of finding a good timing go head to head:</p>
+<ul>
+<li><b>The math formula:</b> very fast (about a second), but a simplified picture of traffic.</li>
+<li><b>Searching in the simulation:</b> slow (about seven minutes), but tests each idea on the realistic virtual street.</li>
+</ul>
+<p><span class="lbl">What we did:</span> first, we took 30 random timings and asked: does the formula rank them in the same order as the simulation? Second, we let the computer search for the best timing directly in the simulation, starting from the formula's best answer.</p>
+<p><span class="lbl">How to read the charts:</span> on the left chart each dot is one timing. If the formula were a perfect judge, the dots would line up in a rising diagonal; instead they're mostly scattered. The right chart shows the simulation search improving step by step, then levelling off.</p>
+<div class="take"><b>What it means:</b> the formula gets close quickly, but it isn't a reliable judge of which timing is better. Searching in the simulation finds about 5% better timings at roughly 300 times the computing time. It's a classic speed-versus-accuracy trade-off, and a real finding for the report.</div>
+
+<h2>§7 How the two halves connect</h2>
+<p><span class="lbl">In plain words:</span> the "hand-off" files between our part and the math team's. We send them a file of traffic numbers; they send back a file of light timings; our system tests those timings in the simulation. If they prefer a different file layout, only one small piece of our code changes.</p>
+
+<h2>§8 Decisions the group should agree on</h2>
+<p><span class="lbl">In plain words:</span> choices made along the way that change what the final report can claim.</p>
+<ol>
+<li><b>Feeding the math real-world details.</b> The County's lights have extra steps each cycle (such as left-turn arrows), which use up about 21–27 seconds per cycle on yellows and all-reds. Giving the math those real figures made its timings work in the simulation. The math team should approve this.</li>
+<li><b>Left-turn arrows.</b> All four real lights have them. The group had planned to ignore them for now; with the real data in hand, that's worth revisiting.</li>
+<li><b>A simplified virtual street.</b> The full detailed map jammed the simulation at small side merges, so we built a clean version from the real distances and lanes.</li>
+<li><b>A few textbook assumptions</b> where nothing was measured (for example, the length of the left-turn lanes), all labelled.</li>
+</ol>
+
+<h2>§9 Status, §10 Rerunning, and the Appendix</h2>
+<p><b>§9</b> is the checklist: data, simulation, testing and Study 1 are done; the math team's program, the group decisions above, our written sections and the final report are open. <b>§10</b> is the "press go" instructions the grader will use to rerun our work. The <b>Appendix</b> lists where every single number came from, which will back up the report's data section.</p>
+
+<h2>What happens next</h2>
+<ol>
+<li>Share the website with the group and agree on the §8 decisions.</li>
+<li>Plug in the math team's program and rerun. The results and website update automatically.</li>
+<li>Write our sections of the report from the website's tables and charts.</li>
+<li>Assemble the full report with everyone's parts, submit it, and send the code to the grader.</li>
+</ol>
+</body></html>

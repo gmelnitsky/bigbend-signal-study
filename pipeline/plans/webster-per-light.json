@@ -1,0 +1,29 @@
+{
+ "name": "webster-per-light",
+ "source": "baseline: Webster (1958) cycle + splits per light, uncoordinated",
+ "C": 150.0,
+ "lights": {
+  "051": {
+   "g_main": 29.14,
+   "offset_s": 0.0,
+   "C": 103.93
+  },
+  "040": {
+   "g_main": 39.97,
+   "offset_s": 0.0,
+   "C": 93.59
+  },
+  "063": {
+   "g_main": 63.55,
+   "offset_s": 0.0,
+   "C": 111.65
+  },
+  "034": {
+   "g_main": 74.6,
+   "offset_s": 0.0,
+   "C": 150.0
+  }
+ },
+ "L_s": 24.25,
+ "notes": "per-light cycles; offsets 0"
+}

@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Old vs New</title>
+<style>
+body{margin:0;font-family:"Times New Roman",Times,serif;background:#fff;color:#000}
+header{padding:10px 16px;border-bottom:1px solid #000}
+h1{font-size:20px;margin:0 0 4px} ul{margin:4px 0 0;padding-left:20px;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;height:calc(100vh - 150px)}
+.col{display:flex;flex-direction:column;border-right:1px solid #000;min-width:0}
+.col h2{font-size:16px;margin:0;padding:6px 10px;border-bottom:1px solid #000;background:#f3f3f3}
+.col h2 a{font-size:12px;font-weight:400;margin-left:8px;color:#000}
+iframe{flex:1;border:0;width:100%}
+.jump{font-size:13px;padding:4px 10px;border-bottom:1px solid #bbb}
+.jump button{font:inherit;margin-right:6px;cursor:pointer}
+</style></head><body>
+<header><h1>Website: old vs new</h1>
+<ul><li><b>Old:</b> math as plain text (one-line model summary; "travel time τ (s)"; GEH in words); chart labels in words.</li>
+<li><b>New:</b> LaTeX typesetting: full model in §3.2 (objective, Webster delay, platoon delay, constraints, effective saturation flow), symbols like C, g<sub>i</sub>, θ<sub>i</sub> in the text, GEH formula in §4, math-style chart labels.</li>
+<li>Everything else (data, tables, map, results) is identical. Scroll each side independently; the buttons jump both sides to the same section.</li></ul></header>
+<div class="jump">Jump both to: <button onclick="go('3.2')">§3.2 Timing model</button><button onclick="go('4.')">§4 Validation</button><button onclick="go('5.')">§5 Results chart</button><button onclick="go('6.')">§6 Study 1</button><button onclick="go('7.')">§7 Interfaces</button><button onclick="go('8.')">§8 Choices</button></div>
+<div class="row">
+<div class="col"><h2>OLD (plain text)<a href="https://2033d025.bigbend-signal-study.pages.dev" target="_blank">open</a></h2><iframe id="a" src="https://2033d025.bigbend-signal-study.pages.dev"></iframe></div>
+<div class="col"><h2>NEW (LaTeX)<a href="https://d577a7b3.bigbend-signal-study.pages.dev" target="_blank">open</a></h2><iframe id="b" src="https://d577a7b3.bigbend-signal-study.pages.dev"></iframe></div>
+</div>
+<script>
+function go(sec){
+  // cross-origin frames can't be scrolled by script; reload each at a text fragment instead
+  for (const id of ["a","b"]) {
+    const f=document.getElementById(id); const base=f.src.split("#")[0];
+    const words={"3.2":"3.2 Timing model","4.":"4. Validation","5.":"5. Results","6.":"6. Study 1","7.":"7. Interfaces","8.":"8. Modelling choices"}[sec];
+    f.src=base+"#:~:text="+encodeURIComponent(words);
+  }
+}
+</script></body></html>

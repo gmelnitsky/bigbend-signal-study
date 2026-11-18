@@ -1,0 +1,66 @@
+{
+ "seeds": 5,
+ "spearman": 0.7714285714285715,
+ "rows": [
+  {
+   "plan": "county-current",
+   "label": "County's current timing (real)",
+   "mini": 126.52363342735343,
+   "mini_sd": 1.4815873113657858,
+   "sumo": 251.30234527777776,
+   "trips": 7516.2,
+   "rank_mini": 3,
+   "rank_sumo": 5
+  },
+  {
+   "plan": "formula-optimum-standin",
+   "label": "Math model's best (stand-in)",
+   "mini": 118.14296265260029,
+   "mini_sd": 0.8793527838707952,
+   "sumo": 178.94245583333336,
+   "trips": 7440.4,
+   "rank_mini": 1,
+   "rank_sumo": 2
+  },
+  {
+   "plan": "study1-sumo-loop",
+   "label": "Optimized in SUMO (Study 1)",
+   "mini": 119.33524038881708,
+   "mini_sd": 2.673420879017057,
+   "sumo": 169.9277866666667,
+   "trips": 7456.8,
+   "rank_mini": 2,
+   "rank_sumo": 1
+  },
+  {
+   "plan": "sumo-coordinated",
+   "label": "SUMO's built-in tool",
+   "mini": 139.43031201312414,
+   "mini_sd": 2.5390582914878275,
+   "sumo": 203.33640083333339,
+   "trips": 7454.4,
+   "rank_mini": 4,
+   "rank_sumo": 3
+  },
+  {
+   "plan": "webster-common",
+   "label": "Webster (common cycle)",
+   "mini": 161.08854893274673,
+   "mini_sd": 1.3274099993267408,
+   "sumo": 230.24062333333336,
+   "trips": 7488.8,
+   "rank_mini": 5,
+   "rank_sumo": 4
+  },
+  {
+   "plan": "equal-split",
+   "label": "Equal split",
+   "mini": 174.62083726380823,
+   "mini_sd": 0.9620599883634269,
+   "sumo": 310.4312172222222,
+   "trips": 7546,
+   "rank_mini": 6,
+   "rank_sumo": 6
+  }
+ ]
+}

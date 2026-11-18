@@ -1,0 +1,130 @@
+• minimize
+subject to
+½(x1
+2 + 2x2
+2 + x3
+2) 
+x1 + x2 + x3 = 5
+In this Chapter
+• We will study a theory for constrained
+optimization
+– Local optimality condition
+– Deep insights to the geometrical structures
+– Explicit use of constraint functions
+– Convexity not required
+– Continuity and differentiability required
+The methods I set forth require neither constructions 
+nor geometric or mechanical considerations. 
+They require only algebraic operations 
+subject to a systematic and uniform course. 
+Lagrange (1736 – 1813) 
+Can you help a lady in love?
+A milkmaid is sent to get milk. 
+She's in a hurry to get back for a 
+date with a handsome young 
+goatherd 
+,so she wants to finish 
+her job as quickly as possible. 
+However, before she can gather the 
+milk, she has to rinse out her 
+bucket in the nearby river.
+Just when she reaches M, she spots 
+the cow at C. She wants to take the 
+shortest path from where she is to 
+the river and then to the cow. 
+An example problem
+• minimize      f(x1,x2) = x1 + x2
+subject to      h(x1,x2) = (x1-1)2 + x2
+2 – 1 = 0
+• What is  x*?
+• What is ∇f(x*)?
+• What is ∇h(x*)?
+• What is the observation?
+General Cases
+• Consider an equality-constrained problem
+– Minimize  f(x)
+– Subject to h(x) = 0
+• Consider a local optimal point on the 
+boundary
+– Geometric illustration of ∇f(x) and ∇h(x) 
+– Demo
+A General Result
+• If x* is local minimum of f subject to h(x) = 
+0,  then we can find a vector λ such that
+∇f(x*) + ∑i=1..m λi∇hi(x*)  = 0
+But wait a minute…
+• Is it always true?
+• What are the assumptions?
+Consider this problem:
+• minimize x1 + x2
+s. t.   (x1 − 1)2 + x2
+2 − 1 = 0
+(x1 − 2)2 + x2
+2 − 4 = 0
+• How to visualize it?
+– What are the Lagrange multipliers?
+What is wrong?
+• When ∇h(x*) are linearly dependent, i.e.
+– ∑i=1..m λi∇hi(x*)  = 0 for some λi
+The necessary condition may fail, since we 
+cannot scale ∑i=1..m λi∇hi(x*) to match ∇f
+• Regular point: a point x is regular if ∇h(x) 
+are linearly independent
+Lagrange Multiplier Theorem 
+• Let  x∗be a local minimum and a 
+regular point, then there exist unique 
+scalars λ∗
+1 , . . . , λ∗
+m such that
+∇f(x*) + ∑i=1..m λ*i∇hi(x*)  = 0
+The Lagrange Condition
+• A simple and elegant necessary condition
+– Counterpart of the first-order condition for
+unconstrained optimization
+• Many different views to arrive at this
+The Lagrangian Function
+• Define the Lagrangian function
+L(x, λ) = f(x) + ∑i=1..m λihi(x) 
+= f(x) + λ’h(x)
+• Then, if x∗is a local minimum and is 
+regular, the Lagrange multiplier conditions 
+are written as
+∇xL(x∗, λ∗) = 0, ∇λL(x∗, λ∗) = 0
+Let’s try it out
+• minimize
+½(x1
+2 + 2x2
+2 + x3
+2)
+subject to  
+x1 + x2 + x3 = 5
+• Can we use the Lagrange Multiplier
+Theorem to solve the problem?
+Let’s try it out
+• minimize
+subject to  
+-½(x1
+2 + 2x2
+2 + x3
+2) 
+x1 + x2 + x3 = 5
+• Can we use the Lagrange Multiplier
+Theorem to solve the problem?
+A jewel box is to be constructed of 
+material that costs $1 per square inch for 
+the bottom, $2 per square inch for the 
+sides, and $5 per square inch for the top. 
+If the total volume is to be 96 in.3
+, what 
+dimensions will minimize the total cost of 
+construction? 
+An editor has been allotted $60,000 to 
+spend on the development and promotion 
+of a new book. It is estimated that if x 
+thousand dollars is spent on development 
+and y thousand on promotion, 
+approximately f(x, y)  =20x3/2y copies of 
+the book will be sold. How much money 
+should the editor allocate to development 
+and how much to promotion in order to 
+maximize sales? 

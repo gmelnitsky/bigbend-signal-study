@@ -1,0 +1,196 @@
+{
+ "measure_edges": [
+  "EB_in_034",
+  "EB_in_040",
+  "EB_in_051",
+  "EB_in_063",
+  "EB_up_034",
+  "EB_up_040",
+  "EB_up_051",
+  "EB_up_063",
+  "NB_bay_034",
+  "NB_bay_040",
+  "NB_bay_051",
+  "NB_bay_063",
+  "NB_from_034",
+  "NB_from_040",
+  "NB_from_063",
+  "NB_mid_040",
+  "NB_mid_051",
+  "NB_mid_063",
+  "NB_to_034",
+  "NB_to_040",
+  "NB_to_051",
+  "NB_to_063",
+  "SB_bay_034",
+  "SB_bay_040",
+  "SB_bay_051",
+  "SB_bay_063",
+  "SB_from_040",
+  "SB_from_051",
+  "SB_from_063",
+  "SB_mid_034",
+  "SB_mid_040",
+  "SB_mid_063",
+  "SB_to_034",
+  "SB_to_040",
+  "SB_to_051",
+  "SB_to_063",
+  "WB_in_034",
+  "WB_in_040",
+  "WB_in_051",
+  "WB_in_063",
+  "WB_up_034",
+  "WB_up_040",
+  "WB_up_051",
+  "WB_up_063"
+ ],
+ "sinks": [
+  "EB_out_034",
+  "EB_out_040",
+  "EB_out_051",
+  "EB_out_063",
+  "EOUT_040_063",
+  "EOUT_051_040",
+  "EOUT_063_034",
+  "NB_from_051",
+  "SB_from_034",
+  "WB_out_034",
+  "WB_out_040",
+  "WB_out_051",
+  "WB_out_063",
+  "WOUT_040_063",
+  "WOUT_051_040",
+  "WOUT_063_034"
+ ],
+ "flows": [
+  {
+   "id": "051_SB",
+   "frm": "SB_to_051",
+   "vph": 730.0
+  },
+  {
+   "id": "051_EB",
+   "frm": "EB_up_051",
+   "vph": 963.0
+  },
+  {
+   "id": "051_WB",
+   "frm": "WB_up_051",
+   "vph": 1081.0
+  },
+  {
+   "id": "040_EB",
+   "frm": "EB_up_040",
+   "vph": 710.0
+  },
+  {
+   "id": "040_WB",
+   "frm": "WB_up_040",
+   "vph": 745.0
+  },
+  {
+   "id": "063_EB",
+   "frm": "EB_up_063",
+   "vph": 251.0
+  },
+  {
+   "id": "063_WB",
+   "frm": "WB_up_063",
+   "vph": 298.0
+  },
+  {
+   "id": "034_NB",
+   "frm": "NB_to_034",
+   "vph": 622.0
+  },
+  {
+   "id": "034_EB",
+   "frm": "EB_up_034",
+   "vph": 892.0
+  },
+  {
+   "id": "034_WB",
+   "frm": "WB_up_034",
+   "vph": 1031.0
+  },
+  {
+   "id": "bal_SB_051_040",
+   "frm": "EIN_051_040",
+   "vph": 261.0169000000001
+  },
+  {
+   "id": "bal_SB_040_063",
+   "frm": "EIN_040_063",
+   "vph": 91.98340000000007
+  },
+  {
+   "id": "bal_NB_040_063",
+   "frm": "WIN_040_063",
+   "vph": 156.01999999999998
+  },
+  {
+   "id": "bal_NB_063_034",
+   "frm": "WIN_063_034",
+   "vph": 105.06049999999993
+  }
+ ],
+ "balancing": [
+  {
+   "link": "051-040",
+   "direction": "SB",
+   "propagated_vph": 716.0,
+   "target_vph": 977.0,
+   "balance_vph": 261.0,
+   "source": "derived",
+   "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
+  },
+  {
+   "link": "051-040",
+   "direction": "NB",
+   "propagated_vph": 845.0,
+   "target_vph": 585.0,
+   "balance_vph": -260.0,
+   "source": "derived",
+   "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
+  },
+  {
+   "link": "040-063",
+   "direction": "SB",
+   "propagated_vph": 1538.0,
+   "target_vph": 1630.0,
+   "balance_vph": 92.0,
+   "source": "derived",
+   "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
+  },
+  {
+   "link": "040-063",
+   "direction": "NB",
+   "propagated_vph": 698.0,
+   "target_vph": 854.0,
+   "balance_vph": 156.0,
+   "source": "derived",
+   "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
+  },
+  {
+   "link": "063-034",
+   "direction": "SB",
+   "propagated_vph": 1681.0,
+   "target_vph": 1626.0,
+   "balance_vph": -55.0,
+   "source": "derived",
+   "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
+  },
+  {
+   "link": "063-034",
+   "direction": "NB",
+   "propagated_vph": 637.9,
+   "target_vph": 743.0,
+   "balance_vph": 105.1,
+   "source": "derived",
+   "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
+  }
+ ],
+ "warmup_s": 900,
+ "measure_s": 3600
+}

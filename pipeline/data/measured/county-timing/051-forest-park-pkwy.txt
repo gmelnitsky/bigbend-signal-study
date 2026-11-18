@@ -1,0 +1,304 @@
+--- page 1 ---
+                              #051              October 21, 2026 
+TIMING AND SEQUENCE 
+FOR 
+BIG BEND BOULEVARD AND FOREST PARK PARKWAY 
+ 
+PHASE 1 (RECALL OFF – NON LOCKING) 
+Forest Park Pkwy. EB LT 
+Minimum 
+6.0 
+(Protected / Permissive)                Passage 
+2.5 
+Max I 
+15.0 
+Yellow 
+5.3 
+All Red 
+0.5 
+ 
+PHASE 2 (RECALL OFF – NON LOCKING) 
+Forest Park Pkwy. WB 
+Minimum 
+6.0 
+Passage 
+2.5 
+Max I 
+50.0 
+Yellow 
+5.3 
+All Red 
+0.5 
+WALK across Big Bend Blvd. N.S. 
+ 
+7.0 
+Fl DW across Big Bend Blvd. N.S. 
+ 
+19.0 
+ 
+PHASE 3 (RECALL OFF – NON LOCKING) 
+                 
+Big Bend Blvd. SB LT 
+Minimum 
+6.0 
+Forest Park Pkwy. WB RT 
+Passage 
+2.5 
+(Protected / Permissive)                Max I 
+20.0 
+Yellow 
+5.4 
+All Red 
+0.5 
+ 
+PHASE 4 (RECALL-ON) 
+Big Bend Blvd. NB 
+Minimum 
+6.0 
+Passage 
+2.5 
+Max I 
+35.0 
+Yellow 
+5.4 
+All Red 
+0.5 
+WALK across Forest Park Pkwy. E.S. 
+ 
+7.0 
+Fl DW across Forest Park Pkwy. E.S. 
+ 
+26.0 
+ 
+PHASE 5 (RECALL OFF – NON LOCKING) 
+Forest Park Pkwy. WB LT 
+Minimum 
+6.0 
+(Protected / Permissive)                Passage 
+2.5 
+Max I 
+15.0 
+Yellow 
+5.3 
+All Red 
+0.5 
+ 
+PHASE 6 (RECALL OFF – NON LOCKING) 
+Forest Park Pkwy. EB 
+Minimum 
+6.0 
+Passage 
+2.5 
+Max I 
+50.0 
+Yellow 
+5.3 
+All Red 
+0.5 
+WALK across Big Bend Blvd. S.S. 
+ 
+7.0 
+Fl DW across Big Bend Blvd. S.S. 
+ 
+16.0 
+ 
+ 
+
+--- page 2 ---
+-2-                        October 21, 2026 
+Big Bend Blvd. and Forest Park Pkwy – (Cont.) 
+ 
+PHASE 7 (RECALL OFF – NON LOCKING) 
+                 
+Big Bend Blvd. NB LT 
+Minimum 
+6.0 
+(Protected / Permissive) 
+Passage 
+2.5 
+ 
+Max I 
+20.0 
+Yellow 
+5.4 
+All Red 
+0.5 
+ 
+PHASE 8 (RECALL-ON) 
+Big Bend Blvd. SB 
+Minimum 
+6.0 
+Passage 
+2.5 
+Max I 
+35.0 
+Yellow 
+5.4 
+All Red 
+0.5 
+WALK across Forest Park Pkwy. W.S. 
+ 
+7.0 
+Fl DW across Forest Park Pkwy. W.S. 
+ 
+22.0 
+ 
+First Phases Green: Phases 4 & 8 
+ 
+Dual Entry: Phase 2 & 6 
+ 
+Detector Switching: Detector 3 Calls Phase 8  
+                    Detector 7 Calls Phase 4 
+ 
+Start up Time: 10 Seconds – All Red 
+ 
+Direct Connect: Forest Park Pkwy   Address: 1(Direct IP) 
+Mode: System 
+ 
+Pattern 55 on 9:15 AM - 3:00 PM (M-F) 
+Pattern 37 on 3:00 PM - 6:30 PM (M-F) 
+Pattern 55 on 6:30 PM – 10:00 PM (M-F) 
+Pattern 55 on 5:30 AM - 10:00 PM (Sat & Sun) 
+Signal runs in Pattern 254(free operation) at all other times 
+ 
+Signal runs Adaptive Splits during Pattern 37 
+ 
+Phases 2, 4, 6, & 8 are programmed for Stop Bar B with a 2.5 
+second extend in timer 
+ 
+WB advance loops are wired to Ped Detector 1 and assigned to 
+Phase 2 as a Vehicle Detector with a 3.5 second extend in timer 
+ 
+EB advance loops are wired to Ped Detector 5 and assigned to 
+Phase 6 as a Vehicle Detector with a 3.4 second extend in timer 
+ 
+NB advance loops are wired to Ped Detector 3 and assigned to 
+Phase 4 as a Vehicle Detector with a 3.6 second extend in timer 
+ 
+SB advance loops are wired to Ped Detector 7 and assigned to 
+Phase 8 as a Vehicle Detector with a 4.7 second extend in timer 
+ 
+
+--- page 3 ---
+ 
+-3-                        October 21, 2026 
+Big Bend Blvd. and Forest Park Pkwy – (Cont.) 
+ 
+ 
+Emergency Flash Only 
+    Big Bend Blvd. - RED 
+                                         Forest Park Pkwy. – RED 
+ 
+ 
+ 
+--------------------- TIME BASE DATA - GENERAL ----------------------- 
+    -------------------------------------------------------------------- 
+     COORD CYCLE ZERO ......:  24:00     
+     TIME ZONE . . . . . . .:  0 
+     DST TYPE . . . . . . . :  0 - STANDARD 
+  -------------------------------------------------------------------- 
+     DAYLIGHT SAVINGS TIME 
+     BEGIN: MONTH : 03 - MARCH     BEGIN OCCURRENCE – 2   BEGIN DAY OF WEEK - 1  
+     END  : MONTH : 11 - NOVEMBER  BEGIN OCCURRENCE – 1   BEGIN DAY OF WEEK - 1 
+ 
+ 
+ 
+----------------- TIME BASE CONTROL DATA - SCHEDULING ------------------   
+   
+              PLAN       MONTH         DAYS          DAYS OF WEEK 
+                         1-12          1-31          1 2 3 4 5 6 7 
+               1 -        X             X            X           X 
+ 
+ 
+               2 -        X             X              X X X X X 
+ 
+ 
+ 
+ 
+----------------- TIME BASE CONTROL DATA - PLANS ------------------ 
+ 
+PLAN 1 
+                            Hour:Min     Action 
+                              00:01   -    5 
+                              05:30   -    4 
+                              22:00   -    5 
+ 
+ 
+ 
+ 
+PLAN 2 
+                            Hour:Min     Action 
+                              00:01   -    5 
+                              09:15   -    4 
+                              15:00   -    3 
+                              18:30   -    4 
+                              22:00   -    5 
+ 
+                                
+Action 3 – Pattern 37 
+Action 4 – Pattern 55 
+Action 5 – Pattern 254 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+--- page 4 ---
+-4-                        October 21, 2026 
+Big Bend Blvd. and Forest Park Pkwy – (Cont.) 
+ 
+ 
+ 
+ 
+ 
+------------------------- COORDINATION DATA - MODE ------------------------- 
+ 
+  CONTROL DATA                     CODES.....0....1....2....3....4....5.. 
+   OPERATION ............:     1      < ..  FRE  AUT  MAN  ---  ---  --- 
+   MODE (NORMAL) ........:     0      < ..  PRM  YLD  PYL  POM  SOM  FAC 
+   MAXIMUM ..............:     0      < ..  INH  MX1  MX2  ---  ---  --- 
+   CORRECTION ...........:     4      < ..  DWL  MDW  SWY  SW+  SW2  --- 
+   OFFSET (?? OF GREEN) .:     0      < ..  BEG  END of Green 
+   FORCE (?? TIME) ......:     1      < ..  PLN  CYCLE Time 
+   MAX DWELL TIME (SEC)..:     0      < .. When CORRECTION = MDW 
+   YIELD PERIOD (SEC)....:     0      < .. WHEN MODE = 1 TO 5 
+   MANUAL (PATTERN).:         55      < .. When OPERATION = MAN 
+ 
+ 
+ 
+  Cycle Length...: 120  [PATTERN 37] 
+    Phs Time Sum.: 120  [Ring 1] – Normally Equals The Cycle Length 
+  Phase......1...2...3...4...5...6...7...8...9..10..11..12..13..14..15..16 
+   Time .:  18  42  18  42  18  42  18  42   0   0   0   0   0   0   0   0 
+   Mode .:   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 
+   COORD.:               X               X 
+  MODE  MAXM  CORR. OFFM  FORCEM  SPEC.F. OFFSET SEQ. R2L R3L R4L 
+   0     0     0     0      0       0       10    0    0   0   0  
+ 
+ 
+ 
+  Cycle Length...: 120  [PATTERN 55] 
+    Phs Time Sum.: 120  [Ring 1] – Normally Equals The Cycle Length 
+  Phase......1...2...3...4...5...6...7...8...9..10..11..12..13..14..15..16 
+   Time .:  15  43  18  44  15  43  18  44   0   0   0   0   0   0   0   0 
+   Mode .:   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 
+   COORD.:               X               X 
+  MODE  MAXM  CORR. OFFM  FORCEM  SPEC.F. OFFSET SEQ. R2L R3L R4L 
+   0     0     0     0      0       0       10    0    0   0   0  
+ 
+ 
+
+--- page 5 ---
+
+--- page 6 ---
+
+--- page 7 ---
+
+--- page 8 ---

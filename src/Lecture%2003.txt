@@ -1,0 +1,528 @@
+CSE543T: Algorithms for Nonlinear Optimization
+Lecture 2: Unconstrained Optimization
+– Definitions and Conditions
+1
+Unconstrained Optimization
+Minimize 𝑓(𝑥)
+3
+• Minimize f(x) but x is:
+– Continuous
+– Discrete
+– Mixed
+– Categorical
+What do we know?
+4
+A blackbox problem
+• Find x that minimizes E(x)
+– E(x) is a blackbox
+– x is defined over a finite discrete set X
+– there are n elements in X
+• Are there more efficient ways than simple 
+enumeration?
+– Deterministic vs. expected running time
+5
+Simulated Annealing
+•
+“annealing” comes from metallurgy
+8
+Simulated Annealing
+•
+“annealing” comes from metallurgy
+•
+Energy of the solution: 𝑬, ∆𝑬
+9
+Simulated Annealing
+•
+“annealing” comes from metallurgy
+•
+Energy of the solution: 𝑬, ∆𝑬
+•
+Temperature: 𝑇
+1. 𝑥= 𝑥#$#%
+2.  for 𝑇= 𝑇&'( to 𝑇&#$ 
+Compute 𝐸𝑥
+Derive a neighbor 𝑥) of 𝑥
+Compute 𝐸𝑥)
+∆𝐸= 𝐸𝑥) −𝐸𝑥 
+If ∆𝐸< 0:
+ 
+𝑥= 𝑥)
+Else if (𝑒*∆"
+# > 𝑟𝑎𝑛𝑑(0,1)):
+ 
+ 𝑥= 𝑥)
+1
+0
+11
+Simulated Annealing
+Expected complexity 
+of SAdepends on the 
+smoothness of the 
+objective function
+1
+2
+Stochastic search algorithms
+• Simulated annealing, genetic algorithms, ant 
+colony algorithms, controlled random walk, etc.
+• Much better performance than random sampling
+– Why?
+• “slow” but valuable
+– Achieves global optimality
+– Very relaxed assumptions
+1
+3
+1
+4
+Introduction to Genetic Algorithms 
+1 
+Introduction to
+ 
+Genetic Algorithms
+ 
+Assaf Zaritsky
+ 
+Ben-Gurion University, Israel
+ 
+www.cs.bgu.ac.il/~assafza
+ 
+1
+5
+Introduction to Genetic Algorithms 
+2 
+Genetic Algorithms (GA) 
+OVERVIEW
+ 
+A class of probabilistic optimization algorithms 
+Inspired by the biological evolution process 
+Uses concepts of “Natural Selection” and 
+“Genetic Inheritance” (Darwin 1859) 
+Originally developed by John Holland (1975) 
+1
+6
+Introduction to Genetic Algorithms 
+3 
+GA overview (cont) 
+Particularly well suited for hard problems where 
+little is known about the underlying search space 
+Widely-used in business, science and engineering 
+1
+7
+Introduction to Genetic Algorithms 
+5 
+A genetic algorithm maintains a 
+population of candidate solutions 
+for the problem at hand, 
+and makes it evolve by 
+iteratively applying 
+a set of stochastic operators 
+1
+8
+Introduction to Genetic Algorithms 
+6 
+Stochastic operators 
+Selection replicates the most successful 
+solutions found in a population at a rate 
+proportional to their relative quality  
+Recombination decomposes two distinct 
+solutions and then randomly mixes their parts 
+to form novel solutions 
+Mutation randomly perturbs a candidate 
+solution 
+ 
+1
+9
+Introduction to Genetic Algorithms 
+11 
+The Evolutionary Cycle 
+selection 
+population 
+evaluation 
+modification 
+discard 
+ deleted  
+members 
+parents 
+modified 
+offspring 
+evaluated offspring 
+initiate &
+ 
+ evaluate
+ 
+2
+0
+Introduction to Genetic Algorithms 
+13 
+Example: 
+the MAXONE problem  
+Suppose we want to maximize the number of 
+ones in a string of l binary digits 
+Is it a trivial problem? 
+It may seem so because we know the answer in 
+advance 
+However, we can think of it as maximizing the 
+number of correct answers, each encoded by 1, 
+to l  yes/no difficult questions` 
+2
+1
+Introduction to Genetic Algorithms 
+14 
+Example (cont) 
+An individual is encoded (naturally) as a 
+string of l binary digits 
+The fitness f of a candidate solution to the 
+MAXONE problem is the number of ones in 
+its genetic code 
+We start with a population of n random 
+strings. Suppose that l = 10 and n = 6 
+2
+2
+Introduction to Genetic Algorithms 
+15 
+Example (initialization) 
+We toss a fair coin 60 times and get the 
+following initial population: 
+ 
+ 
+s1 = 1111010101 
+f (s1) = 7 
+ 
+ 
+s2 = 0111000101 
+f (s2) = 5 
+ 
+ 
+s3 = 1110110101 
+f (s3) = 7 
+ 
+ 
+s4 = 0100010011 
+f (s4) = 4 
+ 
+ 
+s5 = 1110111101 
+f (s5) = 8 
+ 
+ 
+s6 = 0100110000 
+f (s6) = 3 
+ 
+ 
+ 
+2
+3
+Introduction to Genetic Algorithms 
+16 
+Example (selection1) 
+Next we apply fitness proportionate selection with the 
+roulette wheel method: 
+2 
+1 
+n 
+3 
+Area is 
+Proportional 
+to fitness 
+value 
+Individual i will have a  
+probability to be chosen  
+∑
+i
+i
+f
+i
+f
+)
+(
+)
+(
+4 
+We repeat the extraction 
+as many times as the 
+number of individuals we 
+need to have the same 
+parent population size      
+(6 in our case) 
+2
+4
+Introduction to Genetic Algorithms 
+17 
+Example (selection2) 
+Suppose that, after performing selection, we get 
+the following population: 
+ 
+ 
+s1` = 1111010101 
+(s1) 
+ 
+ 
+s2` = 1110110101 
+(s3) 
+ 
+ 
+s3` = 1110111101 
+(s5) 
+ 
+ 
+s4` = 0111000101  
+(s2) 
+ 
+ 
+s5` = 0100010011  
+(s4) 
+ 
+ 
+s6` = 1110111101  
+(s5) 
+ 
+2
+5
+Introduction to Genetic Algorithms 
+18 
+Example (crossover1) 
+Next we mate strings for crossover. For each 
+couple we decide according to crossover 
+probability (for instance 0.6) whether to actually 
+perform crossover or not 
+Suppose that we decide to actually perform 
+crossover only for couples (s1`, s2`) and (s5`, s6`). 
+For each couple, we randomly extract a 
+crossover point, for instance 2 for the first and 5 
+for the second 
+2
+6
+Introduction to Genetic Algorithms 
+19 
+Example (crossover2) 
+s1` = 1111010101 
+s2` = 1110110101  
+s5` = 0100010011 
+s6` = 1110111101 
+Before crossover: 
+After crossover: 
+s1`` = 1110110101 
+s2`` = 1111010101  
+s5`` = 0100011101 
+s6`` = 1110110011 
+2
+7
+Introduction to Genetic Algorithms 
+20 
+Example (mutation1) 
+The final step is to apply random mutation: for each bit that 
+we are to copy to the new population we allow a small 
+probability of error (for instance 0.1) 
+Before applying mutation: 
+ 
+ 
+ s1`` = 1110110101 
+ 
+ 
+ 
+ s2`` = 1111010101 
+ 
+ 
+ 
+ s3`` = 1110111101 
+ 
+ 
+ 
+ s4`` = 0111000101 
+ 
+ 
+ 
+ s5`` = 0100011101 
+ 
+ 
+ 
+ s6`` = 1110110011 
+ 
+2
+8
+Introduction to Genetic Algorithms 
+21 
+Example (mutation2) 
+After applying mutation: 
+ 
+s1``` = 1110100101 
+f (s1``` ) = 6 
+ 
+ 
+s2``` = 1111110100 
+f (s2``` ) = 7 
+ 
+ 
+s3``` = 1110101111 
+f (s3``` ) = 8 
+ 
+ 
+s4``` = 0111000101 
+f (s4``` ) = 5   
+ 
+s5``` = 0100011101 
+f (s5``` ) = 5   
+ 
+s6``` = 1110110001 
+f (s6``` ) = 6   
+ 
+2
+9
+Introduction to Genetic Algorithms 
+24 
+Components of a GA 
+          A problem definition as input, and 
+ 
+Encoding principles          (gene, chromosome) 
+Initialization procedure                       (creation) 
+Selection of parents                    (reproduction) 
+Genetic operators     (mutation, recombination) 
+Evaluation function                      (environment) 
+Termination condition 
+3
+0
+Introduction to Genetic Algorithms 
+27 
+Initialization 
+ 
+Start with a population of randomly 
+ 
+generated individuals, or use 
+ 
+- A previously saved population 
+ 
+- A set of solutions provided by  
+ 
+ 
+a human expert 
+ 
+- A set of solutions provided by  
+ 
+ 
+another heuristic algorithm 
+3
+1
+Introduction to Genetic Algorithms 
+24 
+Components of a GA 
+          A problem definition as input, and 
+ 
+Encoding principles          (gene, chromosome) 
+Initialization procedure                       (creation) 
+Selection of parents                    (reproduction) 
+Genetic operators     (mutation, recombination) 
+Evaluation function                      (environment) 
+Termination condition 
+3
+2
+Introduction to Genetic Algorithms 
+35 
+Termination condition 
+Examples: 
+ 
+A pre-determined number of generations or time 
+has elapsed 
+A satisfactory solution has been achieved 
+No improvement in solution quality has taken 
+place for a pre-determined number of generations 
+So much about discrete optimization (for now)
+Now we move on to continuous optimization ...
+3
+3
+LOCAL AND GLOBAL MINIMA
+f(x)
+x
+Strict Local 
+Minimum
+Local Minima
+Strict Global 
+Minimum
+Unconstrained local and global minima in one dimension.
+3
+4
+Why do we look for local optima
+• Sometimes,
+– local optimum == global optimum
+• If you can enumerate all the local optima, 
+you can find the global optima
+3
+5
+NECESSARY CONDITIONS FOR A LOCAL MIN
+•
+1st order condition: 
+Zero slope at a local minimum x∗      
+∇f (x∗) = 0
+•
+2nd order condition: 
+Nonnegative curvature a local minimum x∗
+∇2f (x∗) : Positive Semideﬁnite
+x
+x
+x
+f(x) = |x|3 (convex)
+f(x) = x3
+f(x) = - |x|3
+x* = 0
+x* = 0
+x* = 0
+3
+7
+•There may exist points that satisfy the 1st and 2nd order 
+conditions but are not local minima
+Why do we need optimality conditions
+• Necessary vs. sufficient
+• Ways that do not work
+– Enumerate and check
+– Enumerate and compare
+– Solving ∂f = 0 is nontrivial
+• Provide guidance for design iterative search 
+algorithms
+– Convergence
+– Conditions for the validity of points
+3
+8
+CONVEXITY
+Convex Sets
+Nonconvex Sets
+x
+y
+ax + (1 - a)y, 0 < a < 1
+x
+x
+y
+y
+x
+y
+Convex and nonconvex sets.
+af(x) + (1 - a)f(y)
+x
+y
+C
+z
+f(z)
+A convex function. 
+the function.
+Linear interpolation underestimates
+3
+9
+MINIMA AND CONVEXITY
+• Local minima are also global under convexity
+x
+f(ax* + (1- a)x)
+x
+x*
+f(x)
+af(x*) + (1 - a)f(x)
+4
+0
+OTHER PROPERTIES OF CONVEX FUNCTIONS
+f(z)
+f(z) + (z - x)'Ñf(x)
+x
+z
+∇ f (x ∗) = 0
+⇒x ∗is a global minimum
+        f is convex if and only if ∇ 2f (x) is 
+positive  
+semideﬁnite for all x
+4
+1

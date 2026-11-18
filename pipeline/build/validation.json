@@ -1,0 +1,178 @@
+[
+ {
+  "light": "051",
+  "name": "Forest Park Pkwy",
+  "approach": "NB",
+  "kind": "interior",
+  "target_vph": 585,
+  "sim_vph": 611,
+  "geh": 1.08,
+  "target_source": "measured",
+  "target_ref": "county-counts/051-forest-park-pkwy-2021-06-30.csv"
+ },
+ {
+  "light": "051",
+  "name": "Forest Park Pkwy",
+  "approach": "SB",
+  "kind": "entry",
+  "target_vph": 730,
+  "sim_vph": 730,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/051-forest-park-pkwy-2021-06-30.csv"
+ },
+ {
+  "light": "051",
+  "name": "Forest Park Pkwy",
+  "approach": "EB",
+  "kind": "entry",
+  "target_vph": 963,
+  "sim_vph": 963,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/051-forest-park-pkwy-2021-06-30.csv"
+ },
+ {
+  "light": "051",
+  "name": "Forest Park Pkwy",
+  "approach": "WB",
+  "kind": "entry",
+  "target_vph": 1081,
+  "sim_vph": 1081,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/051-forest-park-pkwy-2021-06-30.csv"
+ },
+ {
+  "light": "040",
+  "name": "Forsyth",
+  "approach": "NB",
+  "kind": "interior",
+  "target_vph": 854,
+  "sim_vph": 872,
+  "geh": 0.62,
+  "target_source": "measured",
+  "target_ref": "county-counts/040-forsyth-2017-03-03.csv"
+ },
+ {
+  "light": "040",
+  "name": "Forsyth",
+  "approach": "SB",
+  "kind": "interior",
+  "target_vph": 977,
+  "sim_vph": 991,
+  "geh": 0.45,
+  "target_source": "measured",
+  "target_ref": "county-counts/040-forsyth-2017-03-03.csv"
+ },
+ {
+  "light": "040",
+  "name": "Forsyth",
+  "approach": "EB",
+  "kind": "entry",
+  "target_vph": 710,
+  "sim_vph": 710,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/040-forsyth-2017-03-03.csv"
+ },
+ {
+  "light": "040",
+  "name": "Forsyth",
+  "approach": "WB",
+  "kind": "entry",
+  "target_vph": 745,
+  "sim_vph": 745,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/040-forsyth-2017-03-03.csv"
+ },
+ {
+  "light": "063",
+  "name": "Wydown",
+  "approach": "NB",
+  "kind": "interior",
+  "target_vph": 743,
+  "sim_vph": 774,
+  "geh": 1.14,
+  "target_source": "measured",
+  "target_ref": "county-counts/063-wydown-2025-09-26.csv"
+ },
+ {
+  "light": "063",
+  "name": "Wydown",
+  "approach": "SB",
+  "kind": "interior",
+  "target_vph": 1630,
+  "sim_vph": 1508,
+  "geh": 3.09,
+  "target_source": "measured",
+  "target_ref": "county-counts/063-wydown-2025-09-26.csv"
+ },
+ {
+  "light": "063",
+  "name": "Wydown",
+  "approach": "EB",
+  "kind": "entry",
+  "target_vph": 251,
+  "sim_vph": 251,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/063-wydown-2025-09-26.csv"
+ },
+ {
+  "light": "063",
+  "name": "Wydown",
+  "approach": "WB",
+  "kind": "entry",
+  "target_vph": 298,
+  "sim_vph": 298,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/063-wydown-2025-09-26.csv"
+ },
+ {
+  "light": "034",
+  "name": "Clayton Rd",
+  "approach": "NB",
+  "kind": "entry",
+  "target_vph": 622,
+  "sim_vph": 622,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/034-clayton-rd-2026-06-24.csv"
+ },
+ {
+  "light": "034",
+  "name": "Clayton Rd",
+  "approach": "SB",
+  "kind": "interior",
+  "target_vph": 1626,
+  "sim_vph": 1509,
+  "geh": 2.96,
+  "target_source": "measured",
+  "target_ref": "county-counts/034-clayton-rd-2026-06-24.csv"
+ },
+ {
+  "light": "034",
+  "name": "Clayton Rd",
+  "approach": "EB",
+  "kind": "entry",
+  "target_vph": 892,
+  "sim_vph": 892,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/034-clayton-rd-2026-06-24.csv"
+ },
+ {
+  "light": "034",
+  "name": "Clayton Rd",
+  "approach": "WB",
+  "kind": "entry",
+  "target_vph": 1031,
+  "sim_vph": 1031,
+  "geh": 0.0,
+  "target_source": "measured",
+  "target_ref": "county-counts/034-clayton-rd-2026-06-24.csv"
+ }
+]

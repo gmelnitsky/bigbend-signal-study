@@ -1,0 +1,51 @@
+{
+ "county-current": {
+  "delay_mean": 251.30234527777776,
+  "delay_sd": 2.957159760112663,
+  "stops_mean": 2.260898483481667,
+  "throughput_mean": 7851.6,
+  "seeds": 10
+ },
+ "equal-split": {
+  "delay_mean": 310.4312172222222,
+  "delay_sd": 8.37324049451296,
+  "stops_mean": 2.2823412640903555,
+  "throughput_mean": 7769.3,
+  "seeds": 10
+ },
+ "formula-optimum-standin": {
+  "delay_mean": 178.94245583333336,
+  "delay_sd": 3.512836169780648,
+  "stops_mean": 1.7397011015808,
+  "throughput_mean": 7853.5,
+  "seeds": 10
+ },
+ "study1-sumo-loop": {
+  "delay_mean": 169.9277866666667,
+  "delay_sd": 5.620384918928749,
+  "stops_mean": 1.6905734624133355,
+  "throughput_mean": 7861.2,
+  "seeds": 10
+ },
+ "sumo-coordinated": {
+  "delay_mean": 203.33640083333339,
+  "delay_sd": 3.673147089761943,
+  "stops_mean": 1.6245299557931978,
+  "throughput_mean": 7841.7,
+  "seeds": 10
+ },
+ "webster-common": {
+  "delay_mean": 230.24062333333336,
+  "delay_sd": 3.7933144757988098,
+  "stops_mean": 1.773056285401794,
+  "throughput_mean": 7858.5,
+  "seeds": 10
+ },
+ "webster-per-light": {
+  "delay_mean": 225.6604880555556,
+  "delay_sd": 4.418882466359217,
+  "stops_mean": 2.0118775006513396,
+  "throughput_mean": 7824.8,
+  "seeds": 10
+ }
+}

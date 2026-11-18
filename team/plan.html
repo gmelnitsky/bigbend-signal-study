@@ -1,0 +1,176 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Traffic Light Timing — Project Plan</title>
+<style>
+@page{size:Letter landscape;margin:0.45in 0.5in}
+body{font:10.4pt/1.4 Helvetica,Arial,sans-serif;color:#111;margin:0;background:#fff}
+h1{font-size:16pt;margin:0} .sub{font-size:9.6pt;color:#444;margin:2px 0 8px}
+svg{width:100%;height:auto;display:block}
+h2{font-size:12pt;margin:0 0 5px}
+.grid{display:flex;gap:18px;page-break-before:always} .grid>div{flex:1}
+table{border-collapse:collapse;width:100%;font-size:9.3pt}
+th,td{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top} th{background:#1f3b73;color:#fff}
+.r td:first-child{font-weight:bold;white-space:nowrap}
+.tag{font-size:8pt;font-weight:bold;padding:0 4px;border-radius:3px} .p{background:#e3f0e1;color:#2a6f3a} .n{background:#f7e1df;color:#b3261e}
+ul{margin:3px 0;padding-left:17px} li{margin:1px 0}
+.box{border:1px solid #bbb;border-radius:6px;padding:6px 10px;margin-bottom:10px}
+</style></head><body>
+<h1>Traffic Light Timing — Project Plan</h1>
+<div class="sub">CSE 5403 · Goal: time a row of traffic lights to minimize total waiting, solve it as a nonlinear program, check it in SUMO. Presentation Nov 24 / Dec 1 / Dec 3 (15–20 min) · Report 8–12 pp + code due <b>Dec 13, 11:59pm</b>.</div>
+<svg viewBox="0 0 1240 700" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs>
+<rect x="150" y="4" width="240" height="66" rx="6" fill="#1f3b73"/>
+<text x="270.0" y="26" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">Set up</text>
+<text x="270.0" y="44" fill="#dfe6f5" font-size="12.5" text-anchor="middle">Nov 12–17</text>
+<text x="270.0" y="61" fill="#ffd27a" font-size="11.5" text-anchor="middle">Nov 17: data gate</text>
+<path d="M392,37 L406,37" stroke="#1f3b73" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="410" y="4" width="240" height="66" rx="6" fill="#1f3b73"/>
+<text x="530.0" y="26" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">First results + slides</text>
+<text x="530.0" y="44" fill="#dfe6f5" font-size="12.5" text-anchor="middle">Nov 18–23</text>
+<text x="530.0" y="61" fill="#ffd27a" font-size="11.5" text-anchor="middle">Nov 22 deck · Nov 23 rehearsal</text>
+<path d="M652,37 L666,37" stroke="#1f3b73" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="670" y="4" width="240" height="66" rx="6" fill="#1f3b73"/>
+<text x="790.0" y="26" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">Present</text>
+<text x="790.0" y="44" fill="#dfe6f5" font-size="12.5" text-anchor="middle">Nov 24 – Dec 3</text>
+<text x="790.0" y="61" fill="#ffd27a" font-size="11.5" text-anchor="middle">slot TBD (Canvas, Nov 3)</text>
+<path d="M912,37 L926,37" stroke="#1f3b73" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="930" y="4" width="240" height="66" rx="6" fill="#1f3b73"/>
+<text x="1050.0" y="26" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">Report</text>
+<text x="1050.0" y="44" fill="#dfe6f5" font-size="12.5" text-anchor="middle">Dec 4–13</text>
+<text x="1050.0" y="61" fill="#ffd27a" font-size="11.5" text-anchor="middle">Dec 7 freeze · Dec 10 drafts</text>
+<rect x="2" y="80" width="1236" height="170" rx="8" fill="#f4f6fb" stroke="#9fb0d6" stroke-width="1.2"/>
+<text x="72" y="159" font-size="17" font-weight="bold" text-anchor="middle" fill="#111">Ross</text>
+<text x="72" y="180" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#2a6f3a">PRESENTS</text>
+<rect x="2" y="260" width="1236" height="170" rx="8" fill="#eef3ec" stroke="#9cc19a" stroke-width="1.2"/>
+<text x="72" y="339" font-size="17" font-weight="bold" text-anchor="middle" fill="#111">Michael + Noah</text>
+<text x="72" y="360" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#2a6f3a">PRESENT</text>
+<rect x="2" y="440" width="1236" height="250" rx="8" fill="#fbf3e6" stroke="#d9b27a" stroke-width="3"/>
+<text x="72" y="519" font-size="17" font-weight="bold" text-anchor="middle" fill="#111">Gavi + Diego</text>
+<text x="72" y="540" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#b3261e">NO TALK · BIGGER JOB</text>
+<rect x="160" y="113.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="270.0" y="141.5" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Literature review</text>
+<text x="270.0" y="160.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">Webster, Allsop, TRANSYT,</text>
+<text x="270.0" y="179.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">MAXBAND, survey, SUMO:</text>
+<text x="270.0" y="198.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">pros & cons of each</text>
+<rect x="420" y="113.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="530.0" y="151.0" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Intro + related-work</text>
+<text x="530.0" y="170.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">slides</text>
+<text x="530.0" y="189.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">(opening, ~5 min)</text>
+<rect x="680" y="113.0" width="220" height="104" rx="7" fill="#fff8d6" stroke="#333" stroke-width="1.3"/>
+<text x="790.0" y="151.0" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">PRESENT: opening</text>
+<text x="790.0" y="170.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">the problem, why it’s hard,</text>
+<text x="790.0" y="189.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">prior approaches</text>
+<rect x="940" y="113.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="1050.0" y="151.0" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Write: Abstract, Intro,</text>
+<text x="1050.0" y="170.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">Related work, References</text>
+<text x="1050.0" y="189.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">+ README rerun test</text>
+<rect x="160" y="293.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="270.0" y="321.5" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Model on real data</text>
+<text x="270.0" y="340.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">offset-wrap fix</text>
+<text x="270.0" y="359.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">send data template +</text>
+<text x="270.0" y="378.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">plan-file format</text>
+<rect x="420" y="293.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="530.0" y="321.5" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Optimize the corridor</text>
+<text x="530.0" y="340.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">solver comparison (Study 2)</text>
+<text x="530.0" y="359.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">model + results slides</text>
+<text x="530.0" y="378.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">own the slide deck</text>
+<rect x="680" y="293.0" width="220" height="104" rx="7" fill="#fff8d6" stroke="#333" stroke-width="1.3"/>
+<text x="790.0" y="331.0" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">PRESENT: model + results</text>
+<text x="790.0" y="350.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">sensitivity tests,</text>
+<text x="790.0" y="369.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">constraint multipliers</text>
+<rect x="940" y="293.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="1050.0" y="331.0" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Write: Technical details,</text>
+<text x="1050.0" y="350.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">Results, Discussion</text>
+<text x="1050.0" y="369.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">freeze numbers Dec 7</text>
+<rect x="160" y="473.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="270.0" y="501.5" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Collect corridor data</text>
+<text x="270.0" y="520.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">counts, distances, lanes</text>
+<text x="270.0" y="539.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">ask City for current timing</text>
+<text x="270.0" y="558.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">build SUMO network</text>
+<rect x="420" y="473.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="530.0" y="501.5" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Plan → SUMO pipeline</text>
+<text x="530.0" y="520.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">run every plan, several seeds</text>
+<text x="530.0" y="539.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">SUMO baselines</text>
+<text x="530.0" y="558.5" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">rehearsal question list</text>
+<rect x="680" y="473.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="790.0" y="511.0" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Study 1:</text>
+<text x="790.0" y="530.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">simulator-in-the-loop</text>
+<text x="790.0" y="549.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">vs. formula model</text>
+<rect x="940" y="473.0" width="220" height="104" rx="7" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="1050.0" y="511.0" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#111">Write: Data + Setup</text>
+<text x="1050.0" y="530.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">assemble + edit report</text>
+<text x="1050.0" y="549.0" font-size="12.8" font-weight="normal" text-anchor="middle" fill="#111">code package + README</text>
+<path d="M200.0,217.0 L200.0,293.0" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="208.0" y="247.0" font-size="11.8" fill="#222" font-weight="bold" text-anchor="start">Nov 15</text>
+<text x="208.0" y="261.0" font-size="11.8" fill="#222" font-weight="normal" text-anchor="start">baseline models</text>
+<path d="M200.0,397.0 L200.0,473.0" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="208.0" y="421.0" font-size="11.8" fill="#222" font-weight="bold" text-anchor="start">Nov 14</text>
+<text x="208.0" y="435.0" font-size="11.8" fill="#222" font-weight="normal" text-anchor="start">data template +</text>
+<text x="208.0" y="449.0" font-size="11.8" fill="#222" font-weight="normal" text-anchor="start">plan format</text>
+<path d="M380,525 L410,525 L410,345 L420,345" fill="none" stroke="#b3261e" stroke-width="2.6" marker-end="url(#arR)"/>
+<text x="406" y="419.0" font-size="11.8" fill="#b3261e" font-weight="bold" text-anchor="end">Nov 17</text>
+<text x="406" y="433.0" font-size="11.8" fill="#b3261e" font-weight="bold" text-anchor="end">data + network</text>
+<text x="406" y="447.0" font-size="11" fill="#b3261e" text-anchor="end">MAIN GATE</text>
+<path d="M530.0,217.0 L530.0,293.0" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="538.0" y="247.0" font-size="11.8" fill="#222" font-weight="bold" text-anchor="start">Nov 21</text>
+<text x="538.0" y="261.0" font-size="11.8" fill="#222" font-weight="normal" text-anchor="start">slides → deck</text>
+<path d="M575.0,397.0 L575.0,473.0" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="583.0" y="419.0" font-size="11.8" fill="#222" font-weight="bold" text-anchor="start">Nov 18</text>
+<text x="583.0" y="433.0" font-size="11.8" fill="#222" font-weight="normal" text-anchor="start">optimized</text>
+<text x="583.0" y="447.0" font-size="11.8" fill="#222" font-weight="normal" text-anchor="start">plans</text>
+<path d="M485.0,473.0 L485.0,397.0" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="493.0" y="419.0" font-size="11.8" fill="#222" font-weight="bold" text-anchor="start">Nov 20</text>
+<text x="493.0" y="433.0" font-size="11.8" fill="#222" font-weight="normal" text-anchor="start">SUMO</text>
+<text x="493.0" y="447.0" font-size="11.8" fill="#222" font-weight="normal" text-anchor="start">results</text>
+<path d="M790.0,473.0 L790.0,397.0" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="798.0" y="427.0" font-size="11.8" fill="#222" font-weight="bold" text-anchor="start">Nov 30</text>
+<text x="798.0" y="441.0" font-size="11.8" fill="#222" font-weight="normal" text-anchor="start">Study 1 results</text>
+<path d="M1160,165 L1196,165 L1196,505" fill="none" stroke="#222" stroke-width="1.7"/>
+<path d="M1160,345 L1196,345" fill="none" stroke="#222" stroke-width="1.7"/>
+<path d="M1196,505 L1160,505" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="1212" y="425" font-size="11.8" font-weight="bold" fill="#222" text-anchor="middle" transform="rotate(-90,1212,425)">Dec 10: all sections → Gavi + Diego</text>
+<path d="M1050.0,577.0 L1050.0,599.0" stroke="#b3261e" stroke-width="2.6" marker-end="url(#arR)"/>
+<rect x="934" y="599.0" width="232" height="58" rx="8" fill="#b3261e"/>
+<text x="1050.0" y="617.0" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">Dec 13, 11:59pm · SUBMIT</text>
+<text x="1050.0" y="633.0" font-size="12" font-weight="normal" fill="#fff" text-anchor="middle">report PDF → Canvas</text>
+<text x="1050.0" y="649.0" font-size="12" font-weight="normal" fill="#fff" text-anchor="middle">code package → TA, cc all</text>
+<rect x="160" y="607.0" width="22" height="14" rx="3" fill="#fff8d6" stroke="#333"/><text x="188" y="619.0" font-size="12">= presentation</text>
+<path d="M300,614.0 L340,614.0" stroke="#222" stroke-width="1.7" marker-end="url(#ar)"/><text x="348" y="619.0" font-size="12">= hand-off (date · what)</text>
+<path d="M530,614.0 L570,614.0" stroke="#b3261e" stroke-width="2.6" marker-end="url(#arR)"/><text x="578" y="619.0" font-size="12" fill="#b3261e">= critical deadline</text>
+</svg>
+<div class="grid"><div>
+<h2>Who does what</h2>
+<table class="r">
+<tr><th>Who</th><th>Job</th><th>Talk</th></tr>
+<tr><td>Ross</td><td>Literature review (Webster, TRANSYT, MAXBAND, survey, SUMO) · Abstract, Intro, Related work, References · README rerun test</td><td><span class="tag p">PRESENTS</span><br>opening ~5 min</td></tr>
+<tr><td>Michael + Noah</td><td>Theoretical analysis: the model, why it’s nonconvex, optimizer on real data, solver comparison (Study 2), sensitivity + multipliers · Technical details, Results, Discussion · own the slide deck</td><td><span class="tag p">PRESENT</span><br>model + results ~12 min</td></tr>
+<tr><td>Gavi + Diego</td><td>Data (counts, distances, lanes, current timing from City) · SUMO network + pipeline · Study 1 (simulator vs. formula) · Data/Setup sections · <b>assemble report, code package + README, submit</b></td><td><span class="tag n">NO TALK</span><br>bigger build + final package</td></tr>
+</table>
+<div class="box" style="margin-top:10px"><b>Rules</b><ul>
+<li>One shared repo/folder; post “sent: &lt;file&gt;” in the chat for every hand-off.</li>
+<li>Running late? Say so the day before the hand-off date.</li>
+<li>Everyone writes their own Contributions line (Project.pdf: missing it “may lower the scores of all team members”).</li>
+</ul></div>
+<div class="box"><b>Still to decide</b><ul>
+<li>Corridor: Hampton Ave (data exists) or count one near campus?</li>
+<li>AM peak, PM peak, or both? · Left-turn arrows now or future work?</li>
+<li>Objective: delay only, or delay + stops?</li>
+</ul></div>
+</div><div>
+<h2>Hand-offs</h2>
+<table class="r"><tr><th>By</th><th>From → To</th><th>What</th></tr>
+<tr><td>Nov 13</td><td>Gavi + Diego → City</td><td>Ask for current cycle, splits, offsets (cc group)</td></tr>
+<tr><td>Nov 14</td><td>Michael + Noah → Gavi + Diego</td><td>Data template + plan-file format</td></tr>
+<tr><td>Nov 15</td><td>Ross → Michael + Noah</td><td>Summary of existing models; Webster cycle recipe (baseline)</td></tr>
+<tr><td><b>Nov 17</b></td><td><b>Gavi + Diego → Michael + Noah</b></td><td><b>Corridor data + SUMO network (main gate)</b></td></tr>
+<tr><td>Nov 18</td><td>Michael + Noah → Gavi + Diego</td><td>Optimized plans to simulate</td></tr>
+<tr><td>Nov 19</td><td>Gavi + Diego → Michael + Noah</td><td>Current-timing plan (City or stopwatch)</td></tr>
+<tr><td>Nov 20</td><td>Gavi + Diego → Michael + Noah</td><td>SUMO results for every plan</td></tr>
+<tr><td>Nov 21</td><td>Ross → Michael + Noah</td><td>Intro + related-work slides</td></tr>
+<tr><td>Nov 22</td><td>Michael + Noah → all</td><td>Full deck (rehearse Nov 23; Gavi + Diego send likely questions)</td></tr>
+<tr><td>Nov 30</td><td>Gavi + Diego → Michael + Noah</td><td>Study 1 results (simulator vs. formula)</td></tr>
+<tr><td>Dec 7</td><td>Michael + Noah → all</td><td>Final tables + figures, frozen</td></tr>
+<tr><td>Dec 10</td><td>Ross, Michael + Noah → Gavi + Diego</td><td>Report sections + each person’s Contributions line</td></tr>
+<tr><td>Dec 11–12</td><td>Gavi + Diego ⇄ all</td><td>Draft out Dec 11 → fixes back by Dec 12 noon; Ross does README rerun test</td></tr>
+<tr><td><b>Dec 13</b></td><td><b>Gavi + Diego → Canvas, TA</b></td><td><b>Report PDF on Canvas; code to cai.d@wustl.edu, cc all. 11:59pm, no extensions</b></td></tr>
+</table>
+</div></div>
+</body></html>

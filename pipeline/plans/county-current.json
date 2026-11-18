@@ -1,0 +1,25 @@
+{
+ "name": "county-current",
+ "source": "MEASURED: St. Louis County timing sheets, pattern 37 (PM weekday)",
+ "C": 120,
+ "lights": {
+  "051": {
+   "g_main": 48.2,
+   "offset_s": 0.0
+  },
+  "040": {
+   "g_main": 45.4,
+   "offset_s": 35.0
+  },
+  "063": {
+   "g_main": 52.4,
+   "offset_s": 59.0
+  },
+  "034": {
+   "g_main": 52.4,
+   "offset_s": 5.5
+  }
+ },
+ "L_s": 24.25,
+ "notes": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; main start = County offset (start of Big Bend through green) minus the leading protected-left split; offsets relative to the first light"
+}

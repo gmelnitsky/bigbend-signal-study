@@ -1,0 +1,68 @@
+<edges>
+  <edge id="SB_to_051" from="NEND" to="Nb051" numLanes="2" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_bay_051" from="Nb051" to="J051" numLanes="3" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_from_051" from="J051" to="Sb051" numLanes="2" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="WIN_051_040" from="DW051_040" to="M051_040" numLanes="1" speed="8.94" name="Access 051-040" priority="2"/>
+  <edge id="WOUT_051_040" from="M051_040" to="DW051_040" numLanes="1" speed="8.94" name="Access 051-040" priority="2"/>
+  <edge id="EIN_051_040" from="DE051_040" to="M051_040" numLanes="1" speed="8.94" name="Access 051-040" priority="2"/>
+  <edge id="EOUT_051_040" from="M051_040" to="DE051_040" numLanes="1" speed="8.94" name="Access 051-040" priority="2"/>
+  <edge id="SB_mid_040" from="Sb051" to="M051_040" numLanes="2" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_to_040" from="M051_040" to="Nb040" numLanes="2" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_bay_040" from="Nb040" to="J040" numLanes="3" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_from_040" from="J040" to="Sb040" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="WIN_040_063" from="DW040_063" to="M040_063" numLanes="1" speed="8.94" name="Access 040-063" priority="2"/>
+  <edge id="WOUT_040_063" from="M040_063" to="DW040_063" numLanes="1" speed="8.94" name="Access 040-063" priority="2"/>
+  <edge id="EIN_040_063" from="DE040_063" to="M040_063" numLanes="1" speed="8.94" name="Access 040-063" priority="2"/>
+  <edge id="EOUT_040_063" from="M040_063" to="DE040_063" numLanes="1" speed="8.94" name="Access 040-063" priority="2"/>
+  <edge id="SB_mid_063" from="Sb040" to="M040_063" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_to_063" from="M040_063" to="Nb063" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_bay_063" from="Nb063" to="J063" numLanes="3" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_from_063" from="J063" to="Sb063" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="WIN_063_034" from="DW063_034" to="M063_034" numLanes="1" speed="8.94" name="Access 063-034" priority="2"/>
+  <edge id="WOUT_063_034" from="M063_034" to="DW063_034" numLanes="1" speed="8.94" name="Access 063-034" priority="2"/>
+  <edge id="EIN_063_034" from="DE063_034" to="M063_034" numLanes="1" speed="8.94" name="Access 063-034" priority="2"/>
+  <edge id="EOUT_063_034" from="M063_034" to="DE063_034" numLanes="1" speed="8.94" name="Access 063-034" priority="2"/>
+  <edge id="SB_mid_034" from="Sb063" to="M063_034" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_to_034" from="M063_034" to="Nb034" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_bay_034" from="Nb034" to="J034" numLanes="3" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="SB_from_034" from="J034" to="SEND" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_to_034" from="SEND" to="Sb034" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_bay_034" from="Sb034" to="J034" numLanes="3" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_from_034" from="J034" to="Nb034" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_mid_063" from="Nb034" to="M063_034" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_to_063" from="M063_034" to="Sb063" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_bay_063" from="Sb063" to="J063" numLanes="3" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_from_063" from="J063" to="Nb063" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_mid_040" from="Nb063" to="M040_063" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_to_040" from="M040_063" to="Sb040" numLanes="2" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_bay_040" from="Sb040" to="J040" numLanes="3" speed="15.65" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_from_040" from="J040" to="Nb040" numLanes="2" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_mid_051" from="Nb040" to="M051_040" numLanes="2" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_to_051" from="M051_040" to="Sb051" numLanes="2" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_bay_051" from="Sb051" to="J051" numLanes="3" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="NB_from_051" from="J051" to="NEND" numLanes="2" speed="13.41" name="Big Bend Boulevard" priority="3"/>
+  <edge id="EB_up_051" from="W051" to="Wb051" numLanes="2" speed="17.88" name="Forest Park Parkway" priority="2"/>
+  <edge id="EB_in_051" from="Wb051" to="J051" numLanes="3" speed="17.88" name="Forest Park Parkway" priority="2"/>
+  <edge id="WB_up_051" from="E051" to="Eb051" numLanes="2" speed="17.88" name="Forest Park Parkway" priority="2"/>
+  <edge id="WB_in_051" from="Eb051" to="J051" numLanes="3" speed="17.88" name="Forest Park Parkway" priority="2"/>
+  <edge id="EB_out_051" from="J051" to="E051" numLanes="2" speed="17.88" name="Forest Park Parkway" priority="2"/>
+  <edge id="WB_out_051" from="J051" to="W051" numLanes="2" speed="17.88" name="Forest Park Parkway" priority="2"/>
+  <edge id="EB_up_040" from="W040" to="Wb040" numLanes="2" speed="13.41" name="Forsyth Boulevard" priority="2"/>
+  <edge id="EB_in_040" from="Wb040" to="J040" numLanes="3" speed="13.41" name="Forsyth Boulevard" priority="2"/>
+  <edge id="WB_up_040" from="E040" to="Eb040" numLanes="2" speed="13.41" name="Forsyth Boulevard" priority="2"/>
+  <edge id="WB_in_040" from="Eb040" to="J040" numLanes="3" speed="13.41" name="Forsyth Boulevard" priority="2"/>
+  <edge id="EB_out_040" from="J040" to="E040" numLanes="2" speed="13.41" name="Forsyth Boulevard" priority="2"/>
+  <edge id="WB_out_040" from="J040" to="W040" numLanes="2" speed="13.41" name="Forsyth Boulevard" priority="2"/>
+  <edge id="EB_up_063" from="W063" to="Wb063" numLanes="1" speed="13.41" name="Wydown Boulevard" priority="2"/>
+  <edge id="EB_in_063" from="Wb063" to="J063" numLanes="2" speed="13.41" name="Wydown Boulevard" priority="2"/>
+  <edge id="WB_up_063" from="E063" to="Eb063" numLanes="1" speed="13.41" name="Wydown Boulevard" priority="2"/>
+  <edge id="WB_in_063" from="Eb063" to="J063" numLanes="2" speed="13.41" name="Wydown Boulevard" priority="2"/>
+  <edge id="EB_out_063" from="J063" to="E063" numLanes="1" speed="13.41" name="Wydown Boulevard" priority="2"/>
+  <edge id="WB_out_063" from="J063" to="W063" numLanes="1" speed="13.41" name="Wydown Boulevard" priority="2"/>
+  <edge id="EB_up_034" from="W034" to="Wb034" numLanes="3" speed="15.65" name="Clayton Road" priority="2"/>
+  <edge id="EB_in_034" from="Wb034" to="J034" numLanes="4" speed="15.65" name="Clayton Road" priority="2"/>
+  <edge id="WB_up_034" from="E034" to="Eb034" numLanes="3" speed="15.65" name="Clayton Road" priority="2"/>
+  <edge id="WB_in_034" from="Eb034" to="J034" numLanes="4" speed="15.65" name="Clayton Road" priority="2"/>
+  <edge id="EB_out_034" from="J034" to="E034" numLanes="3" speed="15.65" name="Clayton Road" priority="2"/>
+  <edge id="WB_out_034" from="J034" to="W034" numLanes="3" speed="15.65" name="Clayton Road" priority="2"/>
+</edges>

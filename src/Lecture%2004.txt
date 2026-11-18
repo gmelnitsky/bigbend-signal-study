@@ -1,0 +1,127 @@
+Motivation for Gradient Methods
+• We have the closed-form information of
+f(x)
+– How to utilize this information
+• What information can we get?
+– Why is gradient so important?
+– Easy to find the descending direction locally
+– Hard globally
+The Rastrigin Function Terrain
+Idea of Gradient Methods
+• Form an approximation to the function
+– Minimize the approximated function
+• Two ingredients:
+– Direction
+– Stepsize
+GRADIENT METHODS - MOTIVATION
+f(x) =  c1
+f(x) =  c2 < c1
+f(x) =  c3 < c2
+x
+xα = x - α∇f(x)
+∇f(x)
+ x - δ∇f(x)
+If ∇f(x)̸ = 0, there is an
+interval (0, δ) of stepsizes
+such that
+f
+x −α∇f(x)
+< f(x)
+for all α ∈(0, δ).
+f(x) =  c1
+f(x) =  c2 < c1
+f(x) =  c3 < c2
+x
+∇f(x)
+d
+x + δd
+xα = x + αd
+If d makes an angle with
+∇f(x) that is greater than
+90 degrees,
+∇f(x)′d < 0,
+there is an interval (0, δ)
+of stepsizes such that f(x+
+αd) < f(x) for all α ∈
+(0, δ).
+Steepest Descent Example
+• Minimize
+X2 + 100 y2
+Where x,y are real numbers
+PRINCIPAL GRADIENT METHODS
+xk+1 = xk + αkdk,
+k = 0, 1, . . .
+where, if ∇f(xk)̸ = 0, the direction dk satisﬁes
+∇f(xk)′dk < 0,
+and αk is a positive stepsize. Principal example:
+xk+1 = xk −αkDk∇f(xk),
+where Dk is a positive deﬁnite symmetric matrix
+• Simplest method: Steepest descent
+xk+1 = xk −αk∇f(xk),
+k = 0, 1, . . .
+• Most sophisticated method: Newton’s method
+xk+1 = xk−αk
+∇2f(xk)
+−1∇f(xk),
+k = 0, 1, . . .
+Newton’s Method Example
+• Minimize
+X2 + 100 y2
+Where x,y are real numbers
+STEEPEST DESCENT AND NEWTON’S METHOD
+x0
+Slow convergence of steep-
+est descent
+x0
+x1
+x2
+f(x) =  c1
+f(x) =  c3 < c2
+f(x) =  c2 < c1
+.
+.
+.
+Quadratic Approximation of f at x0
+Quadratic Approximation of f at x1
+Fast convergence of New-
+ton’s method w/ αk = 1.
+Given xk, the method ob-
+tains xk+1 as the minimum
+of a quadratic approxima-
+tion of f based on a sec-
+ond order Taylor expansion
+around xk.
+CHOICES OF STEPSIZE I
+• Minimization Rule: αk is such that
+f(xk + αkdk) = min
+α≥0 f(xk + αdk).
+• Limited Minimization Rule: Min over α ∈[0, s]
+• Armijo rule:
+σα∇f(xk)'dk
+α∇f(xk)'dk
+0
+α
+Set of Acceptable
+Stepsizes
+×
+×s
+×
+βs
+Unsuccessful  Stepsize
+Trials
+β2s
+Stepsize αk = 
+f(xk + αdk) - f(xk) 
+Start with s and continue with βs, β2s, ..., until βms falls
+within the set of α with
+f(xk) −f(xk + αdk) ≥−σα∇f(xk)′dk.
+CHOICES OF STEPSIZE II
+• Constant stepsize: αk is such that
+αk = s : a constant
+• Diminishing stepsize:
+αk →0
+but satisﬁes the inﬁnite travel condition
+∞
+
+k=0
+αk = ∞

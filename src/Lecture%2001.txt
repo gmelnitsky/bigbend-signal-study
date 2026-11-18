@@ -1,0 +1,62 @@
+• Machine learning 
+• Representation, dimensionality reduction, manifolds
+• Interpretability, compactness, explainability, actionablity
+• Scalability, efficiency, large-scale optimization
+• Deep Learning
+• LLM-GNN synergy, foundation models
+• Multi-modal data (time-series, graphs, images, speech, text, etc.)
+• Graph Neural Networks
+• Applications: healthcare, biology, economy, finance
+Areas of Expertise
+1
+•
+AAAS Fellow (2026)
+•
+AAAI Fellow (2025), first of WashU
+•
+Innovator of the Year (2023), St. Louis Bar Association
+•
+IEEE Fellow (2022)
+•
+Best Paper Award Honorable Mention, ACM CHI Conference on Human Factors in 
+Computing Systems (CHI-18), 2018.
+•
+Best Paper Award, American Medical Informatics Annual Fall Symposium (AMIA-15), 2015.
+•
+Best Student Paper Runner-up Award, the 20th ACM SIGKDD Conference on Knowledge 
+Discovery and Data Mining (KDD-14), 2014.
+•
+Outstanding Paper Award, AAAI Conference on Artificial Intelligence (AAAI-10), 2010.
+•
+Best Paper Award Nomination, ACM SIGKDD Conference (KDD-09), 2009.
+•
+Microsoft Research New Faculty Fellowship, 2007.
+•
+Early Career Principal Investigator Award, Department of Energy, 2006.
+•
+Best Paper Award, 17th IEEE International Conference on Tools for Artificial Intelligence, 
+November 2005.
+•
+Lotfi Zadeh Outstanding Paper Award, 3rd International Conference on Machine Learning 
+and Cybernetics, 2004.
+Awards and Recognitions
+2
+3
+4
+5
+6
+Tennis
+• YouTube Channel: Tennis Solutions
+• A champion
+• A coach 
+Areas of Expertise
+7
+4
+Source: Wikimedia Commons
+Generative AI Offers Us Much More Than Unique 
+Visuals and the Best Words
+This Person 
+Does Not Exist
+Text-to-Image: Stable Diffusion
+Stable Diffusion 2-1 - a Hugging Face Space by stabilityai
+Generative AI

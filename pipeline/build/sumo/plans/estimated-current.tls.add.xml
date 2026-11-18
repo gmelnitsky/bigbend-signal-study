@@ -1,0 +1,34 @@
+<additional>
+  <tlLogic id="J051" type="static" programID="plan" offset="0.00">
+    <phase duration="72.80" state="GGGgrrrrGGGgrrrr"/>
+    <phase duration="3.50" state="yyyyrrrryyyyrrrr"/>
+    <phase duration="0.50" state="rrrrrrrrrrrrrrrr"/>
+    <phase duration="39.20" state="rrrrGGGgrrrrGGGg"/>
+    <phase duration="3.50" state="rrrryyyyrrrryyyy"/>
+    <phase duration="0.50" state="rrrrrrrrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J040" type="static" programID="plan" offset="0.00">
+    <phase duration="72.80" state="GGGgrrrGGGgrrr"/>
+    <phase duration="3.50" state="yyyyrrryyyyrrr"/>
+    <phase duration="0.50" state="rrrrrrrrrrrrrr"/>
+    <phase duration="39.20" state="rrrrGGgrrrrGGg"/>
+    <phase duration="3.50" state="rrrryyyrrrryyy"/>
+    <phase duration="0.50" state="rrrrrrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J063" type="static" programID="plan" offset="0.00">
+    <phase duration="72.80" state="GGGgrrrGGGgrrr"/>
+    <phase duration="3.50" state="yyyyrrryyyyrrr"/>
+    <phase duration="0.50" state="rrrrrrrrrrrrrr"/>
+    <phase duration="39.20" state="rrrrGGgrrrrGGg"/>
+    <phase duration="3.50" state="rrrryyyrrrryyy"/>
+    <phase duration="0.50" state="rrrrrrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J034" type="static" programID="plan" offset="0.00">
+    <phase duration="72.80" state="GGGgrrrrGGGgrrrr"/>
+    <phase duration="3.50" state="yyyyrrrryyyyrrrr"/>
+    <phase duration="0.50" state="rrrrrrrrrrrrrrrr"/>
+    <phase duration="39.20" state="rrrrGGGgrrrrGGGg"/>
+    <phase duration="3.50" state="rrrryyyyrrrryyyy"/>
+    <phase duration="0.50" state="rrrrrrrrrrrrrrrr"/>
+  </tlLogic>
+</additional>

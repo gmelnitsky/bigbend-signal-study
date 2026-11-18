@@ -1,0 +1,17 @@
+<routes>
+  <vType id="car" vClass="passenger" sigma="0.5"/>
+  <flow id="051_SB" type="car" begin="0" end="4500" vehsPerHour="730.0" from="SB_to_051" departLane="best" departSpeed="max"/>
+  <flow id="051_EB" type="car" begin="0" end="4500" vehsPerHour="963.0" from="EB_up_051" departLane="best" departSpeed="max"/>
+  <flow id="051_WB" type="car" begin="0" end="4500" vehsPerHour="1081.0" from="WB_up_051" departLane="best" departSpeed="max"/>
+  <flow id="040_EB" type="car" begin="0" end="4500" vehsPerHour="710.0" from="EB_up_040" departLane="best" departSpeed="max"/>
+  <flow id="040_WB" type="car" begin="0" end="4500" vehsPerHour="745.0" from="WB_up_040" departLane="best" departSpeed="max"/>
+  <flow id="063_EB" type="car" begin="0" end="4500" vehsPerHour="251.0" from="EB_up_063" departLane="best" departSpeed="max"/>
+  <flow id="063_WB" type="car" begin="0" end="4500" vehsPerHour="298.0" from="WB_up_063" departLane="best" departSpeed="max"/>
+  <flow id="034_NB" type="car" begin="0" end="4500" vehsPerHour="622.0" from="NB_to_034" departLane="best" departSpeed="max"/>
+  <flow id="034_EB" type="car" begin="0" end="4500" vehsPerHour="892.0" from="EB_up_034" departLane="best" departSpeed="max"/>
+  <flow id="034_WB" type="car" begin="0" end="4500" vehsPerHour="1031.0" from="WB_up_034" departLane="best" departSpeed="max"/>
+  <flow id="bal_SB_051_040" type="car" begin="0" end="4500" vehsPerHour="261.0" from="EIN_051_040" departLane="best" departSpeed="max"/>
+  <flow id="bal_SB_040_063" type="car" begin="0" end="4500" vehsPerHour="92.0" from="EIN_040_063" departLane="best" departSpeed="max"/>
+  <flow id="bal_NB_040_063" type="car" begin="0" end="4500" vehsPerHour="156.0" from="WIN_040_063" departLane="best" departSpeed="max"/>
+  <flow id="bal_NB_063_034" type="car" begin="0" end="4500" vehsPerHour="105.1" from="WIN_063_034" departLane="best" departSpeed="max"/>
+</routes>

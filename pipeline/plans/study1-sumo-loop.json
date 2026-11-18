@@ -1,0 +1,25 @@
+{
+ "name": "study1-sumo-loop",
+ "source": "Study 1: Nelder-Mead on SUMO delay (120 evaluations x 2 seeds), warm start = formula optimum",
+ "C": 124.72178981894406,
+ "L_s": 24.25,
+ "lights": {
+  "051": {
+   "g_main": 36.95461757495281,
+   "offset_s": 0.0
+  },
+  "040": {
+   "g_main": 49.7646824471766,
+   "offset_s": 52.65151778796101
+  },
+  "063": {
+   "g_main": 70.17749449756025,
+   "offset_s": 100.30402716998056
+  },
+  "034": {
+   "g_main": 59.243827169568455,
+   "offset_s": 48.32090198365389
+  }
+ },
+ "notes": ""
+}

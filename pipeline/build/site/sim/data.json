@@ -1,0 +1,630 @@
+{
+ "meta": {
+  "built": "2026-11-17",
+  "design_hour": "17:00",
+  "warmup_s": 900,
+  "measure_s": 3600,
+  "right_on_red": true
+ },
+ "geometry": {
+  "end_len": 300.0,
+  "side_len": 200.0,
+  "bay": 90.0,
+  "link_speed": [
+   13.41,
+   15.65,
+   15.65
+  ],
+  "side_speed": {
+   "051": 17.88,
+   "040": 13.41,
+   "063": 13.41,
+   "034": 15.65
+  }
+ },
+ "lights": [
+  {
+   "id": "051",
+   "name": "Forest Park Pkwy",
+   "cross": "Forest Park Parkway",
+   "s": 300.0,
+   "approaches": {
+    "NB": {
+     "q": 585.0,
+     "L": 0.1624,
+     "T": 0.7094,
+     "R": 0.1282,
+     "nt": 2
+    },
+    "SB": {
+     "q": 730.0,
+     "L": 0.1644,
+     "T": 0.6918,
+     "R": 0.1438,
+     "nt": 2
+    },
+    "EB": {
+     "q": 963.0,
+     "L": 0.2482,
+     "T": 0.6864,
+     "R": 0.0654,
+     "nt": 2
+    },
+    "WB": {
+     "q": 1081.0,
+     "L": 0.1369,
+     "T": 0.6596,
+     "R": 0.2035,
+     "nt": 2
+    }
+   }
+  },
+  {
+   "id": "040",
+   "name": "Forsyth",
+   "cross": "Forsyth Boulevard",
+   "s": 766.2,
+   "approaches": {
+    "NB": {
+     "q": 854.0,
+     "L": 0.192,
+     "T": 0.6792,
+     "R": 0.1288,
+     "nt": 2
+    },
+    "SB": {
+     "q": 977.0,
+     "L": 0.1044,
+     "T": 0.8618,
+     "R": 0.0338,
+     "nt": 2
+    },
+    "EB": {
+     "q": 710.0,
+     "L": 0.0718,
+     "T": 0.4169,
+     "R": 0.5113,
+     "nt": 2
+    },
+    "WB": {
+     "q": 745.0,
+     "L": 0.447,
+     "T": 0.2658,
+     "R": 0.2872,
+     "nt": 2
+    }
+   }
+  },
+  {
+   "id": "063",
+   "name": "Wydown",
+   "cross": "Wydown Boulevard",
+   "s": 1221.0,
+   "approaches": {
+    "NB": {
+     "q": 743.0,
+     "L": 0.0444,
+     "T": 0.8102,
+     "R": 0.1454,
+     "nt": 2
+    },
+    "SB": {
+     "q": 1630.0,
+     "L": 0.0393,
+     "T": 0.927,
+     "R": 0.0337,
+     "nt": 2
+    },
+    "EB": {
+     "q": 251.0,
+     "L": 0.1474,
+     "T": 0.494,
+     "R": 0.3586,
+     "nt": 1
+    },
+    "WB": {
+     "q": 298.0,
+     "L": 0.2685,
+     "T": 0.5336,
+     "R": 0.198,
+     "nt": 1
+    }
+   }
+  },
+  {
+   "id": "034",
+   "name": "Clayton Rd",
+   "cross": "Clayton Road",
+   "s": 2191.2,
+   "approaches": {
+    "NB": {
+     "q": 622.0,
+     "L": 0.2026,
+     "T": 0.6736,
+     "R": 0.1238,
+     "nt": 2
+    },
+    "SB": {
+     "q": 1626.0,
+     "L": 0.2116,
+     "T": 0.7651,
+     "R": 0.0234,
+     "nt": 2
+    },
+    "EB": {
+     "q": 892.0,
+     "L": 0.1233,
+     "T": 0.6256,
+     "R": 0.2511,
+     "nt": 3
+    },
+    "WB": {
+     "q": 1031.0,
+     "L": 0.2299,
+     "T": 0.6644,
+     "R": 0.1057,
+     "nt": 3
+    }
+   }
+  }
+ ],
+ "balancing": [
+  {
+   "link": "051-040",
+   "dir": "SB",
+   "vph": 261.0
+  },
+  {
+   "link": "051-040",
+   "dir": "NB",
+   "vph": -260.0
+  },
+  {
+   "link": "040-063",
+   "dir": "SB",
+   "vph": 92.0
+  },
+  {
+   "link": "040-063",
+   "dir": "NB",
+   "vph": 156.0
+  },
+  {
+   "link": "063-034",
+   "dir": "SB",
+   "vph": -55.0
+  },
+  {
+   "link": "063-034",
+   "dir": "NB",
+   "vph": 105.1
+  }
+ ],
+ "timing": {
+  "051": {
+   "phases": {
+    "1": {
+     "movement": "Forest Park Pkwy. EB LT",
+     "yellow": 5.3,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "2": {
+     "movement": "Forest Park Pkwy. WB",
+     "yellow": 5.3,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "3": {
+     "movement": "Big Bend Blvd. SB LT",
+     "yellow": 5.4,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "4": {
+     "movement": "Big Bend Blvd. NB",
+     "yellow": 5.4,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "5": {
+     "movement": "Forest Park Pkwy. WB LT",
+     "yellow": 5.3,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "6": {
+     "movement": "Forest Park Pkwy. EB",
+     "yellow": 5.3,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "7": {
+     "movement": "Big Bend Blvd. NB LT",
+     "yellow": 5.4,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "8": {
+     "movement": "Big Bend Blvd. SB",
+     "yellow": 5.4,
+     "all_red": 0.5,
+     "min_green": 6.0
+    }
+   },
+   "splits": {
+    "1": 18,
+    "2": 42,
+    "3": 18,
+    "4": 42,
+    "5": 18,
+    "6": 42,
+    "7": 18,
+    "8": 42
+   },
+   "main_phases": [
+    3,
+    4,
+    7,
+    8
+   ],
+   "clearance_main": 11.8,
+   "L": 23.4,
+   "C": 120,
+   "offset_county": 10
+  },
+  "040": {
+   "phases": {
+    "1": {
+     "movement": "SECONDS Big Bend Blvd. SB LT",
+     "yellow": 4.8,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "2": {
+     "movement": "Big Bend Blvd. NB",
+     "yellow": 4.8,
+     "all_red": 0.5,
+     "min_green": 20.0
+    },
+    "3": {
+     "movement": "Forsyth Blvd. WB & LT",
+     "yellow": 4.9,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "4": {
+     "movement": "Forsyth Blvd. EB & LT",
+     "yellow": 4.9,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "5": {
+     "movement": "Big Bend Blvd. NB LT",
+     "yellow": 4.8,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "6": {
+     "movement": "Big Bend Blvd. SB",
+     "yellow": 4.8,
+     "all_red": 0.5,
+     "min_green": 20.0
+    }
+   },
+   "splits": {
+    "1": 15,
+    "2": 41,
+    "3": 34,
+    "4": 30,
+    "5": 19,
+    "6": 37
+   },
+   "main_phases": [
+    1,
+    2,
+    5,
+    6
+   ],
+   "clearance_main": 10.6,
+   "L": 21.4,
+   "C": 120,
+   "offset_county": 44
+  },
+  "063": {
+   "phases": {
+    "1": {
+     "movement": "SECONDS Big Bend Blvd. SB LT",
+     "yellow": 6.0,
+     "all_red": 0.8,
+     "min_green": 6.0
+    },
+    "2": {
+     "movement": "Big Bend Blvd. NB",
+     "yellow": 6.0,
+     "all_red": 0.8,
+     "min_green": 25.0
+    },
+    "3": {
+     "movement": "Wydown Blvd. EB LT",
+     "yellow": 5.3,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "4": {
+     "movement": "Wydown Blvd. WB",
+     "yellow": 5.3,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "5": {
+     "movement": "Big Bend Blvd. NB LT",
+     "yellow": 6.0,
+     "all_red": 0.8,
+     "min_green": 6.0
+    },
+    "6": {
+     "movement": "Big Bend Blvd. SB",
+     "yellow": 6.0,
+     "all_red": 0.8,
+     "min_green": 25.0
+    },
+    "7": {
+     "movement": "SECONDS Wydown Blvd. WB LT",
+     "yellow": 5.3,
+     "all_red": 0.5,
+     "min_green": 6.0
+    },
+    "8": {
+     "movement": "Wydown Blvd. EB",
+     "yellow": 5.3,
+     "all_red": 0.5,
+     "min_green": 6.0
+    }
+   },
+   "splits": {
+    "1": 19,
+    "2": 47,
+    "3": 20,
+    "4": 34,
+    "5": 15,
+    "6": 51,
+    "7": 20,
+    "8": 34
+   },
+   "main_phases": [
+    1,
+    2,
+    5,
+    6
+   ],
+   "clearance_main": 13.6,
+   "L": 25.2,
+   "C": 120,
+   "offset_county": 68
+  },
+  "034": {
+   "phases": {
+    "1": {
+     "movement": "SECONDS Big Bend Blvd. SB LT",
+     "yellow": 6.0,
+     "all_red": 0.8,
+     "min_green": 6.0
+    },
+    "2": {
+     "movement": "Big Bend Blvd. NB",
+     "yellow": 6.0,
+     "all_red": 0.8,
+     "min_green": 6.0
+    },
+    "3": {
+     "movement": "Clayton Rd. EB LT",
+     "yellow": 6.0,
+     "all_red": 0.7,
+     "min_green": 6.0
+    },
+    "4": {
+     "movement": "Clayton Rd. WB",
+     "yellow": 6.0,
+     "all_red": 0.7,
+     "min_green": 6.0
+    },
+    "5": {
+     "movement": "Big Bend Blvd. NB LT",
+     "yellow": 6.0,
+     "all_red": 0.8,
+     "min_green": 6.0
+    },
+    "6": {
+     "movement": "Big Bend Blvd. SB",
+     "yellow": 6.0,
+     "all_red": 0.8,
+     "min_green": 6.0
+    },
+    "7": {
+     "movement": "SECONDS Clayton Rd. WB LT",
+     "yellow": 6.0,
+     "all_red": 0.7,
+     "min_green": 6.0
+    },
+    "8": {
+     "movement": "Clayton Rd. EB",
+     "yellow": 6.0,
+     "all_red": 0.7,
+     "min_green": 6.0
+    }
+   },
+   "splits": {
+    "1": 27,
+    "2": 39,
+    "3": 20,
+    "4": 34,
+    "5": 24,
+    "6": 42,
+    "7": 23,
+    "8": 31
+   },
+   "main_phases": [
+    1,
+    2,
+    5,
+    6
+   ],
+   "clearance_main": 13.6,
+   "L": 27.0,
+   "C": 120,
+   "offset_county": 23
+  }
+ },
+ "plans": {
+  "county-current": {
+   "label": "County's current timing (real)",
+   "C": 120,
+   "lights": {
+    "051": {
+     "g_main": 48.2,
+     "offset": 0.0
+    },
+    "040": {
+     "g_main": 45.4,
+     "offset": 35.0
+    },
+    "063": {
+     "g_main": 52.4,
+     "offset": 59.0
+    },
+    "034": {
+     "g_main": 52.4,
+     "offset": 5.5
+    }
+   },
+   "sumo_delay": 251.30234527777776,
+   "sumo_sd": 2.957159760112663
+  },
+  "formula-optimum-standin": {
+   "label": "Math model's best (stand-in)",
+   "C": 124.835,
+   "lights": {
+    "051": {
+     "g_main": 36.073,
+     "offset": 0.0
+    },
+    "040": {
+     "g_main": 53.31,
+     "offset": 50.709
+    },
+    "063": {
+     "g_main": 70.44,
+     "offset": 98.715
+    },
+    "034": {
+     "g_main": 59.109,
+     "offset": 47.221
+    }
+   },
+   "sumo_delay": 178.94245583333336,
+   "sumo_sd": 3.512836169780648
+  },
+  "study1-sumo-loop": {
+   "label": "Optimized in SUMO (Study 1)",
+   "C": 124.72178981894406,
+   "lights": {
+    "051": {
+     "g_main": 36.95461757495281,
+     "offset": 0.0
+    },
+    "040": {
+     "g_main": 49.7646824471766,
+     "offset": 52.65151778796101
+    },
+    "063": {
+     "g_main": 70.17749449756025,
+     "offset": 100.30402716998056
+    },
+    "034": {
+     "g_main": 59.243827169568455,
+     "offset": 48.32090198365389
+    }
+   },
+   "sumo_delay": 169.9277866666667,
+   "sumo_sd": 5.620384918928749
+  },
+  "sumo-coordinated": {
+   "label": "SUMO's built-in tool",
+   "C": 150.0,
+   "lights": {
+    "051": {
+     "g_main": 45.81,
+     "offset": 0.0
+    },
+    "040": {
+     "g_main": 71.19,
+     "offset": 31.76
+    },
+    "063": {
+     "g_main": 91.74,
+     "offset": 70.95
+    },
+    "034": {
+     "g_main": 74.6,
+     "offset": 137.55
+    }
+   },
+   "sumo_delay": 203.33640083333339,
+   "sumo_sd": 3.673147089761943
+  },
+  "webster-common": {
+   "label": "Webster (common cycle)",
+   "C": 150.0,
+   "lights": {
+    "051": {
+     "g_main": 45.81,
+     "offset": 0.0
+    },
+    "040": {
+     "g_main": 71.19,
+     "offset": 0.0
+    },
+    "063": {
+     "g_main": 91.74,
+     "offset": 0.0
+    },
+    "034": {
+     "g_main": 74.6,
+     "offset": 0.0
+    }
+   },
+   "sumo_delay": 230.24062333333336,
+   "sumo_sd": 3.7933144757988098
+  },
+  "equal-split": {
+   "label": "Equal split",
+   "C": 150.0,
+   "lights": {
+    "051": {
+     "g_main": 63.3,
+     "offset": 0.0
+    },
+    "040": {
+     "g_main": 64.3,
+     "offset": 0.0
+    },
+    "063": {
+     "g_main": 62.4,
+     "offset": 0.0
+    },
+    "034": {
+     "g_main": 61.5,
+     "offset": 0.0
+    }
+   },
+   "sumo_delay": 310.4312172222222,
+   "sumo_sd": 8.37324049451296
+  }
+ },
+ "model": {
+  "g_min": 10.0,
+  "C_min": 60.0,
+  "C_max": 150.0
+ }
+}

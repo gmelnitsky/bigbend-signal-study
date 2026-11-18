@@ -1,0 +1,194 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Traffic-Light Timing as an Optimization Problem</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+@page{size:Letter;margin:0.85in 0.9in}
+body{font-family:KaTeX_Main,"Latin Modern Roman","CMU Serif",Georgia,serif;font-size:11.2pt;line-height:1.5;color:#000;margin:0;background:#fff;text-align:justify;hyphens:auto}
+.title{text-align:center;margin:0 0 4px;font-size:19pt}
+.sub{text-align:center;font-size:10.5pt;margin-bottom:4px}
+.date{text-align:center;font-size:10pt;margin-bottom:14px}
+.absb{margin:0 0.45in 14px;font-size:10.2pt}
+.absb .ah{font-weight:bold;text-align:center;margin-bottom:2px}
+h2{font-size:13.2pt;margin:20px 0 6px;page-break-after:avoid}
+h3{font-size:11.4pt;margin:12px 0 4px;page-break-after:avoid;font-style:italic;font-weight:normal}
+p{margin:6px 0}
+.words{border:0.8px solid #000;padding:6px 11px;margin:9px 0;page-break-inside:avoid;background:#fbfbf7}
+.words .h{font-variant:small-caps;font-weight:bold;letter-spacing:.03em;display:block;margin-bottom:1px}
+.course{border-left:2.5px solid #1f3b73;padding:3px 10px;margin:8px 0;font-size:10.2pt;page-break-inside:avoid}
+.course .h{font-variant:small-caps;font-weight:bold;color:#1f3b73}
+.ann{font-size:10.2pt;margin:-2px 0 8px 22px}
+.ann li{margin:2px 0}
+.eqbox{border:1.2px solid #000;padding:2px 12px;margin:10px 0;page-break-inside:avoid}
+table.t{border-collapse:collapse;width:100%;font-size:9.6pt;margin:8px 0;page-break-inside:avoid;text-align:left}
+table.t th{border-top:1.2px solid #000;border-bottom:0.8px solid #000;padding:3px 5px;font-weight:bold}
+table.t td{padding:2px 5px}
+table.t tr.tot td{border-top:0.8px solid #000;border-bottom:1.2px solid #000;font-weight:bold}
+table.d{border-collapse:collapse;font-size:10.2pt;margin:6px auto;page-break-inside:avoid}
+table.d td,table.d th{padding:2px 10px;text-align:left}
+table.d th{border-top:1.2px solid #000;border-bottom:0.8px solid #000}
+table.d tr:last-child td{border-bottom:1.2px solid #000}
+.fig{text-align:center;margin:8px 0;page-break-inside:avoid}
+.fig img{width:100%;max-width:6.3in}
+.cap{font-size:9.8pt;text-align:left;margin-top:2px}
+pre.road{font-family:"Latin Modern Mono",Menlo,monospace;font-size:9.6pt;text-align:center;margin:6px 0;line-height:1.3}
+.katex{font-size:1.06em}
+.katex-display{margin:.5em 0;overflow:hidden}
+.warn{font-size:9.8pt;border-top:0.8px solid #000;padding-top:6px;margin-top:16px}
+</style></head><body>
+
+<div class="title">Traffic-Light Timing as an Optimization Problem</div>
+<div class="sub">A worked, annotated example for CSE 5403 (Algorithms for Nonlinear Optimization)</div>
+<div class="date">Built on Michael's model in “Traffic Light Timing — Meeting Prep &amp; Problem Model” (Nov 10, 2026)</div>
+
+<div class="absb"><div class="ah">What this is</div>
+Michael's document gives the general model for $N$ lights. Here the same model is shrunk to a toy road with only <b>two</b> lights and invented numbers, so every symbol can be written out and every number checked by hand. We build it in eight steps: draw the road, choose the knobs, list the fixed data, write the delay of one approach, add the green-wave effect, add everything up, write the rules, and assemble the final problem. Then we plug in a sample plan, look at why the problem is hard, and see what a solver finds. Every number in this document was computed by a script (<code>model.py</code>), not by hand.</div>
+
+<h2>1&nbsp;&nbsp;The toy road</h2>
+<pre class="road">            Side street 1                      Side street 2
+                 |                                   |
+  ── EB ──►  ====[ light 1 ]======== 400 m ========[ light 2 ]====   main road
+  ◄── WB ──      |                                   |
+            NB ▲ │ ▼ SB                          NB ▲ │ ▼ SB</pre>
+<p>A main road runs east–west through two traffic lights 400&nbsp;m apart, and each light also serves a side street running north–south. That gives 4 <b>approaches</b> per light (the four directions cars come from: EB, WB, NB, SB), so $2\times4=8$ approaches in total. Each light alternates between “main road green” and “side street green”, with a few seconds of yellow and all-red in between.</p>
+
+<div class="words"><span class="h">The question in words</span>
+How long should each light's cycle be, how should each light split its green between the main road and its side street, and how many seconds after light&nbsp;1 should light&nbsp;2 turn green, so that the <i>total time all cars spend waiting</i> is as small as possible?</div>
+
+<h2>2&nbsp;&nbsp;Step 1: the decision variables (the knobs we choose)</h2>
+<p>An optimization problem starts by naming what we are allowed to choose. Here there are four numbers, collected in one vector $z$:</p>
+$$z \;=\; \big(\,\underbrace{C}_{\substack{\text{cycle length}\\ \text{(seconds)}}},\;\; \underbrace{g_1,\; g_2}_{\substack{\text{main-road green}\\ \text{at light 1 and 2 (s)}}},\;\; \underbrace{\omega_2}_{\substack{\text{offset of light 2}\\ \text{(fraction of a cycle)}}}\,\big)$$
+<ul class="ann">
+<li>$C$: the time for one full pattern (main green → yellow/all-red → side green → yellow/all-red). <b>Both lights share the same $C$</b>; otherwise a green wave could not repeat every cycle.</li>
+<li>$g_i$: main-road green at light $i$. The side street gets whatever is left: $\;C-L-g_i$, where $L$ is the yellow/all-red “lost time”. That is why the side green is not a separate knob.</li>
+<li>$\omega_2\in[0,1)$: how far into the cycle light 2 starts its main green, compared with light 1. In seconds that is $\theta_2=\omega_2\,C$. Light 1 is the reference, so $\theta_1=0$.</li>
+</ul>
+<div class="words"><span class="h">Why write the offset as a fraction?</span>
+An offset of 0.5 means “half a cycle later”, whatever the cycle length is. That keeps $\omega_2$ inside the simple box $[0,1)$ even while $C$ changes, and solvers handle simple boxes well. The general $N$-light model has $1+N+(N-1)$ knobs; for $N=2$ that is $1+2+1=4$.</div>
+
+<h2>3&nbsp;&nbsp;Step 2: the fixed data (numbers we measure, not choose)</h2>
+<table class="d">
+<tr><th>symbol</th><th>meaning</th><th>value in this toy example</th></tr>
+<tr><td>$q_{ia}$</td><td>arrival rate at light $i$ from direction $a$</td><td>EB 1200, WB 1000 veh/h (both lights);<br>NB 400 / 500, SB 300 / 350 veh/h (light 1 / light 2)</td></tr>
+<tr><td>$s_{ia}$</td><td>saturation flow: the most cars per hour that can drive through while green</td><td>main road 3600 veh/h (2 lanes × 1800);<br>side streets 1800 veh/h (1 lane)</td></tr>
+<tr><td>$L$</td><td>lost time per cycle (yellows + all-reds)</td><td>8 s</td></tr>
+<tr><td>$\tau$</td><td>travel time between the lights $=$ distance / speed</td><td>$400 / 13.4 = 29.85$ s</td></tr>
+<tr><td>$p$</td><td>share of main-road cars that arrive in a bunch (“platoon”) from the previous light</td><td>0.8</td></tr>
+<tr><td>$g_{\min}$, $C_{\min}$, $C_{\max}$, $x_{\max}$</td><td>rule limits (Step 6)</td><td>10 s, 60 s, 150 s, 0.9</td></tr>
+</table>
+<p style="font-size:10pt"><b>All values are invented</b> to look like a busy road; the real project replaces them with corridor counts. In the formulas, rates are converted to cars per <i>second</i> (divide by 3600).</p>
+
+<h2>4&nbsp;&nbsp;Step 3: the delay of one approach (Webster's formula)</h2>
+<p>We first need a formula for: “if a light gives this direction $g$ seconds of green out of every $C$, how long does an average car wait?” Webster (1958) answers it for cars that arrive at random. Two helper ratios make the formula readable:</p>
+$$\underbrace{\lambda=\frac{g}{C}}_{\text{share of the cycle that is green}}\qquad\qquad \underbrace{x=\frac{q}{\lambda\, s}}_{\substack{\text{how full the approach is}\\ \text{(demand ÷ capacity)}}}$$
+$$d_W \;=\; \underbrace{\frac{C\,(1-\lambda)^2}{2\,(1-\lambda x)}}_{\substack{\text{① “uniform” delay: cars that arrive}\\ \text{on red wait for it to end}}} \;+\; \underbrace{\frac{x^2}{2\,q\,(1-x)}}_{\substack{\text{② “overflow” delay: extra waiting}\\ \text{when the approach is nearly full}}}$$
+<ul class="ann">
+<li>Term ① grows with $C$ and with the red share $(1-\lambda)$: long reds mean long waits.</li>
+<li>Term ② has $(1-x)$ in the denominator, so it <b>explodes as $x\to1$</b>: as demand nears capacity, queues stop clearing. This is the main source of the nonlinearity.</li>
+<li>Webster's original formula has a small third correction term (usually 5–15%). Michael's model drops it, and so do we.</li>
+</ul>
+
+<h3>Worked number: light 1, northbound (side street), with $C=80$ s and $g_1=44$ s</h3>
+<p>The side street gets $C-L-g_1=80-8-44=28$ s of green. With $q=400$ veh/h $=0.1111$ veh/s and $s=1800$ veh/h $=0.5$ veh/s:</p>
+$$\lambda=\tfrac{ 28 }{ 80 }=0.350,\qquad x=\frac{ 0.1111 }{ 0.350\times0.5}=0.635$$
+$$d_W=\underbrace{ 21.73 }_{①}+\underbrace{ 4.97 }_{②}=26.70\ \text{seconds per car.}$$
+
+<h2>5&nbsp;&nbsp;Step 4: the green-wave effect (platoon delay)</h2>
+<p>Webster assumes random arrivals. On a corridor that is wrong for main-road traffic: cars leave light 1 together during its green and reach light 2 about $\tau=29.85$ s later, as a bunch. Whether that bunch hits green or red at light 2 depends on the offset. This is the part of the model that makes offsets matter.</p>
+
+<p><b>When does the bunch arrive?</b> Measured in seconds after light 2's own main green begins (wrapped into one cycle):</p>
+$$\phi^{EB}_{2} \;=\; \big(\underbrace{\theta_1}_{\substack{\text{light 1 turns}\\\text{green}}}+\underbrace{\tau}_{\substack{\text{drive}\\\text{time}}}-\underbrace{\theta_2}_{\substack{\text{light 2 turns}\\\text{green}}}\big)\bmod C, \qquad\quad \phi^{WB}_{1}=(\theta_2+\tau-\theta_1)\bmod C .$$
+<ul class="ann"><li>“$\bmod\ C$” means “remainder after dividing by $C$”: arriving 90 s into an 80 s cycle is the same as arriving 10 s in. <b>This wrap-around is what will make the problem nonconvex.</b></li>
+<li>Westbound is the mirror image: its bunch comes <i>from</i> light 2 and arrives at light 1.</li></ul>
+
+<p><b>How long does a car arriving at time $t$ wait?</b> Light 2's main road is green for the first $g$ seconds of each cycle, then red:</p>
+$$w(t)=\begin{cases}0 & \text{if } t \bmod C < g_{\text{down}} \quad\text{(green: drive through)}\\[2pt] C-(t\bmod C) & \text{otherwise}\quad\text{(red: wait until the cycle restarts)}\end{cases}$$
+<p><b>Average wait of the bunch.</b> The bunch is spread evenly over the upstream green, so it arrives over the window $[\phi,\ \phi+g_{\text{up}}]$. Average $w$ over that window:</p>
+$$d_P(\phi)=\underbrace{\frac{1}{g_{\text{up}}}}_{\text{average}}\;\int_{\phi}^{\phi+g_{\text{up}}} \underbrace{w(t)}_{\text{wait}}\;dt$$
+<p>Because $w$ is made of straight-line pieces, this integral is a sum of simple areas, so it is fast to compute.</p>
+
+<p><b>Mixing the two kinds of cars.</b> A share $p$ of main-road cars come in the bunch and the rest arrive at random:</p>
+$$d_{\text{main}}=(1-p)\,\underbrace{d_{\text{uniform}}}_{\text{Webster ①}}+\;p\,\underbrace{d_P(\phi)}_{\text{bunch}}\;+\;\underbrace{d_{\text{overflow}}}_{\text{Webster ②}}$$
+<p style="font-size:10pt">Michael's document does not define $d_{\text{uniform}}$ and $d_{\text{overflow}}$. Here they are taken to be Webster's terms ① and ②, which fits his sanity check (Section 4 of his document). Confirm this with him.</p>
+<p>Platoon delay applies only to the two approaches that receive a bunch: <b>eastbound at light 2</b> and <b>westbound at light 1</b>. Cars entering at the ends of the corridor, and all side streets, use plain Webster.</p>
+
+<h3>Worked number: eastbound at light 2, offset $\omega_2=0$ (both lights turn green together)</h3>
+<p>$\phi=(0+29.85-0)\bmod 80=29.85$ s. The bunch arrives from $29.85$ to $73.85$ s, but light 2 is green only until $44$ s, so the back of the bunch hits red. Only those cars wait:</p>
+$$d_P=\frac{1}{ 44 }\Big[\underbrace{\int_{ 29.85 }^{ 44 }0\,dt}_{\text{arrive on green}}+\underbrace{\int_{ 44 }^{ 73.85 }( 80-t)\,dt}_{\text{arrive on red}}\Big]=\frac{ 629.09 }{ 44 }=14.30\ \text{s}$$
+<p>and $d_{\text{main}}=0.2\times12.15+0.8\times14.30+1.40=15.27$ s per car.</p>
+<h3>Same approach with a green wave: set $\theta_2=\tau$, i.e. $\omega_2=\tau/C=0.373$</h3>
+<p>Now $\phi=(0+29.85-29.85)\bmod 80=0.00$: the bunch arrives exactly as light 2 turns green and the whole bunch fits inside the green, so $d_P=0.00$ and $d_{\text{main}}=3.83$ s. <b>The offset alone changed this approach's delay.</b></p>
+
+<h2>6&nbsp;&nbsp;Step 5: the objective (the one number we minimize)</h2>
+<p>Each approach's total waiting is (cars per hour) × (seconds of waiting per car). Dividing by 3600 turns it into “vehicle-hours of waiting per hour”. Adding all 8 approaches:</p>
+<div class="eqbox">
+$$f(z)=\frac{1}{3600}\sum_{i=1}^{2}\;\sum_{a\in\{EB,WB,NB,SB\}} \underbrace{q_{ia}}_{\text{cars/h}}\;\cdot\;\underbrace{d_{ia}(C,g_i,\omega_2)}_{\text{s waited per car}}$$</div>
+<p>Written out for our two lights, showing which formula each term uses:</p>
+$$\begin{aligned}
+3600\,f(z)=\;&\underbrace{q_{1,EB}\,d_W}_{\text{enters corridor}}+\underbrace{q_{1,WB}\,d_{\text{main}}(\phi^{WB}_1)}_{\text{bunch from light 2}}+\underbrace{q_{1,NB}\,d_W+q_{1,SB}\,d_W}_{\text{side street 1}}\\
++\;&\underbrace{q_{2,EB}\,d_{\text{main}}(\phi^{EB}_2)}_{\text{bunch from light 1}}+\underbrace{q_{2,WB}\,d_W}_{\text{enters corridor}}+\underbrace{q_{2,NB}\,d_W+q_{2,SB}\,d_W}_{\text{side street 2}}
+\end{aligned}$$
+
+<h2>7&nbsp;&nbsp;Step 6: the constraints (the rules a plan must obey)</h2>
+$$\begin{aligned}
+&60 \le C \le 150 &&\text{cycle neither too short nor too long}\\
+&g_i \ge 10,\qquad C-8-g_i \ge 10 \quad (i=1,2) &&\text{each green long enough for pedestrians}\\
+&q_{ia}\,C \;\le\; 0.9\; s_{ia}\; g_{ia}\quad\text{for all 8 approaches} &&\text{no approach more than 90\% full}\\
+&0\le \omega_2 < 1 &&\text{offset is a fraction of one cycle}
+\end{aligned}$$
+<div class="words"><span class="h">Why the capacity rule is actually linear</span>
+The rule we mean is “$x\le0.9$”, i.e. $\dfrac{q\,C}{s\,g}\le 0.9$, which divides one knob by another (nonlinear). Since $s\,g>0$, multiply both sides by it: $q\,C\le 0.9\,s\,g$. Now every knob appears only to the first power: a <b>linear</b> constraint, which solvers handle easily. For a side street, $g=C-8-g_i$ is still linear. This rule also keeps $x<1$, so Webster's term ② never divides by zero.</div>
+<p>That gives $2+4+8+1=15$ rules in all (counting $60\le C\le150$ as 2).</p>
+
+<h2>8&nbsp;&nbsp;Step 7: the whole problem in one line</h2>
+<div class="eqbox">
+$$\min_{z=(C,\,g_1,\,g_2,\,\omega_2)}\; f(z)\qquad\text{subject to}\qquad \underbrace{\text{bounds on } C,\ g_i,\ \omega_2}_{\text{simple box}}\quad\text{and}\quad \underbrace{\text{the linear rules of Step 6}}_{\text{written as } h_j(z)\,\le\,0}$$</div>
+<div class="course"><span class="h">Course link.</span> This is exactly the general form from Lecture 02, $\min f(x)$ s.t. $g(x)\le0$: 4 continuous variables, a nonlinear objective, and linear inequality constraints. A solver such as SLSQP looks for a point satisfying the <b>KKT conditions</b> (Lectures 07–08). Its multipliers $\mu_j$ tell you how much total delay would drop if rule $j$ were loosened a little, e.g. which approach's 90% cap is the real bottleneck.</div>
+
+<h2>9&nbsp;&nbsp;Plugging in a sample plan</h2>
+<p>Take $C=80$ s, $g_1=g_2=44$ s (so each side street gets 28 s) and $\omega_2=0$. Evaluating all 8 terms:</p>
+<table class="t"><tr><th>light</th><th>approach</th><th>$q$ (veh/h)</th><th>green $g$ (s)</th><th>$\lambda=g/C$</th><th>$x$ (how full)</th><th>model</th><th>delay $d$ (s/car)</th><th>$q\,d$ (veh-h/h)</th></tr>
+<tr><td>1</td><td>eastbound (main)</td><td>1200</td><td>44.00</td><td>0.550</td><td>0.606</td><td>Webster</td><td>13.55</td><td>4.52</td></tr>
+<tr><td>1</td><td>westbound (main)</td><td>1000</td><td>44.00</td><td>0.550</td><td>0.505</td><td>platoon</td><td>14.61</td><td>4.06</td></tr>
+<tr><td>1</td><td>northbound (side)</td><td>400</td><td>28.00</td><td>0.350</td><td>0.635</td><td>Webster</td><td>26.70</td><td>2.97</td></tr>
+<tr><td>1</td><td>southbound (side)</td><td>300</td><td>28.00</td><td>0.350</td><td>0.476</td><td>Webster</td><td>22.88</td><td>1.91</td></tr>
+<tr><td>2</td><td>eastbound (main)</td><td>1200</td><td>44.00</td><td>0.550</td><td>0.606</td><td>platoon</td><td>15.27</td><td>5.09</td></tr>
+<tr><td>2</td><td>westbound (main)</td><td>1000</td><td>44.00</td><td>0.550</td><td>0.505</td><td>Webster</td><td>12.14</td><td>3.37</td></tr>
+<tr><td>2</td><td>northbound (side)</td><td>500</td><td>28.00</td><td>0.350</td><td>0.794</td><td>Webster</td><td>34.39</td><td>4.78</td></tr>
+<tr><td>2</td><td>southbound (side)</td><td>350</td><td>28.00</td><td>0.350</td><td>0.556</td><td>Webster</td><td>24.55</td><td>2.39</td></tr>
+<tr class="tot"><td colspan="8">Total delay $f$ (vehicle-hours of waiting per hour)</td><td>29.07</td></tr></table>
+<p>Changing only the offset to the eastbound green wave ($\omega_2=0.373$) drops the total from $29.07$ to $23.12$.</p>
+
+<h2>10&nbsp;&nbsp;Why the problem is hard: nonconvexity, seen directly</h2>
+<div class="fig"><img src="sweep.png">
+<div class="cap"><b>Figure 1.</b> Total delay $f$ for the sample plan ($C=80$, $g_1=g_2=44$) as the offset $\omega_2$ goes around one full cycle. It ranges from $22.65$ to $29.07$ vehicle-hours per hour.</div></div>
+<ul class="ann">
+<li><b>Not convex.</b> The ends of the curve bend downward like a hilltop. A convex function (a single bowl, Lecture 03) can never do that. The cause is the wrap-around: $\omega_2=0$ and $\omega_2=1$ are the <i>same</i> timing, so the curve must come back to where it started.</li>
+<li><b>Corners.</b> The kinks are where the bunch starts or stops being clipped by red. At a corner the slope jumps, which can confuse gradient-based solvers.</li>
+<li><b>Directions fight.</b> The best offset is <i>not</i> the pure eastbound green wave (dashed line): moving off it costs eastbound a little but helps westbound more.</li>
+<li><b>With more lights it gets worse.</b> Two lights have one offset and one valley per cycle. Each extra light adds another wrap-around knob, and the valleys multiply. Michael's 4-light prototype found about 6 different answers from 30 starts.</li>
+</ul>
+
+<h2>11&nbsp;&nbsp;What a solver finds</h2>
+<p>Running SLSQP (a gradient-based constrained solver) from 30 random starting points, 30 runs finished with a feasible answer. Their final delays were: 18.59 (29 of the runs) and 24.72 (1 of the runs). The best plan:</p>
+$$C^*=60.00\ \text{s},\qquad g_1^*=32.00,\ g_2^*=29.10\ \text{s (side streets get 20.00 and 22.90 s)},\qquad \omega_2^*=0.546\ (\theta_2^*=32.76\ \text{s}),$$
+<p>with total delay $f^*=18.59$ vehicle-hours per hour, about 36% below the sample plan of Section 9.</p>
+<ul class="ann">
+<li><b>One run got stuck at a fake answer.</b> It stopped at $\omega_2=1.000$, the edge of the box $[0,1]$, with delay 24.72. But $\omega_2=1$ is the <i>same timing</i> as $\omega_2=0$. The solver treats the edge as a wall it cannot cross, so it stops there even though going “through” the wall would keep going downhill. This is exactly the “bug-turned-idea” in Michael's document. Letting the offset move freely and wrapping it inside the formula removes this fake answer, which makes a small, well-motivated solver customization for the report. With 3+ lights there are also <b>genuine</b> extra valleys (local minima, Lecture 03), which is why multi-start or global methods are needed.</li>
+<li><b>The cycle sits exactly on its lower limit</b> ($C^*=60$). The rule $C\ge 60$ is <b>active</b>: the solver would like an even shorter cycle. In KKT terms (Lecture 08) its multiplier is positive, which tells you how much delay you would save per second of loosening that rule.</li>
+<li>Main-road greens shrink to roughly half the cycle while side streets keep enough green to stay under 90% full. The capacity rules are what stop the side streets from being starved.</li>
+</ul>
+<table class="t"><tr><th>light</th><th>approach</th><th>$q$ (veh/h)</th><th>green $g$ (s)</th><th>$\lambda=g/C$</th><th>$x$ (how full)</th><th>model</th><th>delay $d$ (s/car)</th><th>$q\,d$ (veh-h/h)</th></tr>
+<tr><td>1</td><td>eastbound (main)</td><td>1200</td><td>32.00</td><td>0.533</td><td>0.625</td><td>Webster</td><td>11.36</td><td>3.79</td></tr>
+<tr><td>1</td><td>westbound (main)</td><td>1000</td><td>32.00</td><td>0.533</td><td>0.521</td><td>platoon</td><td>2.83</td><td>0.79</td></tr>
+<tr><td>1</td><td>northbound (side)</td><td>400</td><td>20.00</td><td>0.333</td><td>0.667</td><td>Webster</td><td>23.15</td><td>2.57</td></tr>
+<tr><td>1</td><td>southbound (side)</td><td>300</td><td>20.00</td><td>0.333</td><td>0.500</td><td>Webster</td><td>19.01</td><td>1.58</td></tr>
+<tr><td>2</td><td>eastbound (main)</td><td>1200</td><td>29.10</td><td>0.485</td><td>0.687</td><td>platoon</td><td>4.76</td><td>1.59</td></tr>
+<tr><td>2</td><td>westbound (main)</td><td>1000</td><td>29.10</td><td>0.485</td><td>0.573</td><td>Webster</td><td>12.40</td><td>3.45</td></tr>
+<tr><td>2</td><td>northbound (side)</td><td>500</td><td>22.90</td><td>0.382</td><td>0.728</td><td>Webster</td><td>22.88</td><td>3.18</td></tr>
+<tr><td>2</td><td>southbound (side)</td><td>350</td><td>22.90</td><td>0.382</td><td>0.509</td><td>Webster</td><td>16.96</td><td>1.65</td></tr>
+<tr class="tot"><td colspan="8">Total delay $f$ (vehicle-hours of waiting per hour)</td><td>18.59</td></tr></table>
+
+<div class="warn"><b>Read with care.</b> (1) Every input is made up, so the results only illustrate how the model behaves, not real traffic. (2) This is my own small re-implementation of Michael's equations, not his <code>signal_opt.py</code>. (3) Treating $d_{\text{uniform}}$ and $d_{\text{overflow}}$ as Webster's ① and ② is an interpretation (Section 5). (4) As Michael notes, these delays are the model grading its own homework; the SUMO simulation is the real test.</div>
+</body></html>
