@@ -1,6 +1,7 @@
 pipeline/.venv/
 pipeline/.wrangler/
 pipeline/build/runs/
+pipeline/build/sumo/routes/
 __pycache__/
 .DS_Store
 # over GitHub's 100 MB limit; public Clayton document, not used by the pipeline

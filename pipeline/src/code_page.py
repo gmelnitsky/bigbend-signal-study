@@ -1,8 +1,7 @@
-"""Public "Code" page -> build/site/code.html + build/site/code/ (raw files) + a zip of the package.
+"""Public "Code" page -> build/site/code.html + raw files + a self-contained submission ZIP.
 
-Every program, settings file and data file the pipeline uses, grouped by workflow step, each readable in the page
-(collapsible, with line numbers), viewable raw, and all downloadable as one zip. The County PDFs are NOT published
-(obtained by email); their parsed contents are.
+The source appendix groups relevant code and data by workflow step. The ZIP
+includes the original County PDFs and all rebuild inputs.
 """
 import html, pathlib, shutil, zipfile, datetime, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -13,7 +12,8 @@ E = html.escape
 
 GROUPS = [
     ("Run everything", "How the whole workflow is started, and what it needs.", [
-        ("run_all.sh", "The one command: runs every step below in order and rebuilds all results."),
+        ("run_all.sh", "macOS and Linux entry point. Creates a virtual environment and runs the pipeline."),
+        ("run_all.py", "Cross-platform rebuild, from input checks through the held-out comparison and website."),
         ("README.md", "Instructions: how to rerun, how the pieces fit, how to change things."),
         ("requirements.txt", "Software the pipeline needs (SUMO, Python libraries), with exact versions."),
     ]),
@@ -41,7 +41,7 @@ GROUPS = [
         ("src/build_demand.py", "Entry flows, measured turn shares at each light, balancing flows between lights, routes."),
     ]),
     ("Step 6 · The timing plans", "Every light timing we test.", [
-        ("src/plans.py", "Plan format and the baselines: County current, equal split, Webster, SUMO coordination, formula optimum."),
+        ("src/plans.py", "Plan checks, County-derived baselines, Webster plans, and fixed-cycle ablations."),
         ("src/formula.py", "The delay formula (Webster + platoon) and its optimizer: our stand-in for the math team's code."),
     ]),
     ("Step 7 · Run the simulations", "Each plan, 10 runs, delay measured.", [
@@ -50,7 +50,7 @@ GROUPS = [
         ("src/nema.py", "Builds the County's real phase sequence (incl. left arrows) scaled to a plan's timing."),
     ]),
     ("Step 8 · Check against reality", "Simulated vs counted traffic.", [
-        ("src/validate.py", "Compares simulated volumes with the counts (GEH score) at every approach."),
+        ("src/validate.py", "Compares simulated stop-line crossings with the counts and reports signed errors and GEH."),
     ]),
     ("Study 1", "Formula model vs optimizing inside the simulation.", [
         ("src/study1.py", "Part A: 30 random plans, formula vs simulation ranking. Part B: Nelder–Mead search using the simulation."),
@@ -136,13 +136,14 @@ def sim_html():
         shutil.copy(s, SITE/"shots"/s.name)
         gal += f'<figure><a href="shots/{s.name}" target="_blank"><img src="shots/{s.name}" alt="{E(caps.get(s.name, "SUMO screenshot"))}"></a><figcaption>{E(caps.get(s.name, ""))}</figcaption></figure>'
     V = json.load(open(SITE/"sim/validation.json"))
+    data = json.loads((SITE/"sim/data.json").read_text(encoding="utf-8"))
     vrows = "".join(f"<tr><td>{E(r['label'])}</td><td>{r['mini']:.0f} ± {r['mini_sd']:.0f}</td><td>{r['rank_mini']}</td><td>{r['sumo']:.0f}</td><td>{r['rank_sumo']}</td></tr>"
                     for r in sorted(V["rows"], key=lambda r: r["sumo"]))
     return f"""
 <h2>Live mini-simulation of our corridor</h2>
-<p class='brief'>A simplified version of our SUMO model that runs right here in your browser: the same four lights, real County traffic counts and turn shares, the same timing plans.</p>
+<p class='brief'>Illustration of how vehicles move through the four signals. Use the held-out SUMO results for plan comparisons.</p>
 <details class="explain"><summary>Explain this simulator</summary><div class="exp">
-<p>A simplified version of our SUMO model, written for this page. Same four lights, real County counts and turn shares, same timing plans and signal programs as SUMO.</p>
+<p>The saved presets use the signal programs exported from the SUMO pipeline. The browser models traffic with its own simplified network, arrival draws and lane behavior.</p>
 <p><b>Cars:</b> drive at the speed limit, keep a safe gap (SUMO's default rule), stop at red.</p>
 <p><b>Use:</b> pick a plan, press Play. Left: whole corridor (red = stopped). Right: one intersection up close. "Custom timing" sets your own cycle and Big Bend green share. "Run the full hour instantly" simulates 5–6 PM in ~1 s and compares with SUMO.</p>
 <p><b>Limits:</b> no lane-changing tactics or vehicle types, so delays are lower than SUMO's. It ranks plans similarly (table below).</p></div></details>
@@ -168,13 +169,13 @@ def sim_html():
 <th>mini-sim delay</th><th>SUMO delay</th></tr></thead><tbody id="ms-results"></tbody></table></div></div>
 
 <h2>What the real SUMO looks like</h2>
-<p class='brief'>Screenshots of SUMO's own viewer running our simulated corridor at rush hour (County's current timing). Click to enlarge.</p>
+<p class='brief'>Earlier screenshots of the generated corridor in the SUMO viewer. Click to enlarge.</p>
 <div class="shots">{gal}</div>
 
 <h2>Mini-simulation vs SUMO</h2>
-<p class='brief'>Every plan run through both, full rush hour ({V['seeds']} runs each for the mini-simulation, 10 for SUMO). Delay in vehicle-hours per hour; rank 1 = least delay.</p>
+<p class='brief'>Saved presets use {V['seeds']} browser draws and {data['meta']['sumo_draws']} held-out SUMO draws. Delay is in vehicle-hours per hour. Rank 1 has the least delay.</p>
 <div class="tw"><table class="orig"><thead><tr><th>plan</th><th>mini-sim delay</th><th>mini-sim rank</th><th>SUMO delay</th><th>SUMO rank</th></tr></thead><tbody>{vrows}</tbody></table></div>
-<p class='brief'>Rank agreement (Spearman): {V['spearman']:.2f} (1 = identical order). Both put the optimized plans first and equal split last; the mini-simulation is kinder to the County's timing and its delays are lower overall, because it leaves out lane-changing friction.</p>
+<p class='brief'>Rank agreement across displayed presets is {V['spearman']:.2f} (Spearman). The browser and SUMO use different traffic and delay models.</p>
 <script src="sim/core.js"></script><script src="sim/ui.js"></script>
 """
 
@@ -202,6 +203,22 @@ def originals_html():
     return "".join(out)
 
 
+def write_archive(path):
+    """Package the rebuild inputs. Use portable ZIP member names on Windows."""
+    sources = {ROOT/"README.md", ROOT/"run_all.sh", ROOT/"run_all.py", ROOT/"requirements.txt"}
+    for folder, extensions in (
+        ("src", {".py"}), ("sim", {".js"}), ("tests", {".py"}),
+        ("config", {".toml", ".xml"}), ("data/raw", {".csv", ".json", ".osm", ".xml"}),
+        ("data/measured/county-counts", {".csv"}), ("data/screenshots", {".png"}),
+        ("data/measured/county-timing", {".pdf"}),
+    ):
+        sources.update(file for file in (ROOT/folder).rglob("*") if file.is_file() and file.suffix in extensions)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in sorted(sources):
+            archive.write(file, f"pipeline/{file.relative_to(ROOT).as_posix()}")
+
+
 def main():
     RAW.mkdir(parents=True, exist_ok=True)
     total_lines = 0; nfiles = 0; sections = []
@@ -219,24 +236,9 @@ def main():
                          f'<p class="raw"><a href="code/{E(rel)}" target="_blank">view raw file</a></p>'
                          f'<pre class="src"><code>{body}</code></pre></details>')
         sections.append(f"<h2>{E(title)}</h2><p class='brief'>{E(brief)}</p>" + "".join(items))
-    # zip of the package (no County PDFs, no regenerated outputs, no local Python install)
+    # The submission includes original inputs and all code needed to rebuild.
     zp = RAW/"bigbend-pipeline-code.zip"
-    with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
-        done = set()
-        _w = z.write
-        def add(path, arc):
-            if arc not in done:
-                done.add(arc); _w(path, arc)
-        z.write = add
-        for _, _, files in GROUPS:
-            for rel, _ in files:
-                if (ROOT/rel).exists():
-                    z.write(ROOT/rel, f"pipeline/{rel}")
-        for extra in sorted((ROOT/"data/raw").rglob("*")):
-            if extra.is_file() and "osm/context" not in str(extra):
-                z.write(extra, f"pipeline/{extra.relative_to(ROOT)}")
-        for extra in sorted((ROOT/"data/measured/county-counts").glob("*.totals.csv")):
-            z.write(extra, f"pipeline/{extra.relative_to(ROOT)}")
+    write_archive(zp)
     size_mb = zp.stat().st_size/1e6
     css = """
 :root{--bg:#fff;--fg:#000;--mut:#444;--rule:#000;--hair:#bbb;--shade:#f5f5f5;color-scheme:light}
@@ -284,17 +286,16 @@ details.explain>summary::-webkit-details-marker{display:none} details.explain>su
 .exp{padding:4px 14px 8px;font-size:16px}
 footer{margin-top:36px;border-top:1px solid var(--rule);padding-top:8px;font-size:13px;color:var(--mut)}
 """
-    today = datetime.date.today().strftime("%B %-d, %Y")
+    date = datetime.date.today()
+    today = f"{date:%B} {date.day}, {date.year}"
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Big Bend Simulation and Code</title><meta name="description" content="All code, settings and data behind the Big Bend signal timing study">
 <style>{css}</style></head><body><main>
 <nav><a href="index.html">← Back to the study</a></nav>
 <header><h1>Simulation + Code</h1>
 <p class="meta">Every program, setting and data file the workflow uses · {nfiles} files · {total_lines:,} lines · generated {today}</p></header>
-<div class="box"><b>How to use this page.</b> Start with the live mini-simulation, then the SUMO screenshots, then the original data and all the code. Files are grouped in the order the workflow runs them. Click a file to read it (click again to close);
-"view raw file" opens it on its own. <br><a href="code/bigbend-pipeline-code.zip">Download everything as one zip</a> ({size_mb:.1f} MB).
-<br><span class="meta">Where it runs: on Gabriel's laptop, with Python and the free SUMO traffic simulator (versions in requirements.txt);
-<code>./run_all.sh</code> reruns every step. The original County documents and raw downloads are in the first section; outputs the code regenerates are not included.</span></div>
+<div class="box"><a href="code/bigbend-pipeline-code.zip">Download the reproducible package</a> ({size_mb:.1f} MB).
+<br><span class="meta">The package includes the County PDFs, verified transcriptions and a README for Windows, macOS and Linux.</span></div>
 {sim_html()}
 {originals_html()}
 {''.join(sections)}

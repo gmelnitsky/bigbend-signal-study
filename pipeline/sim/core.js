@@ -102,6 +102,11 @@
 
   Sim.prototype.setPlan = function (plan) {
     this.plan = plan;
+    if (plan.programs) {
+      this.programs = plan.programs;
+      return;
+    }
+    this.programs = {};
     for (const l of this.d.lights) {
       const T = this.d.timing[l.id], p = plan.lights[l.id], C = p.C || plan.C;
       const ld = {}; for (const d of DIRS) ld[d] = l.approaches[d].q * l.approaches[d].L;

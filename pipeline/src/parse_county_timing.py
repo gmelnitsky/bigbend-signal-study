@@ -13,8 +13,8 @@ SRC = ROOT/"data/measured/county-timing"
 
 
 def parse(pdf):
-    doc = pymupdf.open(pdf)
-    text = "\n".join(p.get_text() for p in doc)
+    with pymupdf.open(pdf) as doc:
+        text = "\n".join(p.get_text() for p in doc)
     flat = " ".join(text.split())
     date = re.search(r"#\d{3}\s+([A-Z][a-z]+ \d+, \d{4})", flat).group(1)
     phases = {}
@@ -29,10 +29,16 @@ def parse(pdf):
     schedule = re.findall(r"(Pattern \d+ on [^P]*?\((?:M-F|Everyday|Sat & Sun)\))", flat)
     coord = re.search(r"First Phases Green: Phases (\d) & (\d)", flat)
     patterns = {}
-    for m in re.finditer(r"Cycle Length\.+: (\d+) \[PATTERN (\d+)\].*?Time \.: ((?:\d+ ){16}).*?R4L ((?:\d+ ){11})", flat):
-        C, pid, times, tail = int(m.group(1)), m.group(2), list(map(int, m.group(3).split())), list(map(int, m.group(4).split()))
-        patterns[pid] = dict(cycle=C, splits={i+1: t for i, t in enumerate(times) if t}, offset=tail[6])
-    return dict(date=date, phases=phases, schedule=schedule, patterns=patterns,
+    tables = re.split(r"Cycle Length\.+: (\d+) \[PATTERN (\d+)\]", flat)
+    for cycle, pattern, table in zip(tables[1::3], tables[2::3], tables[3::3]):
+        times = re.search(r"Time \.: (\d+(?: \d+){15})(?!\d)", table)
+        tail = re.search(r"R4L (\d+(?: \d+){10})(?!\d)", table)
+        if times is None or tail is None:
+            raise ValueError(f"{pdf.name}: incomplete timing table for pattern {pattern}")
+        splits = {i: int(t) for i, t in enumerate(times[1].split(), 1) if int(t)}
+        patterns[pattern] = dict(cycle=int(cycle), splits=splits, offset=int(tail[1].split()[6]))
+    adaptive = re.findall(r"runs Adaptive Splits during Pattern (\d+)", flat, re.IGNORECASE)
+    return dict(date=date, phases=phases, schedule=schedule, patterns=patterns, adaptive_patterns=adaptive,
                 coordinated_phases=[int(coord.group(1)), int(coord.group(2))] if coord else None)
 
 
