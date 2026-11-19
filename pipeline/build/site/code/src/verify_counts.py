@@ -16,12 +16,20 @@ def rows(p):
 
 def main():
     bad = 0
-    for f in sorted(DIR.glob("*.csv")):
-        if f.name.endswith(".totals.csv"):
-            continue
+    files = [file for file in sorted(DIR.glob("*.csv")) if not file.name.endswith(".totals.csv")]
+    if not files:
+        sys.exit(f"No turning count files found in {DIR}")
+    for f in files:
         tf = f.with_name(f.stem+".totals.csv")
         R = rows(f); errs = []
+        if not R:
+            errs.append("count file is empty")
+        seen = set()
         for r in R:
+            key = (r["hour"], r["approach"])
+            if key in seen:
+                errs.append(f"duplicate count row for {key}")
+            seen.add(key)
             s = sum(int(r[k]) for k in ("L", "T", "R", "peds"))
             if s != int(r["app_total"]):
                 errs.append(f"row {r['hour']} {r['approach']}: L+T+R+peds={s} != {r['app_total']}")
@@ -40,6 +48,8 @@ def main():
                     got = sum(hr.values()) if t["key"] == "grand" else hr[t["key"]]
                     if got != int(t["app_total"]):
                         errs.append(f"intersection total {t['key']}: sum {got} != printed {t['app_total']}")
+        else:
+            errs.append(f"missing printed totals file {tf.name}")
         status = "OK" if not errs else f"{len(errs)} ERRORS"
         print(f"{f.name}: {len(R)} rows, {status}")
         for e in errs:

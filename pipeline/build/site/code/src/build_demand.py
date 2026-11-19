@@ -6,12 +6,53 @@ At each of our lights, turn shares come from corridor.json; on the corridor betw
 Every edge leaving the corridor is a sink (vehicles leave the simulation there).
 Timing: warm-up WARMUP_S at peak rate, then MEASURE_S measured. Flows stop at WARMUP_S + MEASURE_S.
 """
-import sys, pathlib, json, subprocess, math
+import argparse, hashlib, sys, pathlib, json, subprocess, math
+import xml.etree.ElementTree as ET
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from common import SUMO, BIN, corridor, tls_map, net, tls_links, approach_label, heading, same_street_pred
+from common import SUMO, sumo_binary, sumo_environment, corridor, tls_map, net, tls_links, heading, same_street_pred
 
 WARMUP_S, MEASURE_S, ENTRY_RUN_M = 900, 3600, 300.0
 END_S = WARMUP_S + MEASURE_S
+
+
+def normalize_routes(raw, output, end_s):
+    """Keep departures in the requested window and sort ties stably."""
+    tree = ET.parse(raw)
+    root = tree.getroot()
+    candidates = []
+    seen = set()
+    for row in root.findall("vehicle"):
+        departure = float(row.get("depart"))
+        identifier = row.get("id")
+        if not identifier or identifier in seen or not math.isfinite(departure) or departure < 0:
+            raise ValueError(f"Invalid route departure {identifier} at {departure}")
+        seen.add(identifier)
+        if departure < end_s:
+            candidates.append((departure, row))
+        root.remove(row)
+    if not candidates:
+        raise ValueError("Routing produced no departures in the requested window.")
+    root.extend(row for _, row in sorted(candidates, key=lambda item: item[0]))
+    ET.indent(tree, space="    ")
+    tree.write(output, encoding="utf-8", xml_declaration=True)
+    return len(candidates), len(seen) - len(candidates)
+
+
+def make_route_set(phase, route_seed, sumo_seed, sinks):
+    relative = "routes.rou.xml" if route_seed == 42 else f"routes/route-{route_seed}.rou.xml"
+    destination = SUMO / relative
+    destination.parent.mkdir(exist_ok=True)
+    raw = destination.with_suffix(".raw.xml")
+    try:
+        subprocess.run([sumo_binary("jtrrouter"), "-n", "net.net.xml", "-r", "flows.xml", "-t", "turns.xml",
+                        "--sink-edges", ",".join(sorted(sinks)), "-T", "0,100,0", "--max-edges-factor", "3",
+                        "--randomize-flows", "--seed", str(route_seed), "-o", str(raw.relative_to(SUMO))],
+                       check=True, cwd=SUMO, env=sumo_environment(), stdout=subprocess.DEVNULL)
+        vehicles, after_cutoff = normalize_routes(raw, destination, END_S)
+    finally:
+        raw.unlink(missing_ok=True)
+    return dict(phase=phase, route_seed=route_seed, sumo_seed=sumo_seed, routes=relative, vehicles=vehicles,
+                excluded_at_cutoff=after_cutoff, sha256=hashlib.sha256(destination.read_bytes()).hexdigest())
 
 
 def straight_successor(edge):
@@ -42,6 +83,11 @@ def straight_predecessor(edge):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--eval-draws", type=int, default=10)
+    args = parser.parse_args()
+    if args.eval_draws < 1:
+        parser.error("--eval-draws must be positive")
     cor, tm, n = corridor(), tls_map(), net()
     ids = [l["id"] for l in cor["lights"]]
     by_light = {lid: tls_links(tm[lid]["tls"]) for lid in ids}
@@ -107,14 +153,9 @@ def main():
     Ls = cor["lights"]
     for k in range(len(Ls)-1):
         north, south = Ls[k], Ls[k+1]; nid, sid = north["id"], south["id"]
-        for tag, frm, to in (("SB", north, south), ("NB", south, north)):
-            A = frm["approaches"]; sh = lambda d, m: A[d]["turn_share"][m]
-            if tag == "SB":   # leaving northern light southbound: SB through + EB right + WB left
-                out = A["SB"]["q_vph"]*sh("SB", "T") + A["EB"]["q_vph"]*sh("EB", "R") + A["WB"]["q_vph"]*sh("WB", "L")
-            else:             # leaving southern light northbound: NB through + EB left + WB right
-                out = A["NB"]["q_vph"]*sh("NB", "T") + A["EB"]["q_vph"]*sh("EB", "L") + A["WB"]["q_vph"]*sh("WB", "R")
-            target = to["approaches"][tag]["q_vph"]
-            diff = target - out
+        for tag, to in (("SB", south), ("NB", north)):
+            arrival = cor["links"][k]["arrivals"][tag]
+            out, target, diff = (arrival[key] for key in ("propagated_vph", "target_vph", "balance_vph"))
             mid, nxt = f"{tag}_mid_{to['id']}", f"{tag}_to_{to['id']}"
             if diff > 0:      # extra traffic joins: right turn in (SB from east side, NB from west side)
                 src = f"{'EIN' if tag == 'SB' else 'WIN'}_{nid}_{sid}"
@@ -122,10 +163,10 @@ def main():
                 flows.append(dict(id=f"bal_{tag}_{nid}_{sid}", frm=src, vph=diff))
             else:             # traffic leaves: right turn out (SB to west side, NB to east side)
                 snk = f"{'WOUT' if tag == 'SB' else 'EOUT'}_{nid}_{sid}"
-                share = min(-diff/out, 0.9) if out > 0 else 0.0
+                share = min(-diff/out, 1.0) if out > 0 else 0.0
                 rel[(mid, nxt)] = 1.0-share; rel[(mid, snk)] = share
             balancing.append(dict(link=f"{nid}-{sid}", direction=tag, propagated_vph=round(out, 1), target_vph=round(target, 1),
-                                  balance_vph=round(diff, 1), source="derived",
+                                  balance_vph=round(diff, 1), platoon_upper=arrival["platoon_upper"], source="derived",
                                   evidence="difference between counted volume into the next light and volume propagated from the previous light"))
 
     # sinks: every edge leaving one of our lights that is not a corridor edge
@@ -147,11 +188,11 @@ def main():
         for fl in flows:
             f.write(f'  <flow id="{fl["id"]}" type="car" begin="0" end="{END_S}" vehsPerHour="{fl["vph"]:.1f}" from="{fl["frm"]}" departLane="best" departSpeed="max"/>\n')
         f.write("</routes>\n")
-    subprocess.run([str(BIN/"jtrrouter"), "-n", str(SUMO/"net.net.xml"), "-r", str(SUMO/"flows.xml"), "-t", str(SUMO/"turns.xml"),
-                    "--sink-edges", ",".join(sorted(sinks)), "-T", "0,100,0", "--max-edges-factor", "3",
-                    "--randomize-flows", "--seed", "42", "-o", str(SUMO/"routes.rou.xml"), "--no-warnings", "--ignore-errors"], check=True)
-    json.dump(dict(measure_edges=sorted(measure), sinks=sorted(sinks), flows=flows, balancing=balancing, warmup_s=WARMUP_S, measure_s=MEASURE_S),
-              open(SUMO/"demand.json", "w"), indent=1)
+    train = [make_route_set("train", 42 + i, 1 + i, sinks) for i in range(2)]
+    evaluation = [make_route_set("evaluation", 1042 + i, 1001 + i, sinks) for i in range(args.eval_draws)]
+    dem = dict(measure_edges=sorted(measure), sinks=sorted(sinks), flows=flows, balancing=balancing,
+               warmup_s=WARMUP_S, measure_s=MEASURE_S, training=train, evaluation=evaluation)
+    (SUMO/"demand.json").write_text(json.dumps(dem, indent=1, allow_nan=False) + "\n", encoding="utf-8")
     print(f"demand: {len(flows)} entry flows, {len(rel)} turn relations, {len(measure)} measured edges, {len(sinks)} sinks")
     for fl in flows:
         print(f"  {fl['id']:14s} {fl['vph']:7.1f} veh/h from {fl['frm']}")

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-11-17 14:27:48.152332 by Eclipse SUMO tlsCoordinator.py v1.28.0
+<!-- generated on 2026-11-18 17:27:06.406601 by Eclipse SUMO tlsCoordinator.py v1.28.0
 <configuration>
-    <net-file value="/Users/gabrielmelnitsky/Fall26/courses/cse5403/project/pipeline/build/sumo/net.net.xml"/>
-    <output-file value="/Users/gabrielmelnitsky/Fall26/courses/cse5403/project/pipeline/build/sumo/plans/_coord.add.xml"/>
-    <route-file value="/Users/gabrielmelnitsky/Fall26/courses/cse5403/project/pipeline/build/sumo/routes.rou.xml"/>
-    <additional-file value="/Users/gabrielmelnitsky/Fall26/courses/cse5403/project/pipeline/build/sumo/plans/_tmp_webster.tls.add.xml"/>
+    <net-file value="C:\Users\dgonz\school-code\nonlin-final\bigbend-signal-study\pipeline\build\sumo\net.net.xml"/>
+    <output-file value="C:\Users\dgonz\school-code\nonlin-final\bigbend-signal-study\pipeline\build\sumo\plans\_coord.add.xml"/>
+    <route-file value="C:\Users\dgonz\school-code\nonlin-final\bigbend-signal-study\pipeline\build\sumo\routes.rou.xml"/>
+    <additional-file value="C:\Users\dgonz\school-code\nonlin-final\bigbend-signal-study\pipeline\build\sumo\plans\_tmp_webster.tls.add.xml"/>
 </configuration>
 -->
 
 <additional xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/additional_file.xsd">
-    <tlLogic id="J034" programID="plan" offset="105.79"/>
+    <tlLogic id="J034" programID="plan" offset="105.80"/>
     <tlLogic id="J040" programID="plan" offset="0.00"/>
-    <tlLogic id="J051" programID="plan" offset="-31.76"/>
+    <tlLogic id="J051" programID="plan" offset="-31.75"/>
     <tlLogic id="J063" programID="plan" offset="39.19"/>
 </additional>

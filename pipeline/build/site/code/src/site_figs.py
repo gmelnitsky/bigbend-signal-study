@@ -9,12 +9,13 @@ import matplotlib.pyplot as plt
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "Times", "DejaVu Serif"], "font.size": 10,
-                     "svg.fonttype": "none", "axes.edgecolor": "black", "axes.linewidth": 0.8})
+                     "svg.fonttype": "none", "svg.hashsalt": "big-bend", "axes.edgecolor": "black", "axes.linewidth": 0.8})
 
 
 def _svg(fig):
     buf = io.StringIO(); fig.savefig(buf, format="svg", bbox_inches="tight"); plt.close(fig)
-    s = buf.getvalue(); s = s[s.index("<svg"):]
+    s = buf.getvalue()
+    s = "\n".join(line.rstrip() for line in s[s.index("<svg"):].splitlines())
     return re.sub(r'<svg([^>]*?) width="[^"]*" height="[^"]*"', r'<svg\1 width="100%" style="height:auto;max-width:100%"', s, count=1)
 
 

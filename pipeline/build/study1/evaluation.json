@@ -1,0 +1,80 @@
+{
+ "pairs": [
+  {
+   "route_seed": 1042,
+   "sumo_seed": 1001,
+   "formula_delay": 175.99055277777776,
+   "simulator_delay": 174.37546666666665,
+   "saving": 1.6150861111111112
+  },
+  {
+   "route_seed": 1043,
+   "sumo_seed": 1002,
+   "formula_delay": 187.44108611111108,
+   "simulator_delay": 192.68996944444444,
+   "saving": -5.248883333333367
+  },
+  {
+   "route_seed": 1044,
+   "sumo_seed": 1003,
+   "formula_delay": 175.8719888888889,
+   "simulator_delay": 179.80550000000002,
+   "saving": -3.9335111111111303
+  },
+  {
+   "route_seed": 1045,
+   "sumo_seed": 1004,
+   "formula_delay": 161.30332222222222,
+   "simulator_delay": 171.07731111111113,
+   "saving": -9.773988888888908
+  },
+  {
+   "route_seed": 1046,
+   "sumo_seed": 1005,
+   "formula_delay": 213.2517138888889,
+   "simulator_delay": 203.90080555555556,
+   "saving": 9.350908333333336
+  },
+  {
+   "route_seed": 1047,
+   "sumo_seed": 1006,
+   "formula_delay": 187.71481944444446,
+   "simulator_delay": 179.1515861111111,
+   "saving": 8.563233333333358
+  },
+  {
+   "route_seed": 1048,
+   "sumo_seed": 1007,
+   "formula_delay": 183.42555833333333,
+   "simulator_delay": 178.72820555555558,
+   "saving": 4.697352777777752
+  },
+  {
+   "route_seed": 1049,
+   "sumo_seed": 1008,
+   "formula_delay": 197.4613138888889,
+   "simulator_delay": 202.29526388888888,
+   "saving": -4.833949999999987
+  },
+  {
+   "route_seed": 1050,
+   "sumo_seed": 1009,
+   "formula_delay": 172.61618611111112,
+   "simulator_delay": 181.59311666666665,
+   "saving": -8.976930555555526
+  },
+  {
+   "route_seed": 1051,
+   "sumo_seed": 1010,
+   "formula_delay": 176.24282499999998,
+   "simulator_delay": 160.33627777777778,
+   "saving": 15.906547222222201
+  }
+ ],
+ "mean_saving": 0.736586388888884,
+ "pct_saving": 0.4022162394479586,
+ "ci95": [
+  -5.461069346632261,
+  6.934242124410028
+ ]
+}

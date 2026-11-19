@@ -132,7 +132,7 @@
   {
    "id": "bal_NB_063_034",
    "frm": "WIN_063_034",
-   "vph": 105.06049999999993
+   "vph": 105.06050000000005
   }
  ],
  "balancing": [
@@ -142,6 +142,7 @@
    "propagated_vph": 716.0,
    "target_vph": 977.0,
    "balance_vph": 261.0,
+   "platoon_upper": 0.5169027635619242,
    "source": "derived",
    "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
   },
@@ -151,6 +152,7 @@
    "propagated_vph": 845.0,
    "target_vph": 585.0,
    "balance_vph": -260.0,
+   "platoon_upper": 0.6864513050504936,
    "source": "derived",
    "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
   },
@@ -160,6 +162,7 @@
    "propagated_vph": 1538.0,
    "target_vph": 1630.0,
    "balance_vph": 92.0,
+   "platoon_upper": 0.5165512883435583,
    "source": "derived",
    "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
   },
@@ -169,6 +172,7 @@
    "propagated_vph": 698.0,
    "target_vph": 854.0,
    "balance_vph": 156.0,
+   "platoon_upper": 0.7048929742388759,
    "source": "derived",
    "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
   },
@@ -178,6 +182,7 @@
    "propagated_vph": 1681.0,
    "target_vph": 1626.0,
    "balance_vph": -55.0,
+   "platoon_upper": 0.8988587721967868,
    "source": "derived",
    "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
   },
@@ -187,10 +192,123 @@
    "propagated_vph": 637.9,
    "target_vph": 743.0,
    "balance_vph": 105.1,
+   "platoon_upper": 0.5639020188425302,
    "source": "derived",
    "evidence": "difference between counted volume into the next light and volume propagated from the previous light"
   }
  ],
  "warmup_s": 900,
- "measure_s": 3600
+ "measure_s": 3600,
+ "training": [
+  {
+   "phase": "train",
+   "route_seed": 42,
+   "sumo_seed": 1,
+   "routes": "routes.rou.xml",
+   "vehicles": 9920,
+   "excluded_at_cutoff": 8,
+   "sha256": "079049deb222304405cfa5c9984f59e73fc2f19c40a81ddaa96c2618fcc0549c"
+  },
+  {
+   "phase": "train",
+   "route_seed": 43,
+   "sumo_seed": 2,
+   "routes": "routes/route-43.rou.xml",
+   "vehicles": 9924,
+   "excluded_at_cutoff": 4,
+   "sha256": "0fcac3cb140747a43ae6bc89571299a6e67df80ff5fbff1e904f4d6abd7a4f49"
+  }
+ ],
+ "evaluation": [
+  {
+   "phase": "evaluation",
+   "route_seed": 1042,
+   "sumo_seed": 1001,
+   "routes": "routes/route-1042.rou.xml",
+   "vehicles": 9914,
+   "excluded_at_cutoff": 14,
+   "sha256": "6d7d7fc36e4c3ae02a3334ff3f953be656dd08b8f693100131a278e0cd16aa13"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 1043,
+   "sumo_seed": 1002,
+   "routes": "routes/route-1043.rou.xml",
+   "vehicles": 9924,
+   "excluded_at_cutoff": 4,
+   "sha256": "91911d55d20ffc3cb905915652cb1d0605e27a7c8c90cf36747a06d59df51e79"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 1044,
+   "sumo_seed": 1003,
+   "routes": "routes/route-1044.rou.xml",
+   "vehicles": 9917,
+   "excluded_at_cutoff": 11,
+   "sha256": "1e37d0e00c714f0dd61dc9238ec3fc101fae4ee957f315957f9414cdac94eeaf"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 1045,
+   "sumo_seed": 1004,
+   "routes": "routes/route-1045.rou.xml",
+   "vehicles": 9919,
+   "excluded_at_cutoff": 9,
+   "sha256": "ea2f1f241b18e0c6264141e013d188fda2e6929b1a56cebe1547a1907764abec"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 1046,
+   "sumo_seed": 1005,
+   "routes": "routes/route-1046.rou.xml",
+   "vehicles": 9918,
+   "excluded_at_cutoff": 10,
+   "sha256": "fd9553471c3bb6567d8d77303bb379b8af2451eddf30f363065644cdc7b3794a"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 1047,
+   "sumo_seed": 1006,
+   "routes": "routes/route-1047.rou.xml",
+   "vehicles": 9923,
+   "excluded_at_cutoff": 5,
+   "sha256": "9a9a01fd8dec4301f93fb7ae1734d6bc28320a7bd50c24a72ac5523db4d92ffd"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 1048,
+   "sumo_seed": 1007,
+   "routes": "routes/route-1048.rou.xml",
+   "vehicles": 9919,
+   "excluded_at_cutoff": 9,
+   "sha256": "360cf1f27920e105f4d84078f0b2dbfc23839c5b713c0db0da2808b5043f9097"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 1049,
+   "sumo_seed": 1008,
+   "routes": "routes/route-1049.rou.xml",
+   "vehicles": 9925,
+   "excluded_at_cutoff": 3,
+   "sha256": "a960cff2ea079e39d4a560e55b6216e5142d348cdeb5c8fdfdb113e95997f83d"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 1050,
+   "sumo_seed": 1009,
+   "routes": "routes/route-1050.rou.xml",
+   "vehicles": 9924,
+   "excluded_at_cutoff": 4,
+   "sha256": "9cbd18cc857df547724b6c3c3a2fea24cf3df800044c984dad822b3731361190"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 1051,
+   "sumo_seed": 1010,
+   "routes": "routes/route-1051.rou.xml",
+   "vehicles": 9923,
+   "excluded_at_cutoff": 5,
+   "sha256": "775c186cb0fe1bf04879a60a8e8c9b0c371b5e95619d13f9138d17be646c55cc"
+  }
+ ]
 }

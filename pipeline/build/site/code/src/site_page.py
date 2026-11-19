@@ -1,73 +1,77 @@
-"""Public progress page for the group -> build/site/ (index.html + figures). Regenerated from build/; never hand-edit.
-Deploy: npx wrangler pages deploy build/site --project-name bigbend-signal-study
-"""
-import json, html, shutil, pathlib, sys, datetime
-sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from common import BUILD, ROOT, corridor
-import plans as P
-import site_figs as F
-import site_explain as X
+"""Generate the public Big Bend study page from the current run."""
+import datetime
+import html
+import json
+import shutil
 
-SITE = BUILD/"site"
-E = html.escape
+from common import BUILD, corridor
+from report_tables import DIAGNOSTIC_HEAD, RESULT_HEAD, VOLUME_HEAD, number, result_rows, study_comparison, volume_rows
+from site_figs import map_svg
+from site_explain import block
+
+SITE = BUILD / "site"
 
 
-def tbl(head, rows, cls=""):
-    return (f'<div class="tw"><table class="{cls}"><thead><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"
-            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
+def table(headers, rows):
+    labels = "".join(f"<th>{html.escape(label)}</th>" for label in headers)
+    body = "".join("<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in row) + "</tr>" for row in rows)
+    return f'<div class="tw"><table><thead><tr>{labels}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def read(path):
+    return json.loads((BUILD / path).read_text(encoding="utf-8"))
 
 
 def main():
     SITE.mkdir(parents=True, exist_ok=True)
-    for src, dst in ((BUILD/"report/results.png", "results.png"), (BUILD/"report/corridor.png", "corridor.png"),
-                     (BUILD/"study1/prediction.png", "study1-prediction.png"), (BUILD/"study1/convergence.png", "study1-convergence.png")):
-        shutil.copy(src, SITE/dst)
-    cor = corridor(); S = json.load(open(BUILD/"results_summary.json")); V = json.load(open(BUILD/"validation.json"))
-    s1 = json.load(open(BUILD/"study1/summary.json")); dem = json.load(open(BUILD/"sumo/demand.json"))
-    cur = S["county-current"]["delay_mean"]; fo = S["formula-optimum-standin"]["delay_mean"]; sl = S["study1-sumo-loop"]["delay_mean"]
-    inter = [r for r in V if r["kind"] == "interior"]; ok = sum(r["geh"] < 5 for r in inter)
-    tot = sum(A["q_vph"] for l in cor["lights"] for A in l["approaches"].values())
-    today = datetime.date.today().strftime("%B %-d, %Y")
-
-    # tables
-    vol = [[f"{l['name']} (#{l['id']})", d, f"{A['q_vph']:.0f}", f"{A['turn_share']['L']:.2f}", f"{A['turn_share']['T']:.2f}", f"{A['turn_share']['R']:.2f}",
-            A["lanes"], E(A["q_ref"].split("/")[-1])] for l in cor["lights"] for d, A in l["approaches"].items()]
-    tim = []
-    for l in cor["lights"]:
-        T = l["timing"]
-        tim.append([f"{l['name']} (#{l['id']})", E(T["sheet_date"]), T["pattern"], T["C_s"], T["offset_county_s"],
-                    " ".join(f"{k}:{v}" for k, v in sorted(T["splits"].items(), key=lambda kv: int(kv[0]))), T["main_block_s"], T["side_block_s"], T["L_s"]])
-    links = [[f"{k['from']} → {k['to']}", f"{k['length_m']:.0f}", f"{k['speed_mps']:.1f}", f"{k['tau_s']:.1f}"] for k in cor["links"]]
-    res = []
-    for name, v in sorted(S.items(), key=lambda kv: kv[1]["delay_mean"]):
-        pl = P.load(name); fd = P.formula_delay(cor, pl)
-        res.append([f"<b>{E(name)}</b>" if name in ("county-current",) else E(name), f"{pl['C']:.1f}", f"{v['delay_mean']:.1f} ± {v['delay_sd']:.1f}",
-                    f"{100*(v['delay_mean']/cur-1):+.0f}%", f"{v['stops_mean']:.2f}", f"{v['throughput_mean']:.0f}",
-                    "—" if fd is None else f"{fd:.1f}", E(pl["source"])])
-    val = [[f"{r['name']} (#{r['light']})", r["approach"], r["kind"], r["target_vph"], r["sim_vph"], f"{r['geh']:.2f}"] for r in V]
-    bal = [[b["link"], b["direction"], f"{b['propagated_vph']:.0f}", f"{b['target_vph']:.0f}", f"{b['balance_vph']:+.0f}"] for b in dem["balancing"]]
-    prov = []
-    for l in cor["lights"]:
-        for d, A in l["approaches"].items():
-            prov.append([f"#{l['id']} {d}", "volume", f"{A['q_vph']:.0f} veh/h", A["q_source"], E(A["q_evidence"])])
-            prov.append([f"#{l['id']} {d}", "saturation flow (model)", f"{A['s_vph']:.0f} veh/h", A["s_source"], E(A.get("s_evidence", ""))])
-        prov.append([f"#{l['id']}", "lost time L", f"{l['timing']['L_s']} s", "measured", E(f"County sheet, {l['timing']['lost_time_basis']}")])
-    pm = cor["params"]
-    for k in ("p", "g_min_s", "C_min_s", "C_max_s", "x_max"):
-        prov.append(["model", k, pm[k], pm["model_source"], "model defaults from the Nov 10 formulation"])
-    prov.append(["network", "left-turn bay length", "90 m", "assumed", "typical urban 75–100 m; not measured"])
-
-    pipeline = [
-        ["1", "Parse + verify County data", "County PDFs (timing sheets, turning counts)", "count CSVs, timing JSON; every count checked against the sheet's printed totals"],
-        ["2", "Build corridor dataset", "config, raw + measured data", "corridor.json: every number tagged measured / derived / assumed"],
-        ["3", "Optimizer input", "corridor.json", "optimizer_input.json / .csv for the model"],
-        ["4", "SUMO network", "corridor.json", "4 signals at real spacing, real approach lanes + left bays, posted speeds"],
-        ["5", "SUMO demand", "corridor.json", "entry flows, measured turn shares, mid-block balancing flows"],
-        ["6", "Timing plans", "corridor.json, County timing", "baselines, County current plan, formula optimum"],
-        ["7", "Simulate", "plans", "10 seeded runs per plan: delay, stops, throughput"],
-        ["8", "Validate", "runs vs counts", "GEH per approach"],
-        ["9", "Tables + figures", "everything above", "report tables, figures, this page"],
+    for source, target in (("report/results.png", "results.png"), ("report/corridor.png", "corridor.png"),
+                           ("report/time-space.png", "time-space.png"), ("study1/prediction.png", "study1-prediction.png"),
+                           ("study1/convergence.png", "study1-convergence.png")):
+        shutil.copyfile(BUILD / source, SITE / target)
+    cor = corridor()
+    results = read("results_summary.json")
+    validation = read("validation.json")
+    study = read("study1/summary.json")
+    comparison = read("study1/evaluation.json")
+    manifest = read("run_manifest.json")
+    demand = read("sumo/demand.json")
+    draws = len(comparison["pairs"])
+    date = datetime.date.fromisoformat(cor["meta"]["built"][:10])
+    day = f"{date:%B} {date.day}, {date.year}"
+    current = results["county-current"]["delay_mean"]
+    nominal = results["county-nominal"]["delay_mean"] if "county-nominal" in results else None
+    formula = results["formula-optimum-standin"]["delay_mean"]
+    search = results["study1-sumo-loop"]["delay_mean"]
+    summary = study_comparison(comparison)
+    comparison_note = " The interval includes zero." if comparison["ci95"] and comparison["ci95"][0] <= 0 <= comparison["ci95"][1] else ""
+    nominal_note = f" The nominal-split reconstruction averaged {nominal:.1f} at the same block offsets." if nominal is not None else ""
+    small = "<p><b>Smoke run.</b> The short search and small evaluation set check the workflow.</p>" if manifest["study"]["search_budget"] < 120 else ""
+    res, diagnostics = result_rows(cor, results)
+    prediction, opt, loop = (study[key] for key in ("prediction", "formula_optimizer", "sumo_loop"))
+    timing = []
+    volumes = []
+    provenance = []
+    for light in cor["lights"]:
+        lid = light["id"]
+        name = f"{light['name']} (#{lid})"
+        t = light["timing"]
+        splits = " ".join(f"{n}:{value}" for n, value in t["splits"].items())
+        timing.append([name, t["sheet_date"], t["pattern"], t["C_s"], t["offset_county_s"], splits, t["L_s"],
+                       "Adaptive splits documented" if t["adaptive_splits"] else "—"])
+        for direction, approach in light["approaches"].items():
+            volumes.append([name, direction, approach["q_vph"], *(number(approach["turn_share"][m], ".2f") for m in "LTR"),
+                            approach["lanes"], approach["q_ref"].split("/")[-1]])
+            provenance.append([name, direction, approach["q_evidence"], approach["lanes_source"], approach.get("s_evidence", approach["s_source"])])
+    links = [[f"{link['from']} → {link['to']}", link["length_m"], link["speed_mps"], link["tau_s"]] for link in cor["links"]]
+    balancing = [[row["link"], row["direction"], number(row["propagated_vph"], ".0f"), number(row["target_vph"], ".0f"),
+                  number(row["balance_vph"], "+.0f"), number(row["platoon_upper"], ".0%")] for row in demand["balancing"]]
+    run_rows = [
+        [f"Prediction check on {prediction['n_plans']} random feasible plans", number(prediction["spearman"], ".2f"), f"{prediction['sumo_launches']} SUMO launches"],
+        ["Formula stand-in", f"{opt['objective']:.2f} formula veh-h/h", f"{opt['successful_starts']}/{opt['starts']} converged starts · {opt['seconds']:.2f} s"],
+        ["Simulator search", f"{loop['best_training_delay']:.2f} training SUMO veh-h/h",
+         f"{loop['evaluations']} objective calls · {loop['infeasible_calls']} infeasible · {loop['sumo_launches']} SUMO launches · {loop['seconds']:.1f} s"],
     ]
+    ok = sum(row["geh"] < 5 for row in validation)
     css = """
 :root{--bg:#fff;--fg:#000;--mut:#444;--rule:#000;--hair:#bbb;--shade:#f3f3f3;color-scheme:light}
 *{box-sizing:border-box}
@@ -94,9 +98,6 @@ figure img,figure svg{display:block;max-width:100%;border:1px solid var(--hair);
 figcaption{font-size:14px;color:var(--mut);margin-top:4px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .figs>*{min-width:0}
-code,pre{font-family:"Courier New",Courier,monospace;font-size:13.5px}
-pre{background:var(--shade);padding:10px 12px;overflow-x:auto;border:1px solid var(--hair)}
-.status td:nth-child(2){font-weight:700;white-space:nowrap}
 details{border-top:1px solid var(--hair);margin-top:10px;padding-top:6px}
 summary{cursor:pointer;font-weight:700}
 details.explain{border:1px solid var(--rule);border-top:1px solid var(--rule);margin:6px 0 12px;padding:0}
@@ -110,133 +111,76 @@ details.explain[open]>summary{border-bottom:1px solid var(--hair)}
 a{color:var(--fg)}
 footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:8px;font-size:13px;color:var(--mut)}
 """
-    status = [
-        ["Real corridor data: County timing + turning counts for all 4 signals, verified", "Done"],
-        ["SUMO simulation of the corridor, validated against counts", "Done"],
-        ["All timing plans simulated (10 seeds each); results tables + figures", "Done"],
-        ["Study 1 (simulator-in-the-loop vs formula model)", "Done (first full run)"],
-        ["Reproducible code package + README (one command)", "Done (data/simulation part)"],
-        ["Michael + Noah's optimizer (signal_opt.py) plugged in", "Open: stand-in used"],
-        ["Group agreement on the modelling choices in §8", "Open"],
-        ["Written report sections (Data, Setup, Study 1)", "Open"],
-        ["Full report (8–12 pp), Contributions, submission + code to TA", "Open"],
-    ]
-    page = rf"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Big Bend Signal Timing Study</title><meta name="description" content="CSE 5403 traffic-signal project: data, simulation and validation progress report">
-<style>{css}</style></head><body><main>
-<nav style="font-size:15px;text-align:right"><a href="code.html" style="color:#000">Simulation + Code →</a></nav>
-<header>
-<h1>Optimizing Traffic-Signal Timing on Big Bend Boulevard:<br>Data, Simulation and Validation</h1>
-<p class="meta">CSE 5403 Algorithms for Nonlinear Optimization · Washington University in St. Louis · Fall 2026</p>
-<p class="meta">Progress report from the data and simulation workstream · {today}</p>
-</header>
 
-<p class="abstract"><b>Summary.</b> 4 County signals on Big Bend Blvd · weekday 5–6 PM · real County timing + counts · SUMO simulation validated ({ok}/{len(inter)} GEH &lt; 5) · County plan {cur:.0f} veh-h/h → model plan {fo:.0f} ({100*(1-fo/cur):.0f}% less) → simulator-optimized {sl:.0f} ({100*(1-sl/cur):.0f}% less). Preliminary: optimizer is our stand-in for the group's code.</p>
+    page = f"""<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Bend Signal Timing Study</title><meta name="description" content="Traffic-signal timing on Big Bend Boulevard, CSE 5403">
+<style>{css}</style>
+<main><header>
+<nav><a href="code.html">Simulation + Code →</a></nav>
+<h1>Optimizing Traffic-Signal Timing on Big Bend Boulevard</h1>
+<p class="meta">CSE 5403 Algorithms for Nonlinear Optimization · Washington University in St. Louis</p>
+<p class="meta">Data and simulation workstream · {day}</p>
+</header>
+{small}
+<p class="abstract">In the composite weekday 5–6 p.m. simulation, the County-derived fixed-time baseline averaged <b>{current:.1f}</b> veh-h/h.
+The formula stand-in averaged <b>{formula:.1f}</b> and simulator search averaged <b>{search:.1f}</b> across {draws} paired held-out draws.{nominal_note}</p>
+<p>{summary}{comparison_note}</p>
+<figure><img src="results.png" alt="Held-out SUMO delay by plan with standard deviation bars">
+<figcaption>Delay by plan. Bars show the mean and whiskers show one standard deviation across the same held-out draws.</figcaption></figure>
 
 <h2>1. Corridor and scope</h2>
-<p>4 signals, north → south · main road Big Bend (NB/SB), cross streets (EB/WB) · design hour weekday 5–6 PM · {tot:,.0f} veh/h total approach volume (summed over the 4 intersections).</p>
-<figure>{F.map_svg(cor)}<figcaption>Figure 1. Study area, St. Louis County (Clayton / University City): the four signals and the Big Bend corridor (bold).</figcaption></figure>
-<div class="figs"><figure><img src="corridor.png" alt="Schematic of the four signals with PM approach volumes and spacing">
-<figcaption>Figure 2. Schematic: PM approach volumes (veh/h) and spacing.</figcaption></figure>
-<div>{tbl(["link", "length (m)", "speed (m/s)", "travel time τ (s)"], links)}
-<p class="cap">Table 1. Links between consecutive signals (length from County coordinates; posted speeds from MoDOT 2025).</p></div></div>
+{block("corridor")}
+<figure>{map_svg(cor)}<figcaption>Four Big Bend signals in St. Louis County. Map data © OpenStreetMap contributors.</figcaption></figure>
+{table(["link", "length (m)", "speed (m/s)", "free-flow time (s)"], links)}
 
 <h2>2. Data</h2>
-<h3>2.1 Sources</h3>
-{tbl(["source", "what we use", "status"], [
- ["St. Louis County timing sheets (4 signals)", "PM pattern 37: cycle, splits, offsets, yellow/all-red, phase sequence", "measured"],
- ["St. Louis County turning counts (4 signals)", "5–6 PM volumes by approach + L/T/R · Forsyth 2017, FPP 2021, Wydown 2025, Clayton 2026", "measured · verified vs sheet totals"],
- ["MoDOT 2025", "lanes, speed limits", "measured"],
- ["County signal inventory", "signal IDs, ownership, coordinates", "measured"],
- ["OpenStreetMap", "approach lanes at the stop line", "measured"]])}
-<p class="cap">Every number is tagged measured / derived / assumed (appendix).</p>
-<h3>2.2 PM peak-hour volumes</h3>
-{tbl(["intersection", "approach", "veh/h", "L", "T", "R", "lanes", "source"], vol)}
-<p class="cap">Table 2. Measured approach volumes and turning shares, 5:00–6:00 PM. Lanes are approach lanes at the stop line.</p>
-<h3>2.3 Current signal timing (County, PM pattern)</h3>
-{tbl(["intersection", "sheet", "pattern", "cycle (s)", "offset (s)", "phase splits (s)", "Big Bend block", "cross block", "lost time L (s)"], tim)}
-<p class="cap">Table 3. County timing, weekday PM. Splits include yellow and all-red. Lost time is the total clearance along the phase sequence.</p>
+<p>County turning counts come from Forsyth (2017), Forest Park Parkway (2021), Wydown (2025), and Clayton (2026).
+All transcriptions were checked against the sheets’ printed totals. MoDOT and OpenStreetMap inform the generated lanes and speeds.</p>
+<h3>Turning counts and lanes</h3>
+{table(["intersection", "approach", "veh/h", "left", "through", "right", "lanes", "source file"], volumes)}
+<h3>Documented County timing</h3>
+{table(["intersection", "sheet date", "pattern", "cycle (s)", "sheet offset (s)", "phase splits (s)", "derived L (s)", "note"], timing)}
+<p>The fixed-time programs use an assumed translation of the County offsets. Forest Park’s weekday PM pattern uses adaptive splits in the field.</p>
 
 <h2>3. Method</h2>
-<h3>3.1 Pipeline</h3>
-{tbl(["step", "what", "input", "output"], pipeline)}
-<p class="cap">Table 4. One command (<code>./run_all.sh</code>) reruns all steps. <a href="code.html" style="color:#000">Simulation + Code: live mini-simulation and every program →</a></p>
-<h3>3.2 Timing model</h3>
-<p>Variables: cycle <i>C</i>, Big Bend green <i>g<sub>i</sub></i>, offsets · objective: Webster + platoon delay · constraints: 60 ≤ C ≤ 150 s, min greens, x ≤ 0.9 · solver: multistart SLSQP.</p>
-<h3>3.3 Simulation</h3>
-{tbl(["setting", "value"], [
- ["software", "SUMO 1.28"], ["network", "4 signals at real spacing · real approach lanes · left-turn bays · posted speeds"],
- ["demand", "measured volumes + turn shares · mid-block balancing flows (Table 5)"],
- ["signals", "County phase sequence (incl. left arrows), scaled to each plan · right turn on red"],
- ["run", "15 min warm-up + 60 min measured · 10 seeds per plan"],
- ["metric", "delay = time lost on corridor links + time waiting to enter (veh-h per hour)"]])}
-{tbl(["link", "direction", "propagated veh/h", "counted veh/h", "balancing veh/h"], bal)}
-<p class="cap">Table 5. Mid-block balancing flows: counted volume into a signal minus the volume propagated from the previous signal.</p>
+{block("model")}
+<p>Plans define a cycle, effective Big Bend green, and the start of the Big Bend block on a shared clock. The formula uses directional through-green windows for progression and effective block greens for its Webster terms.
+The periodic offset term makes delay nonconvex. The model limits cycle length, green duration and effective saturation, and caps the platoon share at the available upstream through fraction for each link and direction.</p>
+{table(["link", "direction", "upstream veh/h", "target veh/h", "balance veh/h", "through share ceiling"], balancing)}
+<p>The generated network uses assumed turn-bay lengths and right-turn permissions. Mid-block access points reconcile counts from different dates. Pedestrians are outside the vehicle simulation.</p>
 
-<h2>4. Validation</h2>
-<p>Simulated vs counted volumes, GEH &lt; 5 = pass · interior approaches: <b>{ok}/{len(inter)} pass</b>.</p>
-{tbl(["intersection", "approach", "kind", "counted veh/h", "simulated veh/h", "GEH"], val)}
-<p class="cap">Table 6. Simulated vs counted volumes under the County's current timing (mean of 10 seeds).</p>
+<h2>4. Stop-line volume fit</h2>
+<p>{ok}/{len(validation)} approaches have GEH below five across the County-derived runs. Counts also set entry demand and the interior balancing flows, so this is an in-sample check.</p>
+{table(VOLUME_HEAD, volume_rows(validation))}
+<p>Independent travel-time and queue measurements would be needed to calibrate field performance.</p>
 
-<h2>5. Results</h2>
-{tbl(["plan", "cycle (s)", "SUMO delay, veh-h/h (mean ± sd)", "vs County", "stops / veh", "throughput veh/h", "formula delay", "source"], res)}
-<p class="cap">Table 7. All plans, 10 seeds each. formula-optimum-standin = our stand-in for the group's optimizer.</p>
-<figure>{F.results_svg(S)}
-<figcaption>Figure 3. Simulated corridor delay by plan; County's current timing in black (error bars: one standard deviation over seeds).</figcaption></figure>
+<h2>5. Results and congestion</h2>
+{table(RESULT_HEAD, res)}
+<p class="cap">Mean ± standard deviation over {draws} held-out draws. The fixed-cycle formula ablations use the common Webster cycle. Saturated plans are flagged in the formula column.</p>
+{table(DIAGNOSTIC_HEAD, diagnostics)}
+<p>Delay combines time loss on measured edges and pending-insertion wait over [900, 4500) s. Throughput counts arrivals in the same window.
+Halts and queues cover monitored stop-line lanes. Directional through-corridor travel times include the entry wait of vehicles arriving in the window.</p>
+<figure><img src="time-space.png" alt="Through-green windows before and after simulator search, northbound and southbound">
+<figcaption>Compiled through-green windows in green. Dashed lines illustrate free-flow travel at the posted speeds.</figcaption></figure>
 
-<h2>6. Study 1: simulator-in-the-loop vs formula model</h2>
-{tbl(["test", "result"], [
- ["Does the formula rank plans like SUMO? ({s1['prediction']['n_plans']} random plans)", "weakly · Spearman ρ = {s1['prediction']['spearman']:.2f}"],
- ["Formula optimizer", "{fo:.0f} veh-h/h · {s1['formula_optimizer']['seconds']} s"],
- ["Simulator-in-the-loop (Nelder–Mead, {s1['sumo_loop']['evaluations']} evals)", "{sl:.0f} veh-h/h · ~{s1['sumo_loop']['seconds']//60} min"]])}
-<div class="figs"><figure>{F.prediction_svg(BUILD/"study1/prediction.csv")}
-<figcaption>Figure 4. Formula vs simulated delay, 30 random feasible plans.</figcaption></figure>
-<figure>{F.convergence_svg(BUILD/"study1/optimization.csv")}
-<figcaption>Figure 5. Simulator-in-the-loop optimization: best delay found vs evaluations.</figcaption></figure></div>
+<h2>6. Study 1 · Formula versus simulator search</h2>
+{block("study")}
+{table(["training test", "result", "compute"], run_rows)}
+<p>{summary}{comparison_note} Evaluation uses new route files and SUMO seeds, paired across the two saved plans.</p>
+<div class="figs">
+<figure><img src="study1-prediction.png" alt="Formula versus training SUMO delay for random feasible plans"></figure>
+<figure><img src="study1-convergence.png" alt="Best training delay by objective call"></figure>
+</div>
 
-<h2>7. Interfaces for the optimizer</h2>
-<p>In: <code>optimizer_input.json</code> (q, s per approach; τ per link; parameters) · Out: plan file:</p>
-<pre>{{ "name": "...", "C": 124.7,
-  "lights": {{ "051": {{"g_main": 37.0, "offset_s": 0.0}},
-              "040": {{"g_main": 49.8, "offset_s": 52.7}}, ... }} }}
-g_main   = Big Bend green (s); cross-street green = C - L_i - g_main
-offset_s = start of the Big Bend block relative to Forest Park Pkwy (s)</pre>
-
-<h2>8. Modelling choices for the group to confirm</h2>
-<ol>
-<li>Lost time + capacity computed along the real signal sequence (L ≈ 21–27 s) · needs Michael + Noah's OK · switchable back.</li>
-<li>Real signals use left-turn arrows · simulation includes them · revisit "future work".</li>
-<li>Simulated network generated from measured geometry (full OpenStreetMap version jammed).</li>
-<li>Assumed: 1,800 veh/h/lane · p = 0.8 · 90 m left bays · right turn on red.</li>
-</ol>
-
-<h2>9. Status</h2>
-{tbl(["item", "status"], [[a, b] for a, b in status], "status")}
-
-<h2>10. Reproducing the results</h2>
-<pre>cd pipeline
-./run_all.sh                                   # data, network, plans, 10-seed runs, validation, tables
-.venv/bin/python src/study1.py --n-random 30 --budget 120   # Study 1</pre>
-<p>Inputs: <code>data/</code>, <code>config/</code> · outputs: <code>build/</code> (regenerated) · <a href="code.html" style="color:#000">Simulation + Code: all code, settings and data, plus a zip →</a></p>
-
-<details><summary>Appendix: where every number comes from</summary>
-{tbl(["where", "input", "value", "source", "evidence"], prov)}
-</details>
-
-<footer>Generated from the project pipeline on {today}. All values on this page are produced by the code; nothing is typed in by hand.</footer>
-</main></body></html>"""
-    vals = dict(cur=cur, fo=fo, sl=sl, ok=ok, n_inter=len(inter), rho=s1["prediction"]["spearman"], pct_fo=100*(1-fo/cur))
-    heads = {"1": "<h2>1. Corridor and scope</h2>", "2": "<h2>2. Data</h2>", "3": "<h2>3. Method</h2>", "4": "<h2>4. Validation</h2>",
-             "5": "<h2>5. Results</h2>", "6": "<h2>6. Study 1: simulator-in-the-loop vs formula model</h2>",
-             "7": "<h2>7. Interfaces for the optimizer</h2>", "8": "<h2>8. Modelling choices for the group to confirm</h2>",
-             "9": "<h2>9. Status</h2>", "10": "<h2>10. Reproducing the results</h2>"}
-    for k, h in heads.items():
-        assert h in page, h
-        page = page.replace(h, h + X.block(k, **vals), 1)
-    i = page.index('<p class="abstract">'); j = page.index("</p>", i) + 4
-    page = page[:j] + '<div style="max-width:72ch;margin:0 auto">' + X.block("summary", **vals) + "</div>" + page[j:]
-    (SITE/"index.html").write_text(page)
-    print("wrote", SITE/"index.html")
+<h2>7. Reproducing the study</h2>
+<p>Download the code and County inputs on the <a href="code.html">Simulation + Code</a> page. Follow the README for macOS, Linux, or Windows.</p>
+<p><a href="run-manifest.json">Run manifest with settings, seeds and hashes</a></p>
+<details><summary>Appendix · input provenance</summary>{table(["intersection", "approach", "count evidence", "lanes", "capacity basis"], provenance)}</details>
+<footer>Generated from the study pipeline on {day}. The formula plan uses the project’s stand-in implementation.</footer>
+</main></html>
+"""
+    (SITE / "index.html").write_text(page, encoding="utf-8")
 
 
 if __name__ == "__main__":

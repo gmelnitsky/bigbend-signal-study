@@ -21,7 +21,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -X utf8 run_all.py
 ```
 
-The full run uses 30 formula starts, 30 formula-prediction samples, a 120-call simulator-search budget, and 10 paired held-out runs per plan. Expect several minutes. Use `--smoke` to check the entire workflow with a shorter search and two held-out draws. Use `--workers N` to limit concurrent scoring processes. A positional integer sets the held-out draw count.
+The full run uses 30 formula starts, 30 formula-prediction samples, a 120-call simulator-search budget, and 10 paired held-out runs per plan. It can take tens of minutes. Use `--smoke` to check the entire workflow with a shorter search and two held-out draws. Use `--workers N` to limit concurrent scoring processes. A positional integer sets the held-out draw count.
 
 The command verifies the original inputs, builds the corridor and SUMO network, generates route draws, creates the baseline and formula plans, runs Study 1 training, scores every saved plan on held-out draws, checks volumes, and regenerates the review page, report, site, and ZIP. It stops at the failing stage. The paired results are in `build/study1/evaluation.json`. See `build/run_manifest.json` for the run settings, hashes, and seed assignments, and `build/runs/` for per-draw metrics and SUMO logs.
 

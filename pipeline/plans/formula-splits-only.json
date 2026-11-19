@@ -1,0 +1,30 @@
+{
+ "name": "formula-splits-only",
+ "source": "Formula splits at the common Webster cycle and zero offsets",
+ "C": 150.0,
+ "lights": {
+  "051": {
+   "g_main": 40.58197381735167,
+   "offset_s": 0.0
+  },
+  "040": {
+   "g_main": 75.9419737861357,
+   "offset_s": 0.0
+  },
+  "063": {
+   "g_main": 94.4900749093898,
+   "offset_s": 0.0
+  },
+  "034": {
+   "g_main": 74.00946815176266,
+   "offset_s": 0.0
+  }
+ },
+ "optimizer": {
+  "objective": 158.37964516891668,
+  "starts": 30,
+  "successful_starts": 30,
+  "evaluations": 7862,
+  "seconds": 2.06
+ }
+}

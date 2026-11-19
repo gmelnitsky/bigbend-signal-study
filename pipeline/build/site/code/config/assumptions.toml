@@ -1,5 +1,5 @@
 # Every number we did NOT measure lives here, with its evidence.
-# tag: "derived" = computed from real data by a stated rule; "assumed" = standard/engineering value, sensitivity-tested.
+# tag: "derived" = computed from real data by a stated rule; "assumed" = engineering or model input.
 # A file in data/measured/ always overrides these (see derive.py).
 
 [direction_split]
@@ -8,7 +8,7 @@
 rule = "modot_directional_ratio"
 peak_skew = 0.0            # +0.05 would push 55/45 toward the heavier direction; sensitivity-test
 tag = "derived"
-evidence = "MoDOT 2025 directional AADT (data/raw/modot); peak-hour skew unknown, set to 0 and varied in sensitivity tests"
+evidence = "MoDOT 2025 directional AADT (data/raw/modot); peak-hour skew unknown, set to 0"
 
 [peak_hour_factor]
 # Peak-hour volume as a share of daily volume, for roads with only daily (AADT) data (Forsyth, Wydown).
@@ -21,12 +21,12 @@ text = "County 'peak hour' is the busiest hour of the count day; at a few statio
 tag = "assumed"
 
 [turn_shares]
-# Share of each approach turning Left / going Through / turning Right. No turning counts exist (field session will measure).
+# Fallback shares. County turning counts take precedence for the design hour.
 main = { L = 0.10, T = 0.80, R = 0.10 }            # Big Bend
 side_minor = { L = 0.30, T = 0.40, R = 0.30 }      # small cross streets (Forsyth, Wydown)
 side_major = { L = 0.12, T = 0.76, R = 0.12 }      # major cross roads (Forest Park Pkwy, Clayton Rd)
 tag = "assumed"
-evidence = "Typical arterial/cross-street shares; replaced by field counts when available; sensitivity-tested"
+evidence = "Typical arterial/cross-street fallback shares, replaced by measured turning counts when available"
 
 [signal]
 lost_time_per_phase_s = 4.0     # yellow + all-red per phase
@@ -51,7 +51,7 @@ lost_time_basis = "signal_sequence"
 # q / Y_block, where Y_block is the critical flow ratio of that block along the real phase sequence (left arrow + opposing
 # through, worst ring; lefts on a 1-lane bay, through+right on the through lanes). "lanes" = lanes x sat flow per lane.
 capacity_basis = "signal_sequence"
-p_platoon = 0.8
+p_platoon = 0.8                 # ceiling, additionally capped per direction by available upstream through traffic
 g_min_s = 10.0
 C_min_s = 60.0
 C_max_s = 150.0

@@ -2,7 +2,7 @@
 
 | light | approach | veh/h | L | T | R | lanes | s (model) | source |
 |---|---|---|---|---|---|---|---|---|
-| 051 Forest Park Pkwy | NB | 585 | 0.16 | 0.71 | 0.13 | 2 | 2632 | measured |
+| 051 Forest Park Pkwy | NB | 585 | 0.16 | 0.71 | 0.13 | 2 | 2633 | measured |
 | 051 Forest Park Pkwy | SB | 730 | 0.16 | 0.69 | 0.14 | 2 | 3285 | measured |
 | 051 Forest Park Pkwy | EB | 963 | 0.25 | 0.69 | 0.07 | 3 | 2457 | measured |
 | 051 Forest Park Pkwy | WB | 1081 | 0.14 | 0.66 | 0.20 | 3 | 2758 | measured |

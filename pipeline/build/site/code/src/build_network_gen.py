@@ -9,8 +9,8 @@ Geometry: light positions projected from County coordinates (local metres). Each
 SIDE_LEG_M east and west; Big Bend extends END_LEG_M north of the first light and south of the last.
 """
 import json, math, pathlib, subprocess, sys
+from common import sumo_binary, sumo_environment
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BIN = pathlib.Path(sys.executable).parent
 OUT = ROOT/"build/sumo"
 END_LEG_M, SIDE_LEG_M, BAY_M = 600.0, 400.0, 60.0
 MAIN = "Big Bend Boulevard"
@@ -151,9 +151,10 @@ def main():
     (OUT/"gen.edg.xml").write_text("<edges>\n"+"\n".join(edges)+"\n</edges>\n")
     (OUT/"gen.con.xml").write_text("<connections>\n"+"\n".join(con_xml)+"\n</connections>\n")
     net = OUT/"net.net.xml"
-    subprocess.run([str(BIN/"netconvert"), "-n", str(OUT/"gen.nod.xml"), "-e", str(OUT/"gen.edg.xml"), "-x", str(OUT/"gen.con.xml"),
-                    "-o", str(net), "--no-turnarounds", "--tls.default-type", "static", "--no-warnings",
-                    "--offset.disable-normalization"], check=True)
+    subprocess.run([sumo_binary("netconvert"), "-n", "gen.nod.xml", "-e", "gen.edg.xml", "-x", "gen.con.xml",
+                    "-o", net.name, "--no-turnarounds", "--tls.default-type", "static",
+                    "--offset.disable-normalization", "--log", "netconvert.log"],
+                   check=True, cwd=OUT, env=sumo_environment())
     tls_map = {l["id"]: dict(tls=f"J{l['id']}", dist_m=0.0, name=l["name"]) for l in L}
     json.dump(tls_map, open(OUT/"tls_map.json", "w"), indent=1)
     print("generated network:", net)

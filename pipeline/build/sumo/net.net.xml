@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-11-17T14:27:45.829604-06:00 by Eclipse SUMO netconvert 1.28.0
+<!-- generated on 2026-11-18T17:26:54.198303-06:00 by Eclipse SUMO netconvert 1.28.0
 <netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
 
     <input>
-        <node-files value="/Users/gabrielmelnitsky/Fall26/courses/cse5403/project/pipeline/build/sumo/gen.nod.xml"/>
-        <edge-files value="/Users/gabrielmelnitsky/Fall26/courses/cse5403/project/pipeline/build/sumo/gen.edg.xml"/>
-        <connection-files value="/Users/gabrielmelnitsky/Fall26/courses/cse5403/project/pipeline/build/sumo/gen.con.xml"/>
+        <node-files value="gen.nod.xml"/>
+        <edge-files value="gen.edg.xml"/>
+        <connection-files value="gen.con.xml"/>
     </input>
 
     <output>
-        <output-file value="/Users/gabrielmelnitsky/Fall26/courses/cse5403/project/pipeline/build/sumo/net.net.xml"/>
+        <output-file value="net.net.xml"/>
         <output.street-names value="true"/>
     </output>
 
@@ -27,7 +27,7 @@
     </junctions>
 
     <report>
-        <no-warnings value="true"/>
+        <log value="netconvert.log"/>
     </report>
 
 </netconvertConfiguration>

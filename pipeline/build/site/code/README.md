@@ -1,74 +1,45 @@
-# Big Bend corridor: data + simulation pipeline (CSE 5403 traffic-signal project)
+# Big Bend corridor data and simulation pipeline
 
-Gabriel + Diego's part: real corridor data, the SUMO simulation, plan → SUMO, Study 1, report tables.
-Corridor: **Big Bend Blvd, St. Louis County MO: Forest Park Pkwy (#051) → Forsyth (#040) → Wydown (#063) → Clayton Rd (#034)**,
-PM weekday peak (5:00–6:00 PM).
+CSE 5403 traffic-signal project. Four Big Bend signals run north to south from Forest Park Parkway (#051) through Forsyth (#040) and Wydown (#063) to Clayton Road (#034). The evaluation models a composite weekday 5–6 p.m. scenario assembled from four County count dates.
 
-## Rerun everything (one command)
+## Reproduce the results
 
+Use Python 3.12 and Node.js 22 or later. The pinned Python requirements install SUMO 1.28.0 as well as its tools. The ZIP includes all four County PDFs and the hand-transcribed count CSVs.
+
+On macOS or Linux, from the pipeline directory:
+
+```sh
+bash run_all.sh
+bash run_all.sh --smoke
 ```
-./run_all.sh          # 10 seeds per plan; ./run_all.sh 4 for a quick run
-.venv/bin/python src/study1.py --n-random 30 --budget 120     # Study 1 (≈15-20 min)
+
+On Windows PowerShell, from the pipeline directory:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -X utf8 run_all.py
 ```
-First run creates `.venv` from `requirements.txt` (SUMO 1.28 comes from the `eclipse-sumo` pip package, no separate install).
-Outputs: `build/results_summary.json`, `build/validation.json`, `build/report/*.md|png`, `build/study1/`.
 
-## Pipeline
+The full run uses 30 formula starts, 30 formula-prediction samples, a 120-call simulator-search budget, and 10 paired held-out runs per plan. It can take tens of minutes. Use `--smoke` to check the entire workflow with a shorter search and two held-out draws. Use `--workers N` to limit concurrent scoring processes. A positional integer sets the held-out draw count.
 
-| step | script | reads | writes |
-|---|---|---|---|
-| 1 | `parse_county_counts.py`, `parse_county_timing.py`, `verify_counts.py` | County PDFs in `data/measured/county-timing/` | `data/measured/county-counts/*.csv`, `county_timing.json`; checks every count against the sheet's printed totals |
-| 2 | `derive.py` | config + raw + measured | `build/corridor.json`: the canonical dataset, every number tagged measured / derived / assumed with evidence |
-| 3 | `to_optimizer.py` | corridor.json | `build/optimizer_input.json/.csv` (Michael + Noah's input) |
-| 4 | `build_network.py` (`build_network_gen.py`) | corridor.json | `build/sumo/net.net.xml` |
-| 5 | `build_demand.py` | corridor.json | flows, turn ratios, routes, mid-block balancing flows |
-| 6 | `plans.py` | corridor.json | `plans/*.json`: baselines + County current + formula optimum |
-| 7 | `run_sumo.py` | plans | `build/runs/`, `build/results_summary.json` |
-| 8 | `validate.py` | runs | `build/validation.json` (GEH vs counts) |
-| 9 | `report_tables.py` | all of build/ | `build/report/` |
-| - | `study1.py` | corridor, plans | `build/study1/`, `plans/study1-sumo-loop.json` |
+The command verifies the original inputs, builds the corridor and SUMO network, generates route draws, creates the baseline and formula plans, runs Study 1 training, scores every saved plan on held-out draws, checks volumes, and regenerates the review page, report, site, and ZIP. It stops at the failing stage. The paired results are in `build/study1/evaluation.json`. See `build/run_manifest.json` for the run settings, hashes, and seed assignments, and `build/runs/` for per-draw metrics and SUMO logs.
 
-## How to change things (built to be updated)
+Open `REVIEW.html` for the local report preview. To preview the site and demo, run `python -m http.server --directory build/site` and open `http://localhost:8000`.
 
-- **New measurement** (field count, newer County sheet): drop the PDF in `data/measured/county-timing/` (named `<id>-<name>.pdf`)
-  or a CSV in `data/measured/county-counts/` (same columns + a `.totals.csv` for verification), rerun. Measured always wins.
-- **Different lights / hour / timing pattern**: `config/corridor.toml` (`order`, `[counts] design_hour`, `[timing] pattern`).
-- **Any assumption** (bay length, turn shares, sat flow, model parameters): `config/assumptions.toml` / `config/corridor.toml`, each with its evidence.
-- **Michael + Noah's formats**: input → `src/to_optimizer.py::write_theirs`; their plan files → `src/plans.py::from_their_format`.
-  Nothing else knows their format.
-- **Plan format** (`plans/*.json`): `C`, per light `g_main` (Big Bend green, s) and `offset_s` (start of the Big Bend block relative to
-  Forest Park Pkwy); side green = C − L − g_main.
+## Data and model
 
-## Data sources (see `build/report/provenance.md` for every number)
+- The 5–6 p.m. demand is assembled from the Forsyth 2017, Forest Park 2021, Wydown 2025, and Clayton 2026 turning counts. All four transcriptions are checked against printed totals. MoDOT and OpenStreetMap inform the generated network. Bay lengths, saturation flows, right-turn permissions, and mid-block balancing remain modeling assumptions. Pedestrians are outside this vehicle simulation.
+- `county-current` is a County-derived fixed-time approximation with demand-adjusted protected-left green. `county-nominal` uses the nominal County phase splits with the same encoded block offsets. Those offsets use an assumed translation from the written timing sheets. Forest Park's Pattern 37 uses adaptive splits in the field.
+- Each plan specifies a cycle in seconds, effective Big Bend green `g_main`, and `offset_s` at the start of the Big Bend block on the shared clock. The directional through greens can start later. The formula uses the same ring schedule as SUMO for progression. Its Webster terms use effective block green and block-level saturation estimates. The optimizer input exports per-light clearance-based lost time and directional platoon bounds.
+- The real counts inform both the input rates and the interior balancing flows. `build/report/validation.md` is an in-sample volume-fit check with actual stop-line crossings. Independent travel times and queues would be needed to calibrate corridor performance in the field.
 
-- **Measured:** St. Louis County timing sheets for all 4 signals (PM pattern 37: 120 s cycle, splits, offsets, yellow/all-red,
-  phase sequence) and County turning-movement counts (Forsyth 3/3/2017, Forest Park Pkwy 6/30/2021, Wydown 9/26/2025,
-  Clayton 6/24/2026). Scanned count pages (Forsyth, FPP) were transcribed by hand and verified against printed totals.
-  MoDOT 2025 lanes/speeds; County signal inventory; OpenStreetMap approach lanes and geometry.
-- **Derived:** link lengths (County coordinates), effective saturation flows along the real phase sequence, lost time along the
-  phase sequence, mid-block balancing flows (counted volume into a light minus volume propagated from the previous light).
-- **Assumed (sensitivity-test):** 1,800 veh/h/lane, platoon share p = 0.8, g_min, cycle range, x_max = 0.9, 90 m left bays.
+## Study 1 and metrics
 
-## Modelling choices (state these in the report)
+The stand-in uses multistart SLSQP on the formula. The simulator search uses Nelder–Mead from that plan with two fixed training scenarios. The saved plans are evaluated on separate route draws and separate SUMO driving seeds, paired across plans. Positive paired savings favor the simulator-search plan. The comparison reports a paired t interval across the draws.
 
-1. **Generated network** (`[network] source = "generated"`): 4 signals at real spacing, real approach lanes + left bays, posted speeds.
-   The raw OpenStreetMap network (`source = "osm"`, still supported) jams on unsignalized merges/slip lanes outside the model's scope.
-2. **SUMO runs the County's real phase sequence** (`[sumo] signal_program = "nema"`), scaled to each plan: the plan sets cycle,
-   Big Bend vs cross-street block, offsets; inside a block the protected-left and through phases keep the County's proportions,
-   left arrows sized to measured left-turn demand (what the actuated controller does). `two_phase` reproduces the model literally.
-3. **Model inputs consistent with that sequence** (`[model] lost_time_basis`, `capacity_basis` = `signal_sequence`): L and s are
-   computed along the real phase sequence. Set both to the 2-phase values to reproduce the model's original inputs.
-4. Right turn on red allowed (Missouri default). Mid-block balancing flows enter/leave by right turns only.
-5. Delay = time lost on corridor edges + time waiting to enter, during the measured hour after a 15-min warm-up.
+The fixed-cycle ablations share the common Webster cycle. Splits-only fixes the offsets at zero, offsets-only fixes Webster splits, and splits-plus-offsets varies both. The full formula plan can also change the cycle. County and other reference plans outside the Webster range keep their SUMO results and show a formula status in the table.
 
-## Status
+The window is `[900, 4500)` seconds. Delay is time loss on the listed network edges plus the integral of the pending-insertion queue. Throughput is actual arrivals in the window. Approach halts are detector events below 0.1 m/s for one second, and queues are the maximum observed jam length on the monitored stop-line approach lanes. Both measures are localized to those detector lanes. Directional end-to-end travel times use in-window arrivals on through-corridor routes and include insertion wait. Remaining vehicles and teleports are reported separately.
 
-- `formula-optimum-standin` is OUR implementation of the Nov 10 model (`src/formula.py`) until Michael + Noah's `signal_opt.py`
-  is plugged in. Their results replace it.
-
-## Browser mini-simulator (Simulation + Code page)
-
-`sim/core.js` is a small simulator we wrote (Krauss car-following, County phase sequence ported from `src/nema.py`, same data and
-plans as SUMO); `sim/ui.js` draws it. `src/sim_export.py` writes its input (`build/site/sim/data.json`); `node sim/validate.js 5`
-compares every plan with SUMO (rank agreement, Spearman ≈ 0.77). SUMO screenshots: `data/screenshots/` (taken in SUMO's viewer).
-The page is `build/site/code.html`, generated by `src/code_page.py`; publish with the wrangler command printed by run_all.sh.
+The browser mini-simulator is an illustration. Its saved presets use the exported signal states, and its traffic engine and demand draws are simplified. Use the SUMO results for comparisons.

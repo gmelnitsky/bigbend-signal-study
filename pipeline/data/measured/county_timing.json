@@ -116,6 +116,7 @@
     "offset": 15
    }
   },
+  "adaptive_patterns": [],
   "coordinated_phases": [
    2,
    6
@@ -215,8 +216,21 @@
      "6": 37
     },
     "offset": 44
+   },
+   "55": {
+    "cycle": 120,
+    "splits": {
+     "1": 15,
+     "2": 41,
+     "3": 34,
+     "4": 30,
+     "5": 19,
+     "6": 37
+    },
+    "offset": 49
    }
   },
+  "adaptive_patterns": [],
   "coordinated_phases": [
    2,
    6
@@ -306,8 +320,25 @@
      "8": 42
     },
     "offset": 10
+   },
+   "55": {
+    "cycle": 120,
+    "splits": {
+     "1": 15,
+     "2": 43,
+     "3": 18,
+     "4": 44,
+     "5": 15,
+     "6": 43,
+     "7": 18,
+     "8": 44
+    },
+    "offset": 10
    }
   },
+  "adaptive_patterns": [
+   "37"
+  ],
   "coordinated_phases": [
    4,
    8
@@ -445,6 +476,7 @@
     "offset": 64
    }
   },
+  "adaptive_patterns": [],
   "coordinated_phases": null
  }
 }

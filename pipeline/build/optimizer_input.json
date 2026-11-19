@@ -1,11 +1,131 @@
 {
- "about": "Big Bend Blvd corridor, PM peak. Main road = Big Bend (NB/SB); side = cross street (EB/WB). Units: veh/h, s.",
- "dataset_version": "v2",
- "built": "2026-11-17T14:27:45",
+ "about": "Big Bend Blvd, composite weekday 5-6 p.m. Main road = NB/SB. Units: veh/h and seconds.",
+ "schema_version": 2,
+ "offset_reference": "start of the Big Bend block on a common clock, before any leading left phases",
+ "dataset_version": "v3",
+ "built": "2026-11-18T17:22:56",
  "lights": [
   {
    "id": "051",
    "name": "Forest Park Pkwy",
+   "L_s": 23.4,
+   "phase_timing": {
+    "source": "measured",
+    "sheet": "051-forest-park-pkwy.pdf",
+    "sheet_date": "October 21, 2026",
+    "pattern": "37",
+    "C_s": 120,
+    "offset_county_s": 10,
+    "splits": {
+     "1": 18,
+     "2": 42,
+     "3": 18,
+     "4": 42,
+     "5": 18,
+     "6": 42,
+     "7": 18,
+     "8": 42
+    },
+    "phases": {
+     "1": {
+      "movement": "Forest Park Pkwy. EB LT",
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 15.0
+     },
+     "2": {
+      "movement": "Forest Park Pkwy. WB",
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 50.0
+     },
+     "3": {
+      "movement": "Big Bend Blvd. SB LT",
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.4,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "4": {
+      "movement": "Big Bend Blvd. NB",
+      "recall": "RECALL-ON",
+      "yellow": 5.4,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 35.0
+     },
+     "5": {
+      "movement": "Forest Park Pkwy. WB LT",
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 15.0
+     },
+     "6": {
+      "movement": "Forest Park Pkwy. EB",
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 50.0
+     },
+     "7": {
+      "movement": "Big Bend Blvd. NB LT",
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.4,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "8": {
+      "movement": "Big Bend Blvd. SB",
+      "recall": "RECALL-ON",
+      "yellow": 5.4,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 35.0
+     }
+    },
+    "main_phases": [
+     3,
+     4,
+     7,
+     8
+    ],
+    "side_phases": [
+     1,
+     2,
+     5,
+     6
+    ],
+    "main_block_s": 60,
+    "side_block_s": 60,
+    "min_main_block_s": 23.8,
+    "min_side_block_s": 23.6,
+    "adaptive_splits": true,
+    "coordinated_phases": [
+     4,
+     8
+    ],
+    "clearance_main_s": 11.8,
+    "clearance_side_s": 11.6,
+    "L_s": 23.4,
+    "yellow_main_s": 5.4,
+    "all_red_main_s": 0.5,
+    "yellow_side_s": 5.3,
+    "all_red_side_s": 0.5,
+    "g_main_s": 48.2,
+    "lead_left_s": 18.0,
+    "main_start_s": 112.0,
+    "lost_time_basis": "signal_sequence",
+    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; assumed offset translation subtracts the nominal leading left split from the sheet offset"
+   },
    "q": {
     "NB": 585.0,
     "SB": 730.0,
@@ -13,10 +133,10 @@
     "WB": 1081.0
    },
    "s": {
-    "NB": 2632.5,
-    "SB": 3285.0,
-    "EB": 2456.9,
-    "WB": 2758.0
+    "NB": 2632.513162565813,
+    "SB": 3285.016425082126,
+    "EB": 2456.9037272607247,
+    "WB": 2757.9573511618314
    },
    "lanes": {
     "NB": 2,
@@ -28,6 +148,104 @@
   {
    "id": "040",
    "name": "Forsyth",
+   "L_s": 21.4,
+   "phase_timing": {
+    "source": "measured",
+    "sheet": "040-forsyth.pdf",
+    "sheet_date": "December 10, 2024",
+    "pattern": "37",
+    "C_s": 120,
+    "offset_county_s": 44,
+    "splits": {
+     "1": 15,
+     "2": 41,
+     "3": 34,
+     "4": 30,
+     "5": 19,
+     "6": 37
+    },
+    "phases": {
+     "1": {
+      "movement": "SECONDS Big Bend Blvd. SB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 4.8,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 25.0
+     },
+     "2": {
+      "movement": "Big Bend Blvd. NB",
+      "recall": "RECALL-ON",
+      "yellow": 4.8,
+      "all_red": 0.5,
+      "min_green": 20.0,
+      "max_green": 40.0
+     },
+     "3": {
+      "movement": "Forsyth Blvd. WB & LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 4.9,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 25.0
+     },
+     "4": {
+      "movement": "Forsyth Blvd. EB & LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 4.9,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 25.0
+     },
+     "5": {
+      "movement": "Big Bend Blvd. NB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 4.8,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 25.0
+     },
+     "6": {
+      "movement": "Big Bend Blvd. SB",
+      "recall": "RECALL-ON",
+      "yellow": 4.8,
+      "all_red": 0.5,
+      "min_green": 20.0,
+      "max_green": 40.0
+     }
+    },
+    "main_phases": [
+     1,
+     2,
+     5,
+     6
+    ],
+    "side_phases": [
+     3,
+     4
+    ],
+    "main_block_s": 56,
+    "side_block_s": 64,
+    "min_main_block_s": 36.6,
+    "min_side_block_s": 22.8,
+    "adaptive_splits": false,
+    "coordinated_phases": [
+     2,
+     6
+    ],
+    "clearance_main_s": 10.6,
+    "clearance_side_s": 10.8,
+    "L_s": 21.4,
+    "yellow_main_s": 4.8,
+    "all_red_main_s": 0.5,
+    "yellow_side_s": 4.9,
+    "all_red_side_s": 0.5,
+    "g_main_s": 45.4,
+    "lead_left_s": 17.0,
+    "main_start_s": 27.0,
+    "lost_time_basis": "signal_sequence",
+    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; assumed offset translation subtracts the nominal leading left split from the sheet offset"
+   },
    "q": {
     "NB": 854.0,
     "SB": 977.0,
@@ -35,10 +253,10 @@
     "WB": 745.0
    },
    "s": {
-    "NB": 2555.7,
-    "SB": 2923.8,
-    "EB": 2635.1,
-    "WB": 2764.9
+    "NB": 2555.7443896489362,
+    "SB": 2923.8434059566866,
+    "EB": 2635.0515463917527,
+    "WB": 2764.9484536082477
    },
    "lanes": {
     "NB": 2,
@@ -50,6 +268,121 @@
   {
    "id": "063",
    "name": "Wydown",
+   "L_s": 25.2,
+   "phase_timing": {
+    "source": "measured",
+    "sheet": "063-wydown.pdf",
+    "sheet_date": "December 10, 2024",
+    "pattern": "37",
+    "C_s": 120,
+    "offset_county_s": 68,
+    "splits": {
+     "1": 19,
+     "2": 47,
+     "3": 20,
+     "4": 34,
+     "5": 15,
+     "6": 51,
+     "7": 20,
+     "8": 34
+    },
+    "phases": {
+     "1": {
+      "movement": "SECONDS Big Bend Blvd. SB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 10.0
+     },
+     "2": {
+      "movement": "Big Bend Blvd. NB",
+      "recall": "RECALL-ON",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 25.0,
+      "max_green": 50.0
+     },
+     "3": {
+      "movement": "Wydown Blvd. EB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 10.0
+     },
+     "4": {
+      "movement": "Wydown Blvd. WB",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 30.0
+     },
+     "5": {
+      "movement": "Big Bend Blvd. NB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 10.0
+     },
+     "6": {
+      "movement": "Big Bend Blvd. SB",
+      "recall": "RECALL-ON",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 25.0,
+      "max_green": 50.0
+     },
+     "7": {
+      "movement": "SECONDS Wydown Blvd. WB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 10.0
+     },
+     "8": {
+      "movement": "Wydown Blvd. EB",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 30.0
+     }
+    },
+    "main_phases": [
+     1,
+     2,
+     5,
+     6
+    ],
+    "side_phases": [
+     3,
+     4,
+     7,
+     8
+    ],
+    "main_block_s": 66,
+    "side_block_s": 54,
+    "min_main_block_s": 44.6,
+    "min_side_block_s": 23.6,
+    "adaptive_splits": false,
+    "coordinated_phases": null,
+    "clearance_main_s": 13.6,
+    "clearance_side_s": 11.6,
+    "L_s": 25.2,
+    "yellow_main_s": 6.0,
+    "all_red_main_s": 0.8,
+    "yellow_side_s": 5.3,
+    "all_red_side_s": 0.5,
+    "g_main_s": 52.4,
+    "lead_left_s": 17.0,
+    "main_start_s": 51.0,
+    "lost_time_basis": "signal_sequence",
+    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; assumed offset translation subtracts the nominal leading left split from the sheet offset"
+   },
    "q": {
     "NB": 743.0,
     "SB": 1630.0,
@@ -57,10 +390,10 @@
     "WB": 298.0
    },
    "s": {
-    "NB": 1639.1,
-    "SB": 3595.8,
-    "EB": 1536.7,
-    "WB": 1824.4
+    "NB": 1639.0515364913244,
+    "SB": 3595.7658202972525,
+    "EB": 1536.653157179415,
+    "WB": 1824.3929913922937
    },
    "lanes": {
     "NB": 2,
@@ -72,6 +405,124 @@
   {
    "id": "034",
    "name": "Clayton Rd",
+   "L_s": 27.0,
+   "phase_timing": {
+    "source": "measured",
+    "sheet": "034-clayton-rd.pdf",
+    "sheet_date": "May 12, 2026",
+    "pattern": "37",
+    "C_s": 120,
+    "offset_county_s": 23,
+    "splits": {
+     "1": 27,
+     "2": 39,
+     "3": 20,
+     "4": 34,
+     "5": 24,
+     "6": 42,
+     "7": 23,
+     "8": 31
+    },
+    "phases": {
+     "1": {
+      "movement": "SECONDS Big Bend Blvd. SB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "2": {
+      "movement": "Big Bend Blvd. NB",
+      "recall": "RECALL-ON",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 40.0
+     },
+     "3": {
+      "movement": "Clayton Rd. EB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.7,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "4": {
+      "movement": "Clayton Rd. WB",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.7,
+      "min_green": 6.0,
+      "max_green": 35.0
+     },
+     "5": {
+      "movement": "Big Bend Blvd. NB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "6": {
+      "movement": "Big Bend Blvd. SB",
+      "recall": "RECALL-ON",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 40.0
+     },
+     "7": {
+      "movement": "SECONDS Clayton Rd. WB LT",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.7,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "8": {
+      "movement": "Clayton Rd. EB",
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.7,
+      "min_green": 6.0,
+      "max_green": 35.0
+     }
+    },
+    "main_phases": [
+     1,
+     2,
+     5,
+     6
+    ],
+    "side_phases": [
+     3,
+     4,
+     7,
+     8
+    ],
+    "main_block_s": 66,
+    "side_block_s": 54,
+    "min_main_block_s": 25.6,
+    "min_side_block_s": 25.4,
+    "adaptive_splits": false,
+    "coordinated_phases": [
+     2,
+     6
+    ],
+    "clearance_main_s": 13.6,
+    "clearance_side_s": 13.4,
+    "L_s": 27.0,
+    "yellow_main_s": 6.0,
+    "all_red_main_s": 0.8,
+    "yellow_side_s": 6.0,
+    "all_red_side_s": 0.7,
+    "g_main_s": 52.4,
+    "lead_left_s": 25.5,
+    "main_start_s": 117.5,
+    "lost_time_basis": "signal_sequence",
+    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; assumed offset translation subtracts the nominal leading left split from the sheet offset"
+   },
    "q": {
     "NB": 622.0,
     "SB": 1626.0,
@@ -79,10 +530,10 @@
     "WB": 1031.0
    },
    "s": {
-    "NB": 1459.6,
-    "SB": 3815.6,
-    "EB": 3226.0,
-    "WB": 3728.8
+    "NB": 1459.5843365585595,
+    "SB": 3815.569342836363,
+    "EB": 3226.046048847058,
+    "WB": 3728.7595026472163
    },
    "lanes": {
     "NB": 2,
@@ -98,25 +549,72 @@
    "to": "040",
    "length_m": 466.2,
    "speed_mps": 13.41,
-   "tau_s": 34.76
+   "tau_s": 34.76,
+   "arrivals": {
+    "SB": {
+     "target_vph": 977.0,
+     "propagated_vph": 715.9830999999999,
+     "balance_vph": 261.0169000000001,
+     "through_vph": 505.01399999999995,
+     "platoon_upper": 0.5169027635619242
+    },
+    "NB": {
+     "target_vph": 585.0,
+     "propagated_vph": 844.9788,
+     "balance_vph": -259.9788,
+     "through_vph": 580.0368,
+     "platoon_upper": 0.6864513050504936
+    }
+   }
   },
   {
    "frm": "040",
    "to": "063",
    "length_m": 454.8,
    "speed_mps": 15.65,
-   "tau_s": 29.07
+   "tau_s": 29.07,
+   "arrivals": {
+    "SB": {
+     "target_vph": 1630.0,
+     "propagated_vph": 1538.0166,
+     "balance_vph": 91.98340000000007,
+     "through_vph": 841.9786,
+     "platoon_upper": 0.5165512883435583
+    },
+    "NB": {
+     "target_vph": 854.0,
+     "propagated_vph": 697.98,
+     "balance_vph": 156.01999999999998,
+     "through_vph": 601.9786,
+     "platoon_upper": 0.7048929742388759
+    }
+   }
   },
   {
    "frm": "063",
    "to": "034",
    "length_m": 970.2,
    "speed_mps": 15.65,
-   "tau_s": 62.01
+   "tau_s": 62.01,
+   "arrivals": {
+    "SB": {
+     "target_vph": 1626.0,
+     "propagated_vph": 1681.0316,
+     "balance_vph": -55.031600000000026,
+     "through_vph": 1511.01,
+     "platoon_upper": 0.8988587721967868
+    },
+    "NB": {
+     "target_vph": 743.0,
+     "propagated_vph": 637.9395,
+     "balance_vph": 105.06050000000005,
+     "through_vph": 418.9792,
+     "platoon_upper": 0.5639020188425302
+    }
+   }
   }
  ],
  "params": {
-  "L_s": 24.25,
   "p": 0.8,
   "g_min_s": 10.0,
   "C_min_s": 60.0,
