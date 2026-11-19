@@ -22,7 +22,7 @@ import formula
 PLANS = ROOT/"plans"
 
 
-def check(plan, cor):
+def check(plan, cor, *, optimizer_candidate=False):
     name = plan["name"]
     if not re.fullmatch(r"[\w-]+", name):
         raise ValueError(f"Invalid plan name: {name!r}")
@@ -39,6 +39,17 @@ def check(plan, cor):
         g = values["g_main"]
         if not all(math.isfinite(v) for v in (C, g, values["offset_s"])) or not 0 < g < C - formula.light_L(cor, light):
             raise ValueError(f"{name}, {lid}: check cycle, green and offset (in seconds)")
+        main_min, side_min = formula._phase_minima(cor, light)
+        if g < main_min - 1e-7 or C - formula.light_L(cor, light) - g < side_min - 1e-7:
+            raise ValueError(f"{name}, {lid}: the green split cannot accommodate the minimum phase times")
+        if optimizer_candidate and C != plan["C"]:
+            raise ValueError(f"{name}, {lid}: the optimizer requires a common cycle")
+    if optimizer_candidate:
+        cycle = plan["C"]
+        greens = [plan["lights"][light["id"]]["g_main"] for light in cor["lights"]]
+        params = cor["params"]
+        if not params["C_min_s"] <= cycle <= params["C_max_s"] or min(formula.constraints(cor, cycle, greens)) < -1e-7:
+            raise ValueError(f"{name}: the candidate violates the cycle, green or saturation constraints")
 
 
 def save(plan):
@@ -140,8 +151,9 @@ def sumo_coordinated(cor):
     tool = sumo_home() / "tools/tlsCoordinator.py"
     out = SUMO/"plans"/"_coord.add.xml"
     env = dict(os.environ, SUMO_HOME=str(tool.parents[1]))
-    subprocess.run([sys.executable, str(tool), "-n", str(SUMO/"net.net.xml"), "-r", str(SUMO/"routes.rou.xml"),
-                    "-a", str(SUMO/"plans"/"_tmp_webster.tls.add.xml"), "-o", str(out)], check=True, env=env, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, str(tool), "-n", "net.net.xml", "-r", "routes.rou.xml",
+                    "-a", "plans/_tmp_webster.tls.add.xml", "-o", "plans/_coord.add.xml"],
+                   cwd=SUMO, check=True, env=env, stdout=subprocess.DEVNULL)
     from common import tls_map
     rev = {v["tls"]: k for k, v in tls_map().items()}
     offs = {rev[e.get("id")]: float(e.get("offset")) for e in ET.parse(out).getroot().iter("tlLogic") if e.get("id") in rev}
@@ -204,7 +216,7 @@ def main():
         formula_plan(cor, "formula-splits-offsets", "Formula splits and offsets at the common Webster cycle", args.starts, cycle=C),
     ])
     for plan in candidates:
-        check(plan, cor)
+        check(plan, cor, optimizer_candidate=plan["name"].startswith("formula-"))
         save(plan)
         value, status = formula_score(cor, plan)
         print(f"{plan['name']:24s} C={plan['C']:6.1f}  formula: {status if value is None else f'{value:.2f} veh-h/h'}")

@@ -11,8 +11,10 @@ from functools import lru_cache
 import json
 import math
 import os
+from pathlib import Path
 import statistics
 import subprocess
+from tempfile import mkdtemp
 import xml.etree.ElementTree as ET
 
 from scipy.stats import t
@@ -22,6 +24,13 @@ import plan_to_sumo
 import plans
 
 RUNS = BUILD / "runs"
+ABLATIONS = [
+    ("webster-common", "formula-splits-only"),
+    ("webster-common", "formula-offsets-only"),
+    ("formula-offsets-only", "formula-splits-offsets"),
+    ("formula-splits-only", "formula-splits-offsets"),
+    ("formula-splits-offsets", "formula-optimum-standin"),
+]
 
 
 def demand():
@@ -48,7 +57,8 @@ def approaches():
 
 def window_counts(path, begin, end):
     """SUMO summary counters include the reported step. The step length is 1 s."""
-    before = after = None
+    before = {"arrived": 0, "teleports": 0} if begin == 0 else None
+    after = None
     queue_seconds = steps_in_window = 0
     for row in ET.parse(path).getroot().iter("step"):
         step = float(row.get("time"))
@@ -158,7 +168,8 @@ def run_one(plan_name, scenario, *, program=None, out=None, diagnostics=True):
         for direction, values in times.items():
             result[f"travel_{direction.lower()}_s"] = values["mean_s"]
             result[f"travel_{direction.lower()}_trips"] = values["trips"]
-        (out / "metrics.json").write_text(json.dumps(dict(result, stop_line=stop_line_counts(edge_data)), indent=1) + "\n", encoding="utf-8")
+        result["stop_line"] = stop_line_counts(edge_data)
+        (out / "metrics.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     return result
 
 
@@ -190,23 +201,37 @@ def paired_comparison(formula_rows, simulator_rows):
     return dict(pairs=pairs, mean_saving=mean, pct_saving=100 * mean / ref_mean if ref_mean else None, ci95=interval)
 
 
-def run_plans(names, scenarios, workers=None):
-    for name in names:
-        plan_to_sumo.write(plans.load(name))
+def run_plans(names, scenarios, workers=None, output=BUILD):
+    programs = {name: plan_to_sumo.write(plans.load(name), output=output / "sumo/plans" / f"{name}.tls.add.xml")
+                for name in names}
     approaches()
     jobs = [(name, scenario) for name in names for scenario in scenarios]
+    def score(job):
+        name, scenario = job
+        folder = output / "runs" / name / f"route{scenario['route_seed']}"
+        return run_one(name, scenario, program=programs[name], out=folder)
     with ThreadPoolExecutor(max_workers=workers or min(8, os.cpu_count() or 1)) as executor:
-        results = list(executor.map(lambda job: run_one(*job), jobs))
-    RUNS.mkdir(parents=True, exist_ok=True)
-    with (RUNS / "all_runs.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(results[0]), lineterminator="\n")
+        results = list(executor.map(score, jobs))
+    with (output / "runs/all_runs.csv").open("w", encoding="utf-8", newline="") as stream:
+        columns = [k for k in results[0] if k != "stop_line"]
+        counts = sorted(results[0]["stop_line"])
+        writer = csv.DictWriter(stream, fieldnames=columns + ["crossings_" + k for k in counts], lineterminator="\n")
         writer.writeheader()
-        writer.writerows(results)
+        for row in results:
+            flat = {k: row[k] for k in columns}
+            flat.update({"crossings_" + k: row["stop_line"][k] for k in counts})
+            writer.writerow(flat)
     by_plan = {name: [row for row in results if row["plan"] == name] for name in names}
     if {"formula-optimum-standin", "study1-sumo-loop"} <= by_plan.keys():
         comparison = paired_comparison(by_plan["formula-optimum-standin"], by_plan["study1-sumo-loop"])
-        (BUILD / "study1").mkdir(exist_ok=True)
-        (BUILD / "study1/evaluation.json").write_text(json.dumps(comparison, indent=1) + "\n", encoding="utf-8")
+        comparison["ablations"] = []
+        for reference, candidate in ABLATIONS:
+            if reference in by_plan and candidate in by_plan:
+                pair = paired_comparison(by_plan[reference], by_plan[candidate])
+                comparison["ablations"].append(dict(reference=reference, candidate=candidate,
+                                                    mean_saving=pair["mean_saving"], ci95=pair["ci95"]))
+        (output / "study1").mkdir(exist_ok=True)
+        (output / "study1/evaluation.json").write_text(json.dumps(comparison, indent=1) + "\n", encoding="utf-8")
     return {name: summarize(rows) for name, rows in by_plan.items()}
 
 
@@ -215,6 +240,7 @@ def main():
     parser.add_argument("plans", nargs="*")
     parser.add_argument("--seeds", type=int, help="use the first N prepared evaluation draws")
     parser.add_argument("--workers", type=int)
+    parser.add_argument("--output-dir", type=Path, help="write a standalone evaluation to this directory")
     args = parser.parse_args()
     if args.workers is not None and args.workers < 1:
         parser.error("--workers must be positive")
@@ -223,8 +249,18 @@ def main():
         parser.error(f"expected --seeds between 1 and {len(scenarios)} prepared evaluation draws")
     scenarios = scenarios[:args.seeds]
     names = args.plans or [*json.loads((BUILD / "baseline_plans.json").read_text(encoding="utf-8")), "study1-sumo-loop"]
-    summary = run_plans(names, scenarios, args.workers)
-    (BUILD / "results_summary.json").write_text(json.dumps(summary, indent=1, allow_nan=False) + "\n", encoding="utf-8")
+    if len(set(names)) != len(names):
+        parser.error("each plan may be selected only once")
+    output = BUILD if args.output_dir is None else args.output_dir.resolve()
+    if args.plans or args.seeds is not None:
+        if args.output_dir is not None and output == BUILD:
+            parser.error("choose a separate --output-dir for a subset of the study")
+        if args.output_dir is None:
+            RUNS.mkdir(parents=True, exist_ok=True)
+            output = Path(mkdtemp(prefix="subset-", dir=RUNS))
+    summary = run_plans(names, scenarios, args.workers, output)
+    (output / "results_summary.json").write_text(json.dumps(summary, indent=1, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"Evaluation written to {output}")
     for name, row in sorted(summary.items(), key=lambda item: item[1]["delay_mean"]):
         print(f"{name:26s} {row['delay_mean']:7.2f} ± {row['delay_sd']:.2f} veh-h/h, "
               f"{row['throughput_vph_mean']:.0f} arrivals/h on {row['seeds']} matched draws")

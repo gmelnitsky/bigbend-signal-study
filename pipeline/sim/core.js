@@ -2,15 +2,15 @@
    Written for this project (not SUMO code). Same ingredients as our SUMO model, simplified:
    - corridor from data.json: 4 signals at real spacing, measured volumes + turn shares, approach lanes, left-turn bays
    - cars follow the Krauss car-following rule (SUMO's default model, Krauss 1998), one update per simulated second
-   - signals run the County phase sequence scaled to each plan (port of src/nema.py), right turn on red
-   - delay = time lost below each car's desired speed + time waiting to enter (same definition as our SUMO runs)
+   - saved signals use the exported phase states; custom plans use the County ring sequence
+   - delay combines lost driving time and waiting to enter this simplified network
    Works in the browser (window.MiniSim) and in Node (module.exports) for validation against SUMO. */
 (function (root) {
   "use strict";
   const DIRS = ["NB", "SB", "EB", "WB"];
   const OPP = { NB: "SB", SB: "NB", EB: "WB", WB: "EB" };
   const HEAD = { NB: { T: "NB", L: "WB", R: "EB" }, SB: { T: "SB", L: "EB", R: "WB" }, EB: { T: "EB", L: "NB", R: "SB" }, WB: { T: "WB", L: "SB", R: "NB" } };
-  const VLEN = 5.0, MINGAP = 2.5, ACC = 2.6, DEC = 4.5, SIGMA = 0.5, TAU = 1.0, SAT = 1800, XT = 0.9;
+  const VLEN = 5.0, MINGAP = 2.5, ACC = 2.6, DEC = 4.5, SIGMA = 0.5, TAU = 1.0;
 
   function rng(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -31,7 +31,28 @@
   const better = (a, b) => (RANK[a || "r"] >= RANK[b] ? a : b);
   function leftOnly(desc) { const m = /(NB|SB|EB|WB)\s*LT/.exec(desc); return m && desc.indexOf("& LT") < 0 ? m[1] : null; }
 
-  function buildProgram(T, C, mainBlock, leftDemand) {
+  function allocateGreens(group, available, weights, phases) {
+    if (available + 1e-7 < group.reduce((sum, n) => sum + phases[n].min_green, 0))
+      throw new Error("the selected split is too short for the documented minimum greens");
+    const greens = {};
+    let remaining = group.slice();
+    while (remaining.length) {
+      const scale = available / remaining.reduce((sum, n) => sum + weights[n], 0);
+      const binding = remaining.filter((n) => scale * weights[n] < phases[n].min_green - 1e-7);
+      if (!binding.length) {
+        for (const n of remaining) greens[n] = scale * weights[n];
+        break;
+      }
+      for (const n of binding) {
+        greens[n] = phases[n].min_green;
+        available -= greens[n];
+      }
+      remaining = remaining.filter((n) => !binding.includes(n));
+    }
+    return greens;
+  }
+
+  function buildProgram(T, C, mainBlock, leftDemand, model) {
     const ph = T.phases, sp = {}; for (const k in T.splits) sp[+k] = T.splits[k];
     const mainSet = new Set(T.main_phases.map(Number));
     const clr = (n) => ph[n].yellow + (ph[n].all_red || 0);
@@ -43,15 +64,15 @@
         const avail = block - group.reduce((s, n) => s + clr(n), 0);
         if (avail <= 0) throw new Error("block shorter than its clearances");
         const share = {}; group.forEach((n) => (share[n] = Math.max(sp[n] - clr(n), 0.1)));
-        const tot = group.reduce((s, n) => s + share[n], 0); let green = {}; group.forEach((n) => (green[n] = (avail * share[n]) / tot));
+        let green = allocateGreens(group, avail, share, ph);
         if (leftDemand && group.length > 1) {
           const fixed = {};
-          group.forEach((n) => { const a = leftOnly(ph[n].movement); if (a) { const need = ((leftDemand[a] || 0) * C) / (SAT * XT);
-            fixed[n] = Math.min(Math.max(need, ph[n].min_green || 4), green[n]); } });
+          group.forEach((n) => { const a = leftOnly(ph[n].movement); if (a) { const need = ((leftDemand[a] || 0) * C) / (model.sat_flow_per_lane_vph * model.x_max);
+            fixed[n] = Math.max(ph[n].min_green, Math.min(need, green[n])); } });
           const rest = group.filter((n) => fixed[n] === undefined);
           if (Object.keys(fixed).length && rest.length) {
-            const left = avail - Object.values(fixed).reduce((s, x) => s + x, 0), rt = rest.reduce((s, n) => s + share[n], 0);
-            green = Object.assign({}, fixed); rest.forEach((n) => (green[n] = (left * share[n]) / rt));
+            const left = avail - Object.values(fixed).reduce((s, x) => s + x, 0);
+            green = Object.assign({}, fixed, allocateGreens(rest, left, share, ph));
           }
         }
         group.forEach((n) => { const d = clr(n) + green[n]; tl.push([t, t + d, n]); t += d; });
@@ -64,14 +85,16 @@
     for (const r in rings) for (const [s, e, n] of rings[r]) { pts.add(s); pts.add(e); if (n !== null) { pts.add(e - ph[n].yellow - (ph[n].all_red || 0)); pts.add(e - (ph[n].all_red || 0)); } }
     const P = [...pts].filter((p) => p >= 0 && p <= C).sort((a, b) => a - b); const out = [];
     for (let i = 0; i + 1 < P.length; i++) {
-      const a = P[i], b = P[i + 1]; if (b - a < 1e-3) continue; const mid = (a + b) / 2, col = {};
+      const a = P[i], b = P[i + 1], duration = (Math.round(b * 1000) - Math.round(a * 1000)) / 1000;
+      if (!duration) continue;
+      const mid = (a + b) / 2, col = {};
       for (const r of [1, 2]) {
         const st = stateAt(r, mid) || stateAt(3 - r, mid); if (!st || st[1] === "r") continue;
         const { prot, perm } = moves(ph[st[0]].movement);
         for (const ap in prot) for (const mv of prot[ap]) col[ap + "_" + mv] = better(col[ap + "_" + mv], st[1]);
         for (const ap of perm) col[ap + "_L"] = better(col[ap + "_L"], st[1] === "G" ? "g" : "y");
       }
-      if (out.length && b - a < 0.1) out[out.length - 1].dur += b - a; else out.push({ dur: b - a, col });
+      out.push({ dur: duration, col });
     }
     return out;
   }
@@ -79,7 +102,7 @@
   /* ---------- the simulation ---------- */
   function Sim(data, plan, seed) {
     this.d = data; this.r = rng(seed || 1); this.t = 0; this.links = {}; this.pending = {}; this.programs = {};
-    this.stats = { loss: 0, waitEnter: 0, trips: 0, stops: 0, inserted: 0, lossWin: [] }; this.lastCross = {};
+    this.stats = { loss: 0, waitEnter: 0, trips: 0, stops: 0, inserted: 0 }; this.lastCross = {};
     const G = data.geometry, L = data.lights;
     L.forEach((l, i) => {
       for (const d of DIRS) {
@@ -95,7 +118,10 @@
     });
     for (const b of data.balancing) {             // mid-block flows: into the downstream light's approach
       const [n, s] = b.link.split("-"); const key = (b.dir === "SB" ? s : n) + "_" + b.dir;
-      if (this.links[key]) this.links[key].balance = b.vph;
+      if (this.links[key]) {
+        this.links[key].balance = b.vph;
+        if (b.vph > 0) this.pending[key] = [];
+      }
     }
     this.setPlan(plan);
   }
@@ -110,7 +136,7 @@
     for (const l of this.d.lights) {
       const T = this.d.timing[l.id], p = plan.lights[l.id], C = p.C || plan.C;
       const ld = {}; for (const d of DIRS) ld[d] = l.approaches[d].q * l.approaches[d].L;
-      this.programs[l.id] = { C, off: p.offset, prog: buildProgram(T, C, p.g_main + T.clearance_main, ld) };
+      this.programs[l.id] = { C, off: p.offset, prog: buildProgram(T, C, p.g_main + T.clearance_main, ld, this.d.model) };
     }
   };
 
@@ -153,8 +179,7 @@
       const head = HEAD[link.dir].R, conf = this.links[link.lid + "_" + head];
       if (conf) { const cst = this.signal(link.lid, head + "_T", this.t);
         if (cst === "G" || cst === "y") for (let k = 0; k < conf.nt; k++) { const f = conf.lanes[k][0]; if (f && (conf.len - f.pos) < Math.max(f.v * 4, 12)) return false; } }
-      if (this.t - (this.lastCross[link.lid + "_R"] || -99) < 3) return false;
-      this.lastCross[link.lid + "_R"] = this.t; return true;
+      return this.t - (this.lastCross[link.lid + "_R"] ?? -99) >= 3;
     }
     return false;
   };
@@ -167,15 +192,18 @@
   };
 
   Sim.prototype.step = function (measure) {
-    const dt = 1, t = (this.t += dt), r = this.r;
-    // 1. arrivals at the corridor's entry points
-    for (const key in this.pending) { const link = this.links[key];
-      const n = poisson((link.A.q * dt) / 3600, r); for (let k = 0; k < n; k++) this.pending[key].push(this.newVehicle(link.A)); }
-    for (const key in this.pending) { const q = this.pending[key], link = this.links[key];
-      while (q.length && this.place(link, q[0], 0)) { q.shift(); this.stats.inserted++; } }
-    for (const key in this.links) { const link = this.links[key];       // mid-block balancing inflow
-      if (link.balance > 0) { const n = poisson((link.balance * dt) / 3600, r);
-        for (let k = 0; k < n; k++) { const v = this.newVehicle(link.A); v.v = link.vmax * 0.6; if (v.move === "L") v.move = "T"; this.place(link, v, link.len * 0.4); } } }
+    const dt = 1, t = this.t, r = this.r;
+    // Queue arrivals until an insertion succeeds, including at mid-block entrances.
+    for (const [key, queue] of Object.entries(this.pending)) {
+      const link = this.links[key], rate = link.entry ? link.A.q : link.balance;
+      const count = poisson(rate * dt / 3600, r);
+      for (let k = 0; k < count; k++) queue.push(this.newVehicle(link.A));
+      const position = link.entry ? 0 : link.len * 0.4;
+      while (queue.length && this.place(link, queue[0], position)) {
+        queue.shift();
+        this.stats.inserted++;
+      }
+    }
     // 2. move every vehicle (front to back in each lane), cross the stop line when the signal allows
     for (const key in this.links) {
       const link = this.links[key], bay = link.nt;
@@ -183,6 +211,7 @@
         const lane = link.lanes[k];
         for (let j = 0; j < lane.length; j++) {
           const v = lane[j], lead = j > 0 ? lane[j - 1] : null;
+          if (v.movedAt === t) continue;
           let gap = 1e9, vl = 0;
           if (lead) { gap = lead.pos - VLEN - MINGAP - v.pos; vl = lead.v; }
           if (k !== bay && v.move === "L" && v.pos >= link.bayStart - 1) {     // move into the left-turn bay if it has room
@@ -199,31 +228,47 @@
           const vs = vl + (gap - vl * TAU) / ((v.v + vl) / (2 * DEC) + TAU);
           let vn = Math.min(v.v + ACC * dt, v.vmax, Math.max(vs, 0));
           vn = Math.max(0, vn - SIGMA * ACC * dt * r() * (vn > 0.5 ? 1 : 0));
-          if (v.v > 0.5 && vn <= 0.1) this.stats.stops++;
+          const previousPosition = v.pos;
+          v.movedAt = t;
+          if (measure && v.v > 0.5 && vn <= 0.1) this.stats.stops++;
           v.stopT = vn <= 0.1 ? v.stopT + dt : 0; v.v = vn; v.pos += vn * dt;
-          if (measure) this.stats.loss += dt * (1 - vn / v.vmax);
           if (v.pos >= link.len) {
             if (!go && !lead && (k === bay || v.move !== "L")) go = this.canGo(link, v);
             const tgt = go ? this.target(link, v.move) : null;
             let ok = go;
             if (go && tgt) {
-              if (tgt.balance < 0 && r() < -tgt.balance / (tgt.A.q - tgt.balance)) tgt.dummy = 0;   // leaves at a driveway
-              else { const nv = { move: this.chooseMove(tgt.A), v: v.v, sf: v.sf, stopT: 0, id: v.id, born: v.born }; ok = this.place(tgt, nv, 0); }
+              // Preserve the sampled route if the downstream lane is full.
+              if (v.next === undefined) {
+                const leaves = tgt.balance < 0 && r() < -tgt.balance / (tgt.A.q - tgt.balance);
+                v.next = leaves ? null : { move: this.chooseMove(tgt.A), sf: v.sf, id: v.id };
+              }
+              if (v.next) {
+                v.next.v = v.v;
+                v.next.movedAt = t;
+                ok = this.place(tgt, v.next, 0);
+              }
             }
-            if (ok) { lane.splice(j, 1); j--; this.lastCross[link.lid + "_" + link.dir + "_" + v.move] = t; if (!tgt && measure) this.stats.trips++; }
+            if (ok) {
+              lane.splice(j, 1); j--;
+              this.lastCross[link.lid + "_" + link.dir + "_" + v.move] = t;
+              if (v.move === "R") this.lastCross[link.lid + "_R"] = t;
+              if (measure && (!tgt || v.next === null)) this.stats.trips++;
+            }
             else { v.pos = link.len - 0.01; v.v = 0; }
           }
+          if (measure) this.stats.loss += dt - Math.max(0, Math.min(v.pos, link.len) - previousPosition) / v.vmax;
         }
       }
     }
     if (measure) for (const key in this.pending) this.stats.waitEnter += this.pending[key].length * dt;
+    this.t += dt;
   };
 
   Sim.prototype.vehicles = function () { let n = 0; for (const k in this.links) for (const ln of this.links[k].lanes) n += ln.length; return n; };
 
   /* run warm-up + measured hour without drawing; returns delay in vehicle-hours per hour */
   function runHeadless(data, plan, seed, opts) {
-    const s = new Sim(data, plan, seed), W = (opts && opts.warmup) || data.meta.warmup_s, M = (opts && opts.measure) || data.meta.measure_s;
+    const s = new Sim(data, plan, seed), W = opts?.warmup ?? data.meta.warmup_s, M = opts?.measure ?? data.meta.measure_s;
     for (let k = 0; k < W; k++) s.step(false);
     for (let k = 0; k < M; k++) s.step(true);
     const h = M / 3600;

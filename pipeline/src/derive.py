@@ -6,7 +6,7 @@ Measured files in data/measured/ always win over derived/assumed values.
 Measured override files (all optional, CSV with header):
   data/measured/approach_volumes.csv : light_id,approach,q_vph,L,T,R,note      (L/T/R shares optional)
 """
-import csv, json, math, statistics, tomllib, datetime, pathlib, sys
+import csv, json, math, re, statistics, tomllib, datetime, pathlib, sys
 import nema
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -27,8 +27,7 @@ def haversine(a, b):
 
 
 def county_stations():
-    feats = json.load(open(RAW/"county/county-count-locations-raw.json"))["features"]
-    hist = json.load(open(RAW/"county/county-count-history-raw.json"))["features"]
+    feats = json.loads((RAW/"county/county-count-locations-raw.json").read_text(encoding="utf-8"))["features"]
     st = {}
     for f in feats:
         a = f["attributes"]
@@ -39,7 +38,8 @@ def county_stations():
 
 
 def modot_rows():
-    return list(csv.DictReader(open(RAW/"modot/modot_aadt_2025_corridor.csv")))
+    with (RAW/"modot/modot_aadt_2025_corridor.csv").open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
 
 
 def modot_dir_ratio(rows, road, pt, d):
@@ -64,13 +64,13 @@ def county_counts(lid, hour):
         return None
     f = files[-1]; h0 = int(hour[:2])*60+int(hour[3:])
     agg = {}
-    for r in csv.DictReader(l for l in open(f) if not l.startswith("#")):
+    for r in csv.DictReader(line for line in f.read_text(encoding="utf-8").splitlines() if not line.startswith("#")):
         hh, mm = map(int, r["hour"].split(":")); t = hh*60+mm
         if h0 <= t < h0+60:
             a = agg.setdefault(r["approach"], dict(L=0, T=0, R=0))
             for k in ("L", "T", "R"):
                 a[k] += int(r[k])
-    return dict(file=f.name, date=f.stem.split("-", 3)[-1] if f.stem.count("-") >= 3 else "", approaches=agg)
+    return dict(file=f.name, date=datetime.date.fromisoformat(f.stem[-10:]).isoformat(), approaches=agg)
 
 
 def county_timing(lid, pattern, basis="signal_sequence"):
@@ -78,11 +78,13 @@ def county_timing(lid, pattern, basis="signal_sequence"):
     jf = MEAS/"county_timing.json"
     if not jf.exists():
         return None
-    T = json.load(open(jf)).get(lid)
+    T = json.loads(jf.read_text(encoding="utf-8")).get(lid)
     if not T or pattern not in T["patterns"]:
         return None
     P = T["patterns"][pattern]; ph = {int(k): v for k, v in T["phases"].items()}; sp = {int(k): v for k, v in P["splits"].items()}
-    main = [n for n in sp if "Big Bend" in ph.get(n, {}).get("movement", "")]
+    # The first movement defines the barrier group. An overlapping Big Bend
+    # right turn can also be displayed during a cross-street left phase.
+    main = [n for n in sp if re.search(r"\b(NB|SB|EB|WB)\b", ph[n]["movement"])[1] in ("NB", "SB")]
     side = [n for n in sp if n not in main]
     ring = lambda ns, r: [n for n in ns if (n <= 4) == (r == 1)]
     block = lambda ns: max(sum(sp[n] for n in ring(ns, 1)), sum(sp[n] for n in ring(ns, 2)))
@@ -100,7 +102,7 @@ def county_timing(lid, pattern, basis="signal_sequence"):
     return dict(source="measured", sheet=T["file"], sheet_date=T["date"], pattern=pattern, C_s=P["cycle"], offset_county_s=P["offset"],
                 splits=sp, phases=ph, main_phases=main, side_phases=side, main_block_s=block(main), side_block_s=block(side),
                 min_main_block_s=round(min_block(main), 3), min_side_block_s=round(min_block(side), 3),
-                adaptive_splits=pattern in T.get("adaptive_patterns", []), coordinated_phases=T["coordinated_phases"],
+                adaptive_splits=pattern in T.get("adaptive_patterns", []), coordinated_phases=P.get("coordinated_phases", T.get("coordinated_phases")),
                 clearance_main_s=Lm, clearance_side_s=Ls, L_s=round(Lm+Ls, 2),
                 yellow_main_s=ph[nm]["yellow"], all_red_main_s=ph[nm]["all_red"] or 0.0,
                 yellow_side_s=ph[ns]["yellow"], all_red_side_s=ph[ns]["all_red"] or 0.0,
@@ -130,7 +132,8 @@ def directed_arrivals(upstream, downstream, direction):
 def main():
     cor, asm = load_toml("corridor.toml"), load_toml("assumptions.toml")
     st, mrows = county_stations(), modot_rows()
-    sig = {r["signal_id"]: r for r in csv.DictReader(open(RAW/"county/county-signals.csv"))}
+    with (RAW/"county/county-signals.csv").open(encoding="utf-8", newline="") as stream:
+        sig = {r["signal_id"]: r for r in csv.DictReader(stream)}
 
     # corridor's own peak-hour factor
     ks = [st[i]["pk"]/st[i]["awt"] for i in cor["peak_factor"]["stations"] if st.get(i) and st[i]["awt"]]
@@ -139,8 +142,9 @@ def main():
     measured = {}
     mfile = MEAS/"approach_volumes.csv"
     if mfile.exists():
-        for r in csv.DictReader(open(mfile)):
-            measured[(r["light_id"], r["approach"])] = r
+        with mfile.open(encoding="utf-8", newline="") as stream:
+            for r in csv.DictReader(stream):
+                measured[(r["light_id"], r["approach"])] = r
 
     sa, ts = asm["signal"], asm["turn_shares"]
     hour = cor.get("counts", {}).get("design_hour", "17:00"); pattern = cor.get("timing", {}).get("pattern", "37")
@@ -222,7 +226,7 @@ def main():
             counts[a["q_source"]] += 1
     out = dict(meta=dict(name=cor["corridor"]["name"], peak=cor["corridor"]["peak"],
                          built=datetime.datetime.now().isoformat(timespec="seconds"),
-                         version="v3", peak_hour_factor=round(K, 4),
+                         version="v4", peak_hour_factor=round(K, 4),
                          peak_hour_factor_evidence=f"median of {len(ks)} County stations (PkHrVol/AWT)",
                          approach_volume_sources=counts, design_hour=hour, timing_pattern=pattern,
                          lights_with_measured_timing=[l["id"] for l in lights if l["timing"]]),
@@ -245,11 +249,11 @@ def main():
                 for a, ms in prot.items():
                     if ms == {"R"}:
                         continue
-                    if ms == {"L"}:
+                    if "L" in ms:
                         ys.append(mv(a, "L")/spl)
-                    elif "L" in ms:
-                        ys.append(A[a]["q_vph"]/(spl*(nt(a)+1)))
-                    else:
+                    if "T" in ms:
+                        # A dedicated left bay cannot serve unused through
+                        # capacity, even when both get green in a split phase.
                         ys.append((mv(a, "T")+mv(a, "R"))/(spl*nt(a)))
                 return max(ys)
             sp = {int(k): v for k, v in T["splits"].items()}
@@ -278,7 +282,7 @@ def main():
 
 def _write(out):
     BUILD.mkdir(exist_ok=True)
-    json.dump(out, open(BUILD/"corridor.json", "w"), indent=1)
+    (BUILD/"corridor.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

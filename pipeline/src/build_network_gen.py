@@ -9,6 +9,7 @@ Geometry: light positions projected from County coordinates (local metres). Each
 SIDE_LEG_M east and west; Big Bend extends END_LEG_M north of the first light and south of the last.
 """
 import json, math, pathlib, subprocess, sys
+import xml.etree.ElementTree as ET
 from common import sumo_binary, sumo_environment
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT/"build/sumo"
@@ -20,11 +21,23 @@ def xy(lat, lon, lat0, lon0):
     return ((lon-lon0)*111320*math.cos(math.radians(lat0)), (lat-lat0)*110540)
 
 
+def verify_access_turns(network, links):
+    directions = {(c.get("from"), c.get("to")): c.get("dir")
+                  for c in ET.parse(network).getroot().iter("connection")}
+    for link in links:
+        north, south = link["from"], link["to"]
+        for direction, side, downstream in (("SB", "W", south), ("NB", "E", north)):
+            movements = [(f"{side}IN_{north}_{south}", f"{direction}_to_{downstream}"),
+                         (f"{direction}_mid_{downstream}", f"{side}OUT_{north}_{south}")]
+            for entry, exit_edge in movements:
+                if directions.get((entry, exit_edge)) not in ("r", "R"):
+                    raise ValueError(f"Expected a right turn in the compiled SUMO network: {entry} -> {exit_edge}")
+
+
 def main():
-    global BAY_M
     import tomllib
-    BAY_M = tomllib.load(open(ROOT/"config/corridor.toml", "rb")).get("network", {}).get("bay_m", BAY_M)
-    cor = json.load(open(ROOT/"build/corridor.json"))
+    bay_m = tomllib.loads((ROOT/"config/corridor.toml").read_text(encoding="utf-8")).get("network", {}).get("bay_m", BAY_M)
+    cor = json.loads((ROOT/"build/corridor.json").read_text(encoding="utf-8"))
     L = cor["lights"]; lat0, lon0 = L[-1]["lat"], L[-1]["lon"]
     P = {l["id"]: xy(l["lat"], l["lon"], lat0, lon0) for l in L}
     speed = {}
@@ -47,9 +60,9 @@ def main():
         node(f"J{l['id']}", x, y, "traffic_light")
         for d, sx in (("W", -1), ("E", 1)):
             node(f"{d}{l['id']}", x+sx*SIDE_LEG_M, y)
-            node(f"{d}b{l['id']}", x+sx*BAY_M, y)       # left-turn bay start on the cross street
+            node(f"{d}b{l['id']}", x+sx*bay_m, y)       # left-turn bay start on the cross street
         for d, sy in (("Nb", 1), ("Sb", -1)):     # bay start nodes on Big Bend
-            node(f"{d}{l['id']}", x, y+sy*BAY_M)
+            node(f"{d}{l['id']}", x, y+sy*bay_m)
     xn, yn = P[ids[0]]; xs, ys = P[ids[-1]]
     node("NEND", xn, yn+END_LEG_M); node("SEND", xs, ys-END_LEG_M)
 
@@ -66,7 +79,7 @@ def main():
             if m not in mids:
                 mids.add(m)
                 (xa, ya), (xb, yb) = P[north], P[south]
-                mx, my = (xa+xb)/2, ((ya-BAY_M)+(yb+BAY_M))/2
+                mx, my = (xa+xb)/2, (ya+yb)/2
                 node(m, mx, my); node(f"DW{north}_{south}", mx-80, my); node(f"DE{north}_{south}", mx+80, my)
                 nm = f"Access {north}-{south}"
                 edge(f"WIN_{north}_{south}", f"DW{north}_{south}", m, 1, 8.94, nm)
@@ -123,9 +136,9 @@ def main():
     for tag, fe, te, north, south in mid_cons:       # mid-block access: right turns only (no crossing conflicts)
         c(fe, te, 0, 0); c(fe, te, 1, 1)
         if tag == "SB":
-            c(fe, f"WOUT_{north}_{south}", 0, 0); c(f"EIN_{north}_{south}", te, 0, 0)
+            c(fe, f"WOUT_{north}_{south}", 0, 0); c(f"WIN_{north}_{south}", te, 0, 0)
         else:
-            c(fe, f"EOUT_{north}_{south}", 0, 0); c(f"WIN_{north}_{south}", te, 0, 0)
+            c(fe, f"EOUT_{north}_{south}", 0, 0); c(f"EIN_{north}_{south}", te, 0, 0)
     for l in L:
         lid = l["id"]; A = l["approaches"]
         # Big Bend bays: lane0 R+T, lane1 T, lane2 L
@@ -155,8 +168,9 @@ def main():
                     "-o", net.name, "--no-turnarounds", "--tls.default-type", "static",
                     "--offset.disable-normalization", "--log", "netconvert.log"],
                    check=True, cwd=OUT, env=sumo_environment())
+    verify_access_turns(net, cor["links"])
     tls_map = {l["id"]: dict(tls=f"J{l['id']}", dist_m=0.0, name=l["name"]) for l in L}
-    json.dump(tls_map, open(OUT/"tls_map.json", "w"), indent=1)
+    (OUT/"tls_map.json").write_text(json.dumps(tls_map, indent=1), encoding="utf-8")
     print("generated network:", net)
 
 

@@ -10,10 +10,12 @@ Every table is regenerated from build/ outputs, so it always matches the current
   figures: corridor.png, results.png, (study1 figures live in build/study1/)
 """
 import json, sys, pathlib, tomllib
+import subprocess
+from tempfile import TemporaryDirectory
+import xml.etree.ElementTree as ET
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from common import BUILD, ROOT, corridor
+from common import BUILD, ROOT, SUMO, corridor, sumo_binary, sumo_environment, tls_links, tls_map
 import plans as P
-from plan_to_sumo import compiled_programs
 
 OUT = BUILD/"report"
 
@@ -34,6 +36,7 @@ RESULT_HEAD = ["plan", "cycle (s)", "delay (veh-h/h)", "arrivals/h", "approach h
 DIAGNOSTIC_HEAD = ["plan", "on road at end", "waiting to enter at end", "teleports", "max monitored queue (m)",
                    "NB travel (s)", "SB travel (s)"]
 VOLUME_HEAD = ["intersection", "approach", "kind", "counted veh/h", "stop-line veh/h", "error %", "GEH"]
+ABLATION_HEAD = ["reference plan", "comparison plan", "mean saving (veh-h/h)", "95% paired interval"]
 
 
 def number(value, fmt=".1f"):
@@ -46,7 +49,9 @@ def result_rows(cor, results):
         plan = P.load(name)
         score, status = P.formula_score(cor, plan)
         label = PLAN_LABELS.get(name, name)
-        rows.append([label, f"{plan['C']:.1f}", f"{stats['delay_mean']:.1f} ± {stats['delay_sd']:.1f}",
+        cycles = [v.get("C", plan["C"]) for v in plan["lights"].values()]
+        cycle_label = f"{min(cycles):.1f}–{max(cycles):.1f}" if min(cycles) != max(cycles) else f"{cycles[0]:.1f}"
+        rows.append([label, cycle_label, f"{stats['delay_mean']:.1f} ± {stats['delay_sd']:.1f}",
                      number(stats["throughput_vph_mean"], ".0f"), number(stats["halts_per_h_mean"], ".0f"),
                      status if score is None else number(score)])
         diagnostics.append([label, *(number(stats[f"{key}_mean"]) for key in
@@ -57,6 +62,15 @@ def result_rows(cor, results):
 def volume_rows(rows):
     return [[f"{r['name']} (#{r['light']})", r["approach"], r["kind"], r["target_vph"], number(r["sim_vph"]),
              number(r["pct_error"], "+.1f"), number(r["geh"], ".2f")] for r in rows]
+
+
+def ablation_rows(evaluation):
+    rows = []
+    for contrast in evaluation["ablations"]:
+        ci = contrast["ci95"]
+        rows.append([PLAN_LABELS[contrast["reference"]], PLAN_LABELS[contrast["candidate"]],
+                     number(contrast["mean_saving"], "+.2f"), f"[{ci[0]:+.2f}, {ci[1]:+.2f}]" if ci else "—"])
+    return rows
 
 
 def study_comparison(stats):
@@ -153,7 +167,10 @@ def main():
         f"The simulator search used {loop['evaluations']} objective calls, including {loop['infeasible_calls']} infeasible calls, "
         f"and {loop['sumo_launches']} SUMO launches in {loop['seconds']:.1f} seconds.\n\n"
         + study_comparison(evaluation) + "\n\n"
-        + md_table(["route seed", "driving seed", "formula delay", "search delay", "paired saving"], rows),
+        + md_table(["route seed", "driving seed", "formula delay", "search delay", "paired saving"], rows)
+        + "\n## Timing decisions\n\nPositive savings mean less SUMO delay for the comparison plan. "
+        "The first four comparisons fix the cycle. The final comparison lets the formula retune the cycle, splits and offsets together. "
+        "Each interval covers one paired comparison.\n\n" + md_table(ABLATION_HEAD, ablation_rows(evaluation)),
         encoding="utf-8")
     figures(cor, S)
     print("wrote", ", ".join(sorted(x.name for x in OUT.iterdir())))
@@ -189,6 +206,38 @@ def figures(cor, S):
     time_space(cor, plt)
 
 
+def recorded_greens(name, horizon):
+    """Read the fixed-time states SUMO actually applies on its one-second clock."""
+    mapping = tls_map()
+    indices = {item["tls"]: {d: [idx for idx, _, _, direction, turn in tls_links(item["tls"])
+                                 if direction == d and turn == "s"] for d in ("NB", "SB")}
+               for item in mapping.values()}
+    if any(not links for directions in indices.values() for links in directions.values()):
+        raise ValueError("The time–space plot requires a through movement in each corridor direction.")
+    windows = {tls: {"NB": [], "SB": []} for tls in indices}
+    with TemporaryDirectory() as folder:
+        root = pathlib.Path(folder)
+        extra = root / "trace.add.xml"
+        extra.write_text('<additional><timedEvent type="SaveTLSStates" dest="states.xml"/></additional>', encoding="utf-8")
+        program = SUMO / "plans" / f"{name}.tls.add.xml"
+        subprocess.run([sumo_binary("sumo"), "-n", str(SUMO / "net.net.xml"), "-a", f"{program},{extra}",
+                        "--end", str(horizon), "--step-length", "1", "--no-step-log", "--duration-log.disable"],
+                       cwd=root, env=sumo_environment(), check=True)
+        for step in ET.parse(root / "states.xml").getroot().iter("tlsState"):
+            tls, state = step.get("id"), step.get("state")
+            if tls not in indices:
+                continue
+            time = int(float(step.get("time")))
+            for direction, links in indices[tls].items():
+                if all(state[i] == "G" for i in links):
+                    spans = windows[tls][direction]
+                    if spans and spans[-1][1] == time:
+                        spans[-1][1] = time + 1
+                    else:
+                        spans.append([time, time + 1])
+    return {lid: windows[item["tls"]] for lid, item in mapping.items()}
+
+
 def time_space(cor, plt):
     positions = [0]
     travel = [0]
@@ -198,21 +247,12 @@ def time_space(cor, plt):
     horizon = 260
     fig, axes = plt.subplots(2, 2, figsize=(9, 5.5), sharex=True, sharey=True, layout="constrained")
     for row, name in enumerate(("county-current", "study1-sumo-loop")):
-        programs = compiled_programs(P.load(name), cor)
+        windows = recorded_greens(name, horizon)
         for col, direction in enumerate(("NB", "SB")):
             ax = axes[row, col]
             for position, light in zip(positions, cor["lights"]):
-                program = programs[light["id"]]
-                cycle = program["cycle_ms"] / 1000
-                start = program["offset_ms"] / 1000 - cycle
-                while start < horizon:
-                    time = start
-                    for phase in program["phases"]:
-                        end = time + phase["duration_ms"] / 1000
-                        if phase["colors"][direction + "T"] == "G" and end > 0 and time < horizon:
-                            ax.hlines(position, max(0, time), min(end, horizon), color="#1b775e", linewidth=4)
-                        time = end
-                    start += cycle
+                for begin, end in windows[light["id"]][direction]:
+                    ax.hlines(position, begin, end, color="#1b775e", linewidth=4)
             times = travel if direction == "SB" else [travel[-1] - value for value in travel]
             ax.plot([30 + value for value in times], positions, color="#474747", linewidth=1, linestyle="--")
             ax.set_title(f"{PLAN_LABELS[name]} · {direction}", fontsize=10)

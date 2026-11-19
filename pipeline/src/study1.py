@@ -112,6 +112,7 @@ def search(cor, budget, scenarios):
                  options=dict(maxfev=budget, initial_simplex=np.array(simplex), xatol=1e-2, fatol=0.5))
     if best is None:
         raise RuntimeError("Study 1 search produced no feasible SUMO candidate.")
+    plans.check(best[1], cor, optimizer_candidate=True)
     plans.save(best[1])
     return history, best[0]
 

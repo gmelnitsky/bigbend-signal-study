@@ -39,7 +39,8 @@ def platoon_delay(phi, C, g_up, g_down):
 
 
 def light_L(cor, light):
-    return (light.get("timing") or {}).get("L_s", cor["params"]["L_s"])
+    timing = light.get("timing") or {}
+    return timing["L_s"] if "L_s" in timing else cor["params"]["L_s"]
 
 
 def _phase_minima(cor, light):

@@ -52,7 +52,10 @@ def write_manifest(draws, starts, random_plans, budget):
                     window_s=[demand["warmup_s"], demand["warmup_s"] + demand["measure_s"]],
                     study=dict(evaluation_draws=draws, formula_starts=starts, prediction_plans=random_plans, search_budget=budget),
                     training=demand["training"], evaluation=demand["evaluation"][:draws],
-                    inputs_sha256=hashes(inputs), code_sha256=hashes(code), plans_sha256=hashes(plans))
+                    inputs_sha256=hashes(inputs), code_sha256=hashes(code), plans_sha256=hashes(plans),
+                    outputs_sha256=hashes([build / "sumo/net.net.xml", build / "runs/all_runs.csv",
+                                           build / "study1/evaluation.json", build / "results_summary.json",
+                                           *(build / "sumo/plans" / f"{name}.tls.add.xml" for name in result)]))
     text = json.dumps(manifest, indent=1) + "\n"
     (build / "run_manifest.json").write_text(text, encoding="utf-8")
     site = build / "site"

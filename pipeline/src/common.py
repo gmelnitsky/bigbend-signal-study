@@ -35,11 +35,11 @@ def sumo_environment():
 
 
 def corridor():
-    return json.load(open(BUILD/"corridor.json"))
+    return json.loads((BUILD/"corridor.json").read_text(encoding="utf-8"))
 
 
 def tls_map():
-    return json.load(open(SUMO/"tls_map.json"))
+    return json.loads((SUMO/"tls_map.json").read_text(encoding="utf-8"))
 
 
 @functools.lru_cache(maxsize=1)
