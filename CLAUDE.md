@@ -137,6 +137,8 @@ SUMO traffic-light docs (sumo.dlr.de/docs/Simulation/Traffic_Lights.html) · OSM
 
 ## STATUS (newest first)
 
+- **2026-11-19 · Corrected Study 1.** The current comparison uses ten paired, held-out route and driving draws on the rebuilt network. Simulator search averaged 145.0 veh-h/h and the formula stand-in averaged 146.5. The paired saving was 1.54 veh-h/h with a 95% interval from −0.21 to +3.29. The County-derived demand-adjusted and nominal fixed-time references averaged 247.0 and 400.9. Use the [Study 1 results](pipeline/build/report/study1.md), [plan comparison](pipeline/build/report/results.md), and [per-draw CSV](pipeline/build/site/held-out-runs.csv) for presentations. Earlier entries record results from previous model versions. Study 2 awaits the team's optimizer.
+
 - **2026-11-17 (saved)**: Project committed + pushed to private gmelnitsky/Fall26 (commit d7e3a51). project/.gitignore excludes
   pipeline/.venv, pipeline/build (regenerable), the 142 MB Concordia plans PDF, and course files (/src, /pages).
 - **2026-11-17 (Simulation + Code)**: Button/page renamed "Simulation + Code" (https://bigbend-signal-study.pages.dev/code). Has: live

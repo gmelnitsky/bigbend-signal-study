@@ -44,7 +44,7 @@ GROUPS = [
         ("src/plans.py", "Plan checks, County-derived baselines, Webster plans, and fixed-cycle ablations."),
         ("src/formula.py", "The delay formula (Webster + platoon) and its optimizer: our stand-in for the math team's code."),
     ]),
-    ("Step 7 · Run the simulations", "Each plan, 10 runs, delay measured.", [
+    ("Step 7 · Run the simulations", "Score plans on paired route and driving draws.", [
         ("src/run_sumo.py", "Runs SUMO for each plan and seed in parallel; measures delay, stops, throughput."),
         ("src/plan_to_sumo.py", "Turns a plan into SUMO signal programs (County phase sequence or simple two-phase)."),
         ("src/nema.py", "Builds the County's real phase sequence (incl. left arrows) scaled to a plan's timing."),
@@ -53,7 +53,7 @@ GROUPS = [
         ("src/validate.py", "Compares simulated stop-line crossings with the counts and reports signed errors and GEH."),
     ]),
     ("Study 1", "Formula model vs optimizing inside the simulation.", [
-        ("src/study1.py", "Part A: 30 random plans, formula vs simulation ranking. Part B: Nelder–Mead search using the simulation."),
+        ("src/study1.py", "Compare formula and simulation rankings on sampled plans and run the Nelder–Mead simulator search."),
     ]),
     ("Browser mini-simulator", "The simplified simulation that runs on this page, and how it is checked against SUMO.", [
         ("sim/core.js", "The engine: cars follow the Krauss rule (SUMO's default), lights run the County sequence; runs in the browser and in Node."),
@@ -146,7 +146,7 @@ def sim_html():
 <p>The saved presets use the signal programs exported from the SUMO pipeline. The browser models traffic with its own simplified network, arrival draws and lane behavior.</p>
 <p><b>Cars:</b> drive at the speed limit, keep a safe gap (SUMO's default rule), stop at red.</p>
 <p><b>Use:</b> pick a plan, press Play. Left: whole corridor (red = stopped). Right: one intersection up close. "Custom timing" sets your own cycle and Big Bend green share. "Run the full hour instantly" simulates 5–6 PM in ~1 s and compares with SUMO.</p>
-<p><b>Limits:</b> no lane-changing tactics or vehicle types, so delays are lower than SUMO's. It ranks plans similarly (table below).</p></div></details>
+<p>The table below shows how much the browser estimates and plan rankings differ from SUMO for the saved presets.</p></div></details>
 <div class="ctrl">
 <label>Timing plan <select id="ms-plan"></select></label>
 <label><input type="checkbox" id="ms-custom"> Custom timing:</label>
@@ -207,7 +207,7 @@ def write_archive(path):
     """Package the rebuild inputs. Use portable ZIP member names on Windows."""
     sources = {ROOT/"README.md", ROOT/"run_all.sh", ROOT/"run_all.py", ROOT/"requirements.txt"}
     for folder, extensions in (
-        ("src", {".py"}), ("sim", {".js"}), ("tests", {".py"}),
+        ("src", {".py"}), ("sim", {".js"}), ("tests", {".py", ".js"}),
         ("config", {".toml", ".xml"}), ("data/raw", {".csv", ".json", ".osm", ".xml"}),
         ("data/measured/county-counts", {".csv"}), ("data/screenshots", {".png"}),
         ("data/measured/county-timing", {".pdf"}),
@@ -216,7 +216,10 @@ def write_archive(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
         for file in sorted(sources):
-            archive.write(file, f"pipeline/{file.relative_to(ROOT).as_posix()}")
+            member = zipfile.ZipInfo(f"pipeline/{file.relative_to(ROOT).as_posix()}", date_time=(1980, 1, 1, 0, 0, 0))
+            member.create_system = 3
+            member.external_attr = (0o100755 if file.suffix == ".sh" else 0o100644) << 16
+            archive.writestr(member, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
 
 
 def main():

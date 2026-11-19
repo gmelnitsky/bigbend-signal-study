@@ -1,80 +1,127 @@
 {
  "pairs": [
   {
-   "route_seed": 1042,
-   "sumo_seed": 1001,
-   "formula_delay": 175.99055277777776,
-   "simulator_delay": 174.37546666666665,
-   "saving": 1.6150861111111112
+   "route_seed": 2042,
+   "sumo_seed": 2001,
+   "formula_delay": 144.17186944444444,
+   "simulator_delay": 143.33399166666666,
+   "saving": 0.837877777777777
   },
   {
-   "route_seed": 1043,
-   "sumo_seed": 1002,
-   "formula_delay": 187.44108611111108,
-   "simulator_delay": 192.68996944444444,
-   "saving": -5.248883333333367
+   "route_seed": 2043,
+   "sumo_seed": 2002,
+   "formula_delay": 164.82414999999997,
+   "simulator_delay": 157.91464166666665,
+   "saving": 6.909508333333321
   },
   {
-   "route_seed": 1044,
-   "sumo_seed": 1003,
-   "formula_delay": 175.8719888888889,
-   "simulator_delay": 179.80550000000002,
-   "saving": -3.9335111111111303
+   "route_seed": 2044,
+   "sumo_seed": 2003,
+   "formula_delay": 147.24963611111113,
+   "simulator_delay": 145.49883888888888,
+   "saving": 1.7507972222222463
   },
   {
-   "route_seed": 1045,
-   "sumo_seed": 1004,
-   "formula_delay": 161.30332222222222,
-   "simulator_delay": 171.07731111111113,
-   "saving": -9.773988888888908
+   "route_seed": 2045,
+   "sumo_seed": 2004,
+   "formula_delay": 157.51269444444443,
+   "simulator_delay": 154.0345861111111,
+   "saving": 3.4781083333333243
   },
   {
-   "route_seed": 1046,
-   "sumo_seed": 1005,
-   "formula_delay": 213.2517138888889,
-   "simulator_delay": 203.90080555555556,
-   "saving": 9.350908333333336
+   "route_seed": 2046,
+   "sumo_seed": 2005,
+   "formula_delay": 140.8328388888889,
+   "simulator_delay": 139.45867222222222,
+   "saving": 1.3741666666666674
   },
   {
-   "route_seed": 1047,
-   "sumo_seed": 1006,
-   "formula_delay": 187.71481944444446,
-   "simulator_delay": 179.1515861111111,
-   "saving": 8.563233333333358
+   "route_seed": 2047,
+   "sumo_seed": 2006,
+   "formula_delay": 141.82383333333334,
+   "simulator_delay": 140.00923055555555,
+   "saving": 1.814602777777793
   },
   {
-   "route_seed": 1048,
-   "sumo_seed": 1007,
-   "formula_delay": 183.42555833333333,
-   "simulator_delay": 178.72820555555558,
-   "saving": 4.697352777777752
+   "route_seed": 2048,
+   "sumo_seed": 2007,
+   "formula_delay": 144.44783333333334,
+   "simulator_delay": 144.23135,
+   "saving": 0.21648333333334335
   },
   {
-   "route_seed": 1049,
-   "sumo_seed": 1008,
-   "formula_delay": 197.4613138888889,
-   "simulator_delay": 202.29526388888888,
-   "saving": -4.833949999999987
+   "route_seed": 2049,
+   "sumo_seed": 2008,
+   "formula_delay": 142.26843888888888,
+   "simulator_delay": 144.58205555555557,
+   "saving": -2.3136166666666895
   },
   {
-   "route_seed": 1050,
-   "sumo_seed": 1009,
-   "formula_delay": 172.61618611111112,
-   "simulator_delay": 181.59311666666665,
-   "saving": -8.976930555555526
+   "route_seed": 2050,
+   "sumo_seed": 2009,
+   "formula_delay": 142.2239361111111,
+   "simulator_delay": 140.48063055555556,
+   "saving": 1.743305555555537
   },
   {
-   "route_seed": 1051,
-   "sumo_seed": 1010,
-   "formula_delay": 176.24282499999998,
-   "simulator_delay": 160.33627777777778,
-   "saving": 15.906547222222201
+   "route_seed": 2051,
+   "sumo_seed": 2010,
+   "formula_delay": 139.58486666666667,
+   "simulator_delay": 140.00345833333333,
+   "saving": -0.41859166666665715
   }
  ],
- "mean_saving": 0.736586388888884,
- "pct_saving": 0.4022162394479586,
+ "mean_saving": 1.5392641666666662,
+ "pct_saving": 1.0507352277307278,
  "ci95": [
-  -5.461069346632261,
-  6.934242124410028
+  -0.20824583903614813,
+  3.2867741723694808
+ ],
+ "ablations": [
+  {
+   "reference": "webster-common",
+   "candidate": "formula-splits-only",
+   "mean_saving": -1.7565066666666638,
+   "ci95": [
+    -5.114526146084148,
+    1.6015128127508207
+   ]
+  },
+  {
+   "reference": "webster-common",
+   "candidate": "formula-offsets-only",
+   "mean_saving": 31.937757777777772,
+   "ci95": [
+    28.787610387903612,
+    35.08790516765193
+   ]
+  },
+  {
+   "reference": "formula-offsets-only",
+   "candidate": "formula-splits-offsets",
+   "mean_saving": -2.5699086111111087,
+   "ci95": [
+    -4.3785991675875335,
+    -0.7612180546346836
+   ]
+  },
+  {
+   "reference": "formula-splits-only",
+   "candidate": "formula-splits-offsets",
+   "mean_saving": 31.12435583333333,
+   "ci95": [
+    28.20711693448516,
+    34.0415947321815
+   ]
+  },
+  {
+   "reference": "formula-splits-offsets",
+   "candidate": "formula-optimum-standin",
+   "mean_saving": 16.99866305555556,
+   "ci95": [
+    14.708417182786146,
+    19.288908928324975
+   ]
+  }
  ]
 }

@@ -11,6 +11,14 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parent
+TEXT_EXTENSIONS = {".py", ".js", ".sh", ".txt", ".toml", ".json", ".xml", ".csv", ".osm"}
+
+
+def content_hash(path):
+    data = path.read_bytes()
+    if path.suffix in TEXT_EXTENSIONS:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def preflight():
@@ -38,21 +46,26 @@ def python_stage(label, name, *args):
 def write_manifest(draws, starts, random_plans, budget):
     inputs = sorted(path for folder in ("config", "data/raw", "data/measured") for path in (ROOT / folder).rglob("*")
                     if path.is_file() and path.suffix not in {".txt"})
-    code = [ROOT / "run_all.py", ROOT / "requirements.txt", *sorted((ROOT / "src").glob("*.py")), *sorted((ROOT / "sim").glob("*.js"))]
+    code = [ROOT / "run_all.py", ROOT / "run_all.sh", ROOT / "requirements.txt",
+            *sorted((ROOT / "src").glob("*.py")), *sorted((ROOT / "sim").glob("*.js"))]
     def hashes(files):
-        return {path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
+        return {path.relative_to(ROOT).as_posix(): content_hash(path) for path in files}
 
     build = ROOT / "build"
     result = json.loads((build / "results_summary.json").read_text(encoding="utf-8"))
     demand = json.loads((build / "sumo/demand.json").read_text(encoding="utf-8"))
     plans = [ROOT / "plans" / f"{name}.json" for name in result]
     manifest = dict(python=sys.version.split()[0], platform=sys.platform,
+                    hash_convention="SHA-256 with CRLF normalized to LF for text; PDFs use original bytes. Route draw hashes use the exact generated route XML.",
                     node=subprocess.check_output(["node", "--version"], text=True).strip(),
                     packages={name: version(name) for name in ("eclipse-sumo", "sumo-data", "pymupdf", "numpy", "scipy", "matplotlib")},
                     window_s=[demand["warmup_s"], demand["warmup_s"] + demand["measure_s"]],
                     study=dict(evaluation_draws=draws, formula_starts=starts, prediction_plans=random_plans, search_budget=budget),
                     training=demand["training"], evaluation=demand["evaluation"][:draws],
-                    inputs_sha256=hashes(inputs), code_sha256=hashes(code), plans_sha256=hashes(plans))
+                    inputs_sha256=hashes(inputs), code_sha256=hashes(code), plans_sha256=hashes(plans),
+                    outputs_sha256=hashes([build / "sumo/net.net.xml", build / "runs/all_runs.csv",
+                                           build / "study1/evaluation.json", build / "results_summary.json",
+                                           *(build / "sumo/plans" / f"{name}.tls.add.xml" for name in result)]))
     text = json.dumps(manifest, indent=1) + "\n"
     (build / "run_manifest.json").write_text(text, encoding="utf-8")
     site = build / "site"

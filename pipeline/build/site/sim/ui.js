@@ -18,9 +18,11 @@
   }
 
   function reset() {
+    acc = 0;
     plan = planFromControls();
     try { sim = new MiniSim.Sim(data, plan, +$("ms-seed").value || 1); $("ms-err").textContent = ""; }
     catch (e) { $("ms-err").textContent = "This timing is not possible: " + e.message; sim = null; }
+    $("ms-full").disabled = $("ms-play").disabled = $("ms-skip").disabled = !sim;
     draw(); stats();
   }
 
@@ -103,7 +105,10 @@
   }
 
   function stats() {
-    if (!sim) return;
+    if (!sim) {
+      for (const key of ["clock", "cars", "waiting", "delay", "trips", "plan-label"]) $("ms-" + key).textContent = "–";
+      return;
+    }
     const W = data.meta.warmup_s, meas = Math.max(0, sim.t - W), hrs = meas / 3600;
     $("ms-clock").textContent = clock(sim.t) + (sim.t < W ? " (warming up: the road fills before 5:00 PM)" : "");
     $("ms-cars").textContent = sim.vehicles();
@@ -116,9 +121,10 @@
 
   function frame(ts) {
     if (running && sim) {
+      const end = data.meta.warmup_s + data.meta.measure_s;
       acc += ((ts - last) / 1000) * speed; let n = 0;
-      while (acc >= 1 && n < 400) { sim.step(sim.t >= data.meta.warmup_s); acc -= 1; n++; }
-      if (sim.t >= data.meta.warmup_s + data.meta.measure_s) running = false;
+      while (acc >= 1 && n < 400 && sim.t < end) { sim.step(sim.t >= data.meta.warmup_s); acc -= 1; n++; }
+      if (sim.t >= end) { running = false; $("ms-play").textContent = "Replay"; }
       draw(); stats();
     }
     last = ts; requestAnimationFrame(frame);
@@ -148,7 +154,11 @@
       $("ms-cycle-v").textContent = $("ms-cycle").value + " s"; $("ms-share-v").textContent = $("ms-share").value + "%"; };
     ["ms-plan", "ms-custom", "ms-cycle", "ms-share", "ms-seed"].forEach((id) => $(id).addEventListener("input", () => { syncCustom(); reset(); }));
     zs.addEventListener("input", () => { zoomLight = zs.value; draw(); });
-    $("ms-play").addEventListener("click", () => { running = !running; $("ms-play").textContent = running ? "Pause" : "Play"; });
+    $("ms-play").addEventListener("click", () => {
+      if (sim.t >= data.meta.warmup_s + data.meta.measure_s) reset();
+      running = !running;
+      $("ms-play").textContent = running ? "Pause" : "Play";
+    });
     $("ms-reset").addEventListener("click", () => { running = false; $("ms-play").textContent = "Play"; reset(); });
     $("ms-skip").addEventListener("click", () => { if (!sim) return; while (sim.t < data.meta.warmup_s) sim.step(false); draw(); stats(); });
     document.querySelectorAll("[data-speed]").forEach((b) => b.addEventListener("click", () => {

@@ -157,9 +157,10 @@ def main():
             arrival = cor["links"][k]["arrivals"][tag]
             out, target, diff = (arrival[key] for key in ("propagated_vph", "target_vph", "balance_vph"))
             mid, nxt = f"{tag}_mid_{to['id']}", f"{tag}_to_{to['id']}"
-            if diff > 0:      # extra traffic joins: right turn in (SB from east side, NB from west side)
-                src = f"{'EIN' if tag == 'SB' else 'WIN'}_{nid}_{sid}"
+            if diff > 0:      # right turn into the curb lane from the near side of Big Bend
+                src = f"{'WIN' if tag == 'SB' else 'EIN'}_{nid}_{sid}"
                 rel[(src, nxt)] = 1.0
+                measure.add(src)
                 flows.append(dict(id=f"bal_{tag}_{nid}_{sid}", frm=src, vph=diff))
             else:             # traffic leaves: right turn out (SB to west side, NB to east side)
                 snk = f"{'WOUT' if tag == 'SB' else 'EOUT'}_{nid}_{sid}"
@@ -189,7 +190,8 @@ def main():
             f.write(f'  <flow id="{fl["id"]}" type="car" begin="0" end="{END_S}" vehsPerHour="{fl["vph"]:.1f}" from="{fl["frm"]}" departLane="best" departSpeed="max"/>\n')
         f.write("</routes>\n")
     train = [make_route_set("train", 42 + i, 1 + i, sinks) for i in range(2)]
-    evaluation = [make_route_set("evaluation", 1042 + i, 1001 + i, sinks) for i in range(args.eval_draws)]
+    # Reserve a fresh evaluation series for the corrected mid-block network.
+    evaluation = [make_route_set("evaluation", 2042 + i, 2001 + i, sinks) for i in range(args.eval_draws)]
     dem = dict(measure_edges=sorted(measure), sinks=sorted(sinks), flows=flows, balancing=balancing,
                warmup_s=WARMUP_S, measure_s=MEASURE_S, training=train, evaluation=evaluation)
     (SUMO/"demand.json").write_text(json.dumps(dem, indent=1, allow_nan=False) + "\n", encoding="utf-8")

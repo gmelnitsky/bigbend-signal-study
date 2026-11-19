@@ -216,7 +216,10 @@ def write_archive(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
         for file in sorted(sources):
-            archive.write(file, f"pipeline/{file.relative_to(ROOT).as_posix()}")
+            member = zipfile.ZipInfo(f"pipeline/{file.relative_to(ROOT).as_posix()}", date_time=(1980, 1, 1, 0, 0, 0))
+            member.create_system = 3
+            member.external_attr = (0o100755 if file.suffix == ".sh" else 0o100644) << 16
+            archive.writestr(member, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
 
 
 def main():

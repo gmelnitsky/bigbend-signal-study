@@ -50,7 +50,7 @@ img{{height:auto;max-width:100%}} p{{max-width:76ch}} .figs{{display:grid;grid-t
 <h1>Big Bend data and simulation review</h1>
 <p>Composite weekday 5–6 p.m. scenario · {len(comparison['pairs'])} paired held-out draws</p>
 <p>{study_comparison(comparison)}</p>
-<p><a href="build/run_manifest.json">Run settings, seeds and hashes</a> · <a href="build/site/index.html">Project site</a></p>
+<p><a href="build/run_manifest.json">Run settings, seeds and hashes</a> · <a href="build/site/held-out-runs.csv">Held-out runs and stop-line counts</a> · <a href="build/site/index.html">Project site</a></p>
 <img src="build/report/results.png" alt="Held-out SUMO delay by plan">
 {section("Plan comparison and congestion", "results.md", True)}
 {section("Stop-line volume fit", "validation.md")}

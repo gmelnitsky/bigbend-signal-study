@@ -95,9 +95,10 @@ def results_svg(S):
     fig, ax = plt.subplots(figsize=(6.5, 2.9))
     names = [k for k, _ in items]
     cols = ["black" if k == "county-current" else "#8a8a8a" for k in names]
-    ax.barh(names, [v["delay_mean"] for _, v in items], xerr=[v["delay_sd"] for _, v in items], color=cols, error_kw=dict(lw=0.8))
+    sd = [v["delay_sd"] for _, v in items]
+    ax.barh(names, [v["delay_mean"] for _, v in items], xerr=sd if all(x is not None for x in sd) else None, color=cols, error_kw=dict(lw=0.8))
     for i, (_, v) in enumerate(items):
-        ax.text(v["delay_mean"]+v["delay_sd"]+4, i, f"{v['delay_mean']:.0f}", va="center", fontsize=8.5)
+        ax.text(v["delay_mean"]+(v["delay_sd"] or 0)+4, i, f"{v['delay_mean']:.0f}", va="center", fontsize=8.5)
     ax.invert_yaxis(); ax.set_xlabel("corridor delay in SUMO (vehicle-hours per hour)"); ax.spines[["top", "right"]].set_visible(False)
     ax.set_xlim(0, max(v["delay_mean"] for _, v in items)*1.15)
     return _svg(fig)
@@ -106,17 +107,21 @@ def results_svg(S):
 def prediction_svg(path):
     rows = list(csv.DictReader(open(path)))
     fig, ax = plt.subplots(figsize=(4.2, 3.4))
-    ax.scatter([float(r["formula"]) for r in rows], [float(r["sumo"]) for r in rows], s=16, color="black")
+    ax.scatter([float(r.get("formula_delay") or r["formula"]) for r in rows],
+               [float(r.get("sumo_delay") or r["sumo"]) for r in rows], s=16, color="black")
     ax.set_xlabel("formula model delay (veh-h/h)"); ax.set_ylabel("SUMO delay (veh-h/h)"); ax.spines[["top", "right"]].set_visible(False)
     return _svg(fig)
 
 
 def convergence_svg(path):
     rows = list(csv.DictReader(open(path)))
-    best, cur = [], float("inf")
-    for r in rows:
-        cur = min(cur, float(r["sumo_delay"])); best.append(cur)
+    calls, best, cur = [], [], float("inf")
+    for i, r in enumerate(rows, 1):
+        if r["sumo_delay"]:
+            cur = min(cur, float(r["sumo_delay"]))
+            calls.append(int(r.get("evaluation") or i))
+            best.append(cur)
     fig, ax = plt.subplots(figsize=(4.2, 3.4))
-    ax.plot(range(1, len(best)+1), best, color="black")
+    ax.step(calls, best, where="post", color="black")
     ax.set_xlabel("SUMO evaluations"); ax.set_ylabel("best delay so far (veh-h/h)"); ax.spines[["top", "right"]].set_visible(False)
     return _svg(fig)

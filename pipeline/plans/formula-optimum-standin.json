@@ -1,30 +1,30 @@
 {
  "name": "formula-optimum-standin",
  "source": "Formula stand-in, multistart SLSQP with variable cycle",
- "C": 124.21201613372175,
+ "C": 125.52257588897608,
  "lights": {
   "051": {
-   "g_main": 35.91715773629508,
+   "g_main": 36.37417911268364,
    "offset_s": 0.0
   },
   "040": {
-   "g_main": 54.40769945713912,
-   "offset_s": 50.15468864038243
+   "g_main": 49.45210659109832,
+   "offset_s": 52.35578643913751
   },
   "063": {
-   "g_main": 70.95193691617602,
-   "offset_s": 103.63091051732135
+   "g_main": 71.91018352436295,
+   "offset_s": 104.46611694785224
   },
   "034": {
-   "g_main": 58.81421329599247,
-   "offset_s": 53.566618002866676
+   "g_main": 59.434761472358474,
+   "offset_s": 53.42896310552922
   }
  },
  "optimizer": {
-  "objective": 121.64366813835198,
+  "objective": 128.38745606857472,
   "starts": 30,
-  "successful_starts": 29,
-  "evaluations": 25942,
-  "seconds": 5.04
+  "successful_starts": 28,
+  "evaluations": 16108,
+  "seconds": 3.28
  }
 }

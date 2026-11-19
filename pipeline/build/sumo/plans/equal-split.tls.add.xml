@@ -1,10 +1,10 @@
 <additional>
   <tlLogic id="J051" type="static" programID="plan" offset="0.000">
-    <phase duration="8.797" state="srrGsrrrsrrGsrrr"/>
-    <phase duration="2.315" state="srrGsrrrsrrysrrr"/>
-    <phase duration="3.085" state="srrysrrrsrrysrrr"/>
-    <phase duration="0.500" state="srrysrrrsrrrsrrr"/>
-    <phase duration="1.815" state="GGGgsrrrsrrrsrrr"/>
+    <phase duration="8.797" state="srrGGrrrsrrGsrrr"/>
+    <phase duration="2.315" state="srrGGrrrsrrysrrr"/>
+    <phase duration="3.085" state="srryyrrrsrrysrrr"/>
+    <phase duration="0.500" state="srryyrrrsrrrsrrr"/>
+    <phase duration="1.815" state="GGGgyrrrsrrrsrrr"/>
     <phase duration="0.500" state="GGGgsrrrsrrrsrrr"/>
     <phase duration="52.188" state="GGGgsrrrGGGgsrrr"/>
     <phase duration="5.400" state="yyyysrrryyyysrrr"/>
@@ -37,8 +37,8 @@
     <phase duration="0.500" state="srrrsrrrsrrrsrrr"/>
   </tlLogic>
   <tlLogic id="J063" type="static" programID="plan" offset="0.000">
-    <phase duration="6.000" state="srrGsrrsrrGsrr"/>
-    <phase duration="6.000" state="srrysrrsrrysrr"/>
+    <phase duration="6.000" state="srrGsrrsrrGGrr"/>
+    <phase duration="6.000" state="srrysrrsrryyrr"/>
     <phase duration="0.800" state="srrrsrrsrrrsrr"/>
     <phase duration="56.400" state="GGGgsrrGGGgsrr"/>
     <phase duration="6.000" state="yyyysrryyyysrr"/>
@@ -54,20 +54,20 @@
     <phase duration="0.500" state="srrrsrrsrrrsrr"/>
   </tlLogic>
   <tlLogic id="J034" type="static" programID="plan" offset="0.000">
-    <phase duration="11.668" state="srrGsrrrrsrrGsrrrr"/>
-    <phase duration="6.000" state="srrGsrrrrsrrysrrrr"/>
-    <phase duration="0.800" state="srrGsrrrrsrrrsrrrr"/>
-    <phase duration="5.240" state="GGGGsrrrrsrrrsrrrr"/>
-    <phase duration="6.000" state="GGGgsrrrrsrrrsrrrr"/>
+    <phase duration="11.668" state="srrGGrrrrsrrGGrrrr"/>
+    <phase duration="6.000" state="srrGGrrrrsrryyrrrr"/>
+    <phase duration="0.800" state="srrGGrrrrsrrrsrrrr"/>
+    <phase duration="5.240" state="GGGGGrrrrsrrrsrrrr"/>
+    <phase duration="6.000" state="GGGgyrrrrsrrrsrrrr"/>
     <phase duration="0.800" state="GGGgsrrrrsrrrsrrrr"/>
     <phase duration="37.792" state="GGGgsrrrrGGGgsrrrr"/>
     <phase duration="6.000" state="yyyysrrrryyyysrrrr"/>
     <phase duration="0.800" state="srrrsrrrrsrrrsrrrr"/>
-    <phase duration="10.184" state="srrrsrrrGsrrrsrrrG"/>
-    <phase duration="6.000" state="srrrsrrrGsrrrsrrry"/>
-    <phase duration="0.700" state="srrrsrrrGsrrrsrrrr"/>
-    <phase duration="5.063" state="srrrGGGGGsrrrsrrrr"/>
-    <phase duration="6.000" state="srrrGGGGgsrrrsrrrr"/>
+    <phase duration="10.184" state="srrrsrrrGGrrrsrrrG"/>
+    <phase duration="6.000" state="srrrsrrrGGrrrsrrry"/>
+    <phase duration="0.700" state="srrrsrrrGGrrrsrrrr"/>
+    <phase duration="5.063" state="srrrGGGGGGrrrsrrrr"/>
+    <phase duration="6.000" state="srrrGGGGgyrrrsrrrr"/>
     <phase duration="0.700" state="srrrGGGGgsrrrsrrrr"/>
     <phase duration="39.553" state="srrrGGGGgsrrrGGGGg"/>
     <phase duration="6.000" state="srrryyyyysrrryyyyy"/>

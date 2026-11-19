@@ -4,6 +4,6 @@ cd "$(dirname "$0")"
 python=.venv/bin/python
 if [ ! -x "$python" ]; then
   python3 -m venv .venv
-  "$python" -m pip install -r requirements.txt
 fi
+"$python" -m pip install -r requirements.txt
 exec "$python" -X utf8 run_all.py "$@"

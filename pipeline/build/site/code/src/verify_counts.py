@@ -6,12 +6,61 @@ For each <name>.csv with a matching <name>.totals.csv:
   - each hour: sum of app_totals == printed intersection total; and the grand intersection total
 Any mismatch = a transcription error to fix before the data is used. Exit code 1 if anything fails.
 """
-import csv, pathlib, sys, collections
-DIR = pathlib.Path(__file__).resolve().parents[1]/"data/measured/county-counts"
+from collections import Counter, defaultdict
+import csv
+from pathlib import Path
+import sys
+DIR = Path(__file__).resolve().parents[1] / "data/measured/county-counts"
+APPROACHES = {"NB", "SB", "EB", "WB"}
+FIELDS = ("L", "T", "R", "peds", "app_total")
 
 
-def rows(p):
-    return [r for r in csv.DictReader(l for l in open(p) if not l.startswith("#"))]
+def rows(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(line for line in stream if not line.startswith("#")))
+
+
+def check_counts(counts, totals):
+    errors = []
+    by_approach = defaultdict(Counter)
+    by_time = Counter()
+    observed = set()
+    for row in counts:
+        time, approach = row["hour"], row["approach"]
+        key = (time, approach)
+        if key in observed or approach not in APPROACHES:
+            errors.append(f"duplicate or unknown count row {key}")
+        observed.add(key)
+        values = {field: int(row[field]) for field in FIELDS}
+        if min(values.values()) < 0 or sum(values[k] for k in FIELDS[:-1]) != values["app_total"]:
+            errors.append(f"invalid movement counts or approach total at {key}")
+        by_approach[approach].update(values)
+        by_time[time] += values["app_total"]
+
+    expected = {("grand", d) for d in APPROACHES} | {("int", time) for time in by_time} | {("int", "grand")}
+    printed = set()
+    for row in totals:
+        kind, key = row["kind"], row["key"]
+        if (kind, key) in printed or (kind, key) not in expected:
+            errors.append(f"duplicate or unexpected printed total {(kind, key)}")
+        printed.add((kind, key))
+        if kind == "grand" and key in APPROACHES:
+            for field in FIELDS:
+                if by_approach[key][field] != int(row[field]):
+                    errors.append(f"{key} {field}: sum {by_approach[key][field]} != printed {row[field]}")
+        elif kind == "int":
+            actual = sum(by_time.values()) if key == "grand" else by_time[key]
+            if actual != int(row["app_total"]):
+                errors.append(f"intersection {key}: sum {actual} != printed {row['app_total']}")
+    if not counts:
+        errors.append("count file is empty")
+    for key in sorted(expected - printed):
+        errors.append(f"missing printed total {key}")
+    for time in sorted(by_time):
+        for approach in sorted(APPROACHES):
+            if (time, approach) not in observed:
+                errors.append(f"missing count row {(time, approach)}")
+    return errors
 
 
 def main():
@@ -21,35 +70,8 @@ def main():
         sys.exit(f"No turning count files found in {DIR}")
     for f in files:
         tf = f.with_name(f.stem+".totals.csv")
-        R = rows(f); errs = []
-        if not R:
-            errs.append("count file is empty")
-        seen = set()
-        for r in R:
-            key = (r["hour"], r["approach"])
-            if key in seen:
-                errs.append(f"duplicate count row for {key}")
-            seen.add(key)
-            s = sum(int(r[k]) for k in ("L", "T", "R", "peds"))
-            if s != int(r["app_total"]):
-                errs.append(f"row {r['hour']} {r['approach']}: L+T+R+peds={s} != {r['app_total']}")
-        if tf.exists():
-            T = rows(tf); col = collections.defaultdict(lambda: collections.Counter()); hr = collections.Counter()
-            for r in R:
-                for k in ("L", "T", "R", "peds", "app_total"):
-                    col[r["approach"]][k] += int(r[k])
-                hr[r["hour"]] += int(r["app_total"])
-            for t in T:
-                if t["kind"] == "grand":
-                    for k in ("L", "T", "R", "peds", "app_total"):
-                        if col[t["key"]][k] != int(t[k]):
-                            errs.append(f"grand {t['key']} {k}: sum {col[t['key']][k]} != printed {t[k]}")
-                elif t["kind"] == "int":
-                    got = sum(hr.values()) if t["key"] == "grand" else hr[t["key"]]
-                    if got != int(t["app_total"]):
-                        errs.append(f"intersection total {t['key']}: sum {got} != printed {t['app_total']}")
-        else:
-            errs.append(f"missing printed totals file {tf.name}")
+        R = rows(f)
+        errs = check_counts(R, rows(tf)) if tf.exists() else [f"missing printed totals file {tf.name}"]
         status = "OK" if not errs else f"{len(errs)} ERRORS"
         print(f"{f.name}: {len(R)} rows, {status}")
         for e in errs:

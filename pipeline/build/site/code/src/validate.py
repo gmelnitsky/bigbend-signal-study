@@ -28,8 +28,8 @@ def main(plan="county-current"):
             geh = math.sqrt(2 * (sim - target)**2 / (sim + target)) if sim + target > 0 else 0.0
             kind = "entry" if f"{lid}_{direction}" in entries else "interior"
             rows.append(dict(light=lid, name=light["name"], approach=direction, kind=kind, target_vph=round(target),
-                             sim_vph=round(sim, 1), pct_error=round(percent, 1) if percent is not None else None,
-                             geh=round(geh, 2), target_source=approach["q_source"], target_ref=approach["q_ref"]))
+                             sim_vph=sim, pct_error=percent, geh=geh,
+                             target_source=approach["q_source"], target_ref=approach["q_ref"]))
     (BUILD / "validation.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
     print(f"Volume fit ({plan}, {len(runs)} matched draws, stop-line crossings)")
     for row in rows:

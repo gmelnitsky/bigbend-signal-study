@@ -5,7 +5,8 @@ import json
 import shutil
 
 from common import BUILD, corridor
-from report_tables import DIAGNOSTIC_HEAD, RESULT_HEAD, VOLUME_HEAD, number, result_rows, study_comparison, volume_rows
+from report_tables import (ABLATION_HEAD, DIAGNOSTIC_HEAD, RESULT_HEAD, VOLUME_HEAD, ablation_rows,
+                           number, result_rows, study_comparison, volume_rows)
 from site_figs import map_svg
 from site_explain import block
 
@@ -26,7 +27,7 @@ def main():
     SITE.mkdir(parents=True, exist_ok=True)
     for source, target in (("report/results.png", "results.png"), ("report/corridor.png", "corridor.png"),
                            ("report/time-space.png", "time-space.png"), ("study1/prediction.png", "study1-prediction.png"),
-                           ("study1/convergence.png", "study1-convergence.png")):
+                           ("study1/convergence.png", "study1-convergence.png"), ("runs/all_runs.csv", "held-out-runs.csv")):
         shutil.copyfile(BUILD / source, SITE / target)
     cor = corridor()
     results = read("results_summary.json")
@@ -141,14 +142,16 @@ All transcriptions were checked against the sheets’ printed totals. MoDOT and 
 {table(["intersection", "approach", "veh/h", "left", "through", "right", "lanes", "source file"], volumes)}
 <h3>Documented County timing</h3>
 {table(["intersection", "sheet date", "pattern", "cycle (s)", "sheet offset (s)", "phase splits (s)", "derived L (s)", "note"], timing)}
-<p>The fixed-time programs use an assumed translation of the County offsets. Forest Park’s weekday PM pattern uses adaptive splits in the field.</p>
+<p>The fixed-time programs use an assumed translation of the County offsets. Forest Park’s weekday PM pattern uses adaptive splits in the field.
+The reconstruction includes the five documented right-turn overlaps at Forest Park, Wydown and Clayton.</p>
 
 <h2>3. Method</h2>
 {block("model")}
 <p>Plans define a cycle, effective Big Bend green, and the start of the Big Bend block on a shared clock. The formula uses directional through-green windows for progression and effective block greens for its Webster terms.
 The periodic offset term makes delay nonconvex. The model limits cycle length, green duration and effective saturation, and caps the platoon share at the available upstream through fraction for each link and direction.</p>
 {table(["link", "direction", "upstream veh/h", "target veh/h", "balance veh/h", "through share ceiling"], balancing)}
-<p>The generated network uses assumed turn-bay lengths and right-turn permissions. Mid-block access points reconcile counts from different dates. Pedestrians are outside the vehicle simulation.</p>
+<p>The generated network uses assumed turn-bay lengths and right-turn-on-red permissions. Right-turn access points reconcile counts from different dates.
+At Forsyth, the split-phase capacity estimate accounts separately for the dedicated left bay and the through/right lanes. Pedestrians are outside the vehicle simulation.</p>
 
 <h2>4. Stop-line volume fit</h2>
 <p>{ok}/{len(validation)} approaches have GEH below five across the County-derived runs. Counts also set entry demand and the interior balancing flows, so this is an in-sample check.</p>
@@ -160,14 +163,19 @@ The periodic offset term makes delay nonconvex. The model limits cycle length, g
 <p class="cap">Mean ± standard deviation over {draws} held-out draws. The fixed-cycle formula ablations use the common Webster cycle. Saturated plans are flagged in the formula column.</p>
 {table(DIAGNOSTIC_HEAD, diagnostics)}
 <p>Delay combines time loss on measured edges and pending-insertion wait over [900, 4500) s. Throughput counts arrivals in the same window.
-Halts and queues cover monitored stop-line lanes. Directional through-corridor travel times include the entry wait of vehicles arriving in the window.</p>
+Measured edges include the active mid-block entrances. Queues longer than a monitored approach lane extend beyond its detector.
+Directional through-corridor travel times include the entry wait of vehicles arriving in the window.</p>
 <figure><img src="time-space.png" alt="Through-green windows before and after simulator search, northbound and southbound">
-<figcaption>Compiled through-green windows in green. Dashed lines illustrate free-flow travel at the posted speeds.</figcaption></figure>
+<figcaption>Green marks the northbound and southbound through signals recorded from SUMO at one-second steps. Dashed lines illustrate free-flow travel at the posted speeds.</figcaption></figure>
 
 <h2>6. Study 1 · Formula versus simulator search</h2>
 {block("study")}
 {table(["training test", "result", "compute"], run_rows)}
 <p>{summary}{comparison_note} Evaluation uses new route files and SUMO seeds, paired across the two saved plans.</p>
+<h3>Which timing changes helped?</h3>
+{table(ABLATION_HEAD, ablation_rows(comparison))}
+<p>Positive savings mean less SUMO delay for the comparison plan. The first four comparisons hold the cycle fixed.
+The final comparison lets the formula retune the cycle, splits and offsets together. Each interval covers one paired comparison.</p>
 <div class="figs">
 <figure><img src="study1-prediction.png" alt="Formula versus training SUMO delay for random feasible plans"></figure>
 <figure><img src="study1-convergence.png" alt="Best training delay by objective call"></figure>
@@ -175,7 +183,8 @@ Halts and queues cover monitored stop-line lanes. Directional through-corridor t
 
 <h2>7. Reproducing the study</h2>
 <p>Download the code and County inputs on the <a href="code.html">Simulation + Code</a> page. Follow the README for macOS, Linux, or Windows.</p>
-<p><a href="run-manifest.json">Run manifest with settings, seeds and hashes</a></p>
+<p><a href="held-out-runs.csv" download>Download every held-out run, including all 16 stop-line counts (CSV)</a>
+ · <a href="run-manifest.json">Run settings, seeds and hashes</a></p>
 <details><summary>Appendix · input provenance</summary>{table(["intersection", "approach", "count evidence", "lanes", "capacity basis"], provenance)}</details>
 <footer>Generated from the study pipeline on {day}. The formula plan uses the project’s stand-in implementation.</footer>
 </main></html>

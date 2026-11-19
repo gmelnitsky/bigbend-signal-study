@@ -31,11 +31,11 @@
 | 040 Forsyth | EB | volume q | 710 veh/h | measured | St. Louis County turning-movement count 040-forsyth-2017-03-03.csv, 17:00-18:00 (L 51, T 296, R 363) |
 | 040 Forsyth | EB | turn shares L/T/R | 0.07/0.42/0.51 | measured | St. Louis County turning-movement count 040-forsyth-2017-03-03.csv, 17:00-18:00 (L 51, T 296, R 363) |
 | 040 Forsyth | EB | lanes | 3 | measured (OpenStreetMap approach lanes, config override) |  |
-| 040 Forsyth | EB | sat. flow s (model) | 2635 veh/h | derived | effective: q / Y_block, Y_block = 0.269 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane) |
+| 040 Forsyth | EB | sat. flow s (model) | 1929 veh/h | derived | effective: q / Y_block, Y_block = 0.368 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane) |
 | 040 Forsyth | WB | volume q | 745 veh/h | measured | St. Louis County turning-movement count 040-forsyth-2017-03-03.csv, 17:00-18:00 (L 333, T 198, R 214) |
 | 040 Forsyth | WB | turn shares L/T/R | 0.45/0.27/0.29 | measured | St. Louis County turning-movement count 040-forsyth-2017-03-03.csv, 17:00-18:00 (L 333, T 198, R 214) |
 | 040 Forsyth | WB | lanes | 3 | measured (OpenStreetMap approach lanes, config override) |  |
-| 040 Forsyth | WB | sat. flow s (model) | 2765 veh/h | derived | effective: q / Y_block, Y_block = 0.269 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane) |
+| 040 Forsyth | WB | sat. flow s (model) | 2024 veh/h | derived | effective: q / Y_block, Y_block = 0.368 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane) |
 | 040 Forsyth | - | clearance-based lost time L | 21.4 s | derived | County sheet 040-forsyth.pdf (December 10, 2024), signal_sequence |
 | 040 Forsyth | - | nominal sheet settings | C 120 s, offset 44 s | documented | County pattern 37 (PM weekday) |
 | 063 Wydown | NB | volume q | 743 veh/h | measured | St. Louis County turning-movement count 063-wydown-2025-09-26.csv, 17:00-18:00 (L 33, T 602, R 108) |

@@ -51,7 +51,10 @@ def result_rows(cor, results):
         label = PLAN_LABELS.get(name, name)
         cycles = [v.get("C", plan["C"]) for v in plan["lights"].values()]
         cycle_label = f"{min(cycles):.1f}–{max(cycles):.1f}" if min(cycles) != max(cycles) else f"{cycles[0]:.1f}"
-        rows.append([label, cycle_label, f"{stats['delay_mean']:.1f} ± {stats['delay_sd']:.1f}",
+        delay = number(stats["delay_mean"])
+        if stats["delay_sd"] is not None:
+            delay += f" ± {stats['delay_sd']:.1f}"
+        rows.append([label, cycle_label, delay,
                      number(stats["throughput_vph_mean"], ".0f"), number(stats["halts_per_h_mean"], ".0f"),
                      status if score is None else number(score)])
         diagnostics.append([label, *(number(stats[f"{key}_mean"]) for key in
@@ -193,7 +196,7 @@ def figures(cor, S):
     items = sorted(S.items(), key=lambda kv: kv[1]["delay_mean"])
     f, ax = plt.subplots(figsize=(8, 4.8))
     ax.barh([PLAN_LABELS.get(name, name) for name, _ in items], [stats["delay_mean"] for _, stats in items],
-            xerr=[stats["delay_sd"] for _, stats in items],
+            xerr=[stats["delay_sd"] for _, stats in items] if items[0][1]["seeds"] > 1 else None,
             color=["#494949" if name.startswith("county-") else "#397487" for name, _ in items],
             error_kw={"ecolor": "#161616", "capsize": 3})
     ax.invert_yaxis()

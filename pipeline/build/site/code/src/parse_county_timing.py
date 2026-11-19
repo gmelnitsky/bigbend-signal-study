@@ -22,24 +22,35 @@ def parse(pdf):
         n, rec, body = int(m.group(1)), m.group(2), m.group(3)
         y = re.search(r"Yellow ([\d.]+)", body); ar = re.search(r"All Red ([\d.]+)", body)
         mn = re.search(r"Minimum ([\d.]+)", body); mx = re.search(r"Max I ([\d.]+)", body)
-        desc = re.sub(r"\s*(SECONDS|Minimum.*)$", "", body.strip()).strip()
+        desc = body.split("Minimum", 1)[0].strip().removeprefix("SECONDS").strip()
+        # The narrow movement column wraps alongside Passage and Max I on the
+        # PDF. Five right-turn overlaps occur below the primary description.
+        overlaps = re.findall(r"\b(NB|SB|EB|WB) RT\b", body)
+        for direction in overlaps:
+            if direction + " RT" not in desc:
+                desc += f" & {direction} RT"
         if n not in phases and y:
-            phases[n] = dict(movement=desc, recall=rec, yellow=float(y.group(1)), all_red=float(ar.group(1)) if ar else None,
+            phases[n] = dict(movement=desc, overlap_right_turns=overlaps, recall=rec, yellow=float(y.group(1)), all_red=float(ar.group(1)) if ar else None,
                              min_green=float(mn.group(1)) if mn else None, max_green=float(mx.group(1)) if mx else None)
     schedule = re.findall(r"(Pattern \d+ on [^P]*?\((?:M-F|Everyday|Sat & Sun)\))", flat)
-    coord = re.search(r"First Phases Green: Phases (\d) & (\d)", flat)
+    startup = re.search(r"First Phases? Green: Phases (\d) & (\d)", flat)
     patterns = {}
-    tables = re.split(r"Cycle Length\.+: (\d+) \[PATTERN (\d+)\]", flat)
-    for cycle, pattern, table in zip(tables[1::3], tables[2::3], tables[3::3]):
+    tables = re.split(r"Cycle Length\.+:\s*(\d+)\s*\[PATTERN (\d+)\]", text)
+    for cycle, pattern, raw in zip(tables[1::3], tables[2::3], tables[3::3]):
+        table = " ".join(raw.split())
         times = re.search(r"Time \.: (\d+(?: \d+){15})(?!\d)", table)
         tail = re.search(r"R4L (\d+(?: \d+){10})(?!\d)", table)
         if times is None or tail is None:
             raise ValueError(f"{pdf.name}: incomplete timing table for pattern {pattern}")
         splits = {i: int(t) for i, t in enumerate(times[1].split(), 1) if int(t)}
-        patterns[pattern] = dict(cycle=int(cycle), splits=splits, offset=int(tail[1].split()[6]))
+        header = next(line for line in raw.splitlines() if line.lstrip().startswith("Phase..."))
+        markers = next(line for line in raw.splitlines() if line.lstrip().startswith("COORD.:"))
+        columns = {m.end() - 1: int(m[0]) for m in re.finditer(r"\d+", header)}
+        coord = [columns[m.start()] for m in re.finditer("X", markers)]
+        patterns[pattern] = dict(cycle=int(cycle), splits=splits, offset=int(tail[1].split()[6]), coordinated_phases=coord)
     adaptive = re.findall(r"runs Adaptive Splits during Pattern (\d+)", flat, re.IGNORECASE)
     return dict(date=date, phases=phases, schedule=schedule, patterns=patterns, adaptive_patterns=adaptive,
-                coordinated_phases=[int(coord.group(1)), int(coord.group(2))] if coord else None)
+                startup_phases=list(map(int, startup.groups())) if startup else None)
 
 
 def main():
@@ -48,7 +59,7 @@ def main():
         lid = f.name[:3]
         out[lid] = dict(file=f.name, **parse(f))
         p = out[lid]
-        print(f"{lid} ({p['date']}): phases {sorted(p['phases'])}, coord {p['coordinated_phases']}, patterns "
+        print(f"{lid} ({p['date']}): phases {sorted(p['phases'])}, patterns "
               + ", ".join(f"{k}: C={v['cycle']} off={v['offset']}" for k, v in p["patterns"].items()))
     json.dump(out, open(ROOT/"data/measured/county_timing.json", "w"), indent=1)
 

@@ -175,7 +175,7 @@ def run_one(plan_name, scenario, *, program=None, out=None, diagnostics=True):
 
 def summarize(rows):
     delay = [row["delay_veh_h_per_h"] for row in rows]
-    summary = {"delay_mean": statistics.mean(delay), "delay_sd": statistics.stdev(delay) if len(delay) > 1 else 0,
+    summary = {"delay_mean": statistics.mean(delay), "delay_sd": statistics.stdev(delay) if len(delay) > 1 else None,
                "seeds": len(rows), "route_seeds": [row["route_seed"] for row in rows]}
     for name in ("halts_per_h", "throughput_vph", "running_end", "waiting_end", "teleports", "max_approach_queue_m",
                  "travel_nb_s", "travel_sb_s", "travel_nb_trips", "travel_sb_trips"):
@@ -262,7 +262,8 @@ def main():
     (output / "results_summary.json").write_text(json.dumps(summary, indent=1, allow_nan=False) + "\n", encoding="utf-8")
     print(f"Evaluation written to {output}")
     for name, row in sorted(summary.items(), key=lambda item: item[1]["delay_mean"]):
-        print(f"{name:26s} {row['delay_mean']:7.2f} ± {row['delay_sd']:.2f} veh-h/h, "
+        spread = f" ± {row['delay_sd']:.2f}" if row["delay_sd"] is not None else ""
+        print(f"{name:26s} {row['delay_mean']:7.2f}{spread} veh-h/h, "
               f"{row['throughput_vph_mean']:.0f} arrivals/h on {row['seeds']} matched draws")
 
 

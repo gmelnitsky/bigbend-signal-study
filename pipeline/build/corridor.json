@@ -2,8 +2,8 @@
  "meta": {
   "name": "Big Bend Blvd, Forest Park Pkwy to Clayton Rd (St. Louis County, MO)",
   "peak": "PM",
-  "built": "2026-11-18T17:22:56",
-  "version": "v3",
+  "built": "2026-11-19T03:49:41",
+  "version": "v4",
   "peak_hour_factor": 0.0972,
   "peak_hour_factor_evidence": "median of 11 County stations (PkHrVol/AWT)",
   "approach_volume_sources": {
@@ -125,6 +125,7 @@
     "phases": {
      "1": {
       "movement": "Forest Park Pkwy. EB LT",
+      "overlap_right_turns": [],
       "recall": "RECALL OFF \u2013 NON LOCKING",
       "yellow": 5.3,
       "all_red": 0.5,
@@ -133,6 +134,7 @@
      },
      "2": {
       "movement": "Forest Park Pkwy. WB",
+      "overlap_right_turns": [],
       "recall": "RECALL OFF \u2013 NON LOCKING",
       "yellow": 5.3,
       "all_red": 0.5,
@@ -140,7 +142,10 @@
       "max_green": 50.0
      },
      "3": {
-      "movement": "Big Bend Blvd. SB LT",
+      "movement": "Big Bend Blvd. SB LT & WB RT",
+      "overlap_right_turns": [
+       "WB"
+      ],
       "recall": "RECALL OFF \u2013 NON LOCKING",
       "yellow": 5.4,
       "all_red": 0.5,
@@ -149,6 +154,7 @@
      },
      "4": {
       "movement": "Big Bend Blvd. NB",
+      "overlap_right_turns": [],
       "recall": "RECALL-ON",
       "yellow": 5.4,
       "all_red": 0.5,
@@ -157,6 +163,7 @@
      },
      "5": {
       "movement": "Forest Park Pkwy. WB LT",
+      "overlap_right_turns": [],
       "recall": "RECALL OFF \u2013 NON LOCKING",
       "yellow": 5.3,
       "all_red": 0.5,
@@ -165,6 +172,7 @@
      },
      "6": {
       "movement": "Forest Park Pkwy. EB",
+      "overlap_right_turns": [],
       "recall": "RECALL OFF \u2013 NON LOCKING",
       "yellow": 5.3,
       "all_red": 0.5,
@@ -173,6 +181,7 @@
      },
      "7": {
       "movement": "Big Bend Blvd. NB LT",
+      "overlap_right_turns": [],
       "recall": "RECALL OFF \u2013 NON LOCKING",
       "yellow": 5.4,
       "all_red": 0.5,
@@ -181,6 +190,7 @@
      },
      "8": {
       "movement": "Big Bend Blvd. SB",
+      "overlap_right_turns": [],
       "recall": "RECALL-ON",
       "yellow": 5.4,
       "all_red": 0.5,
@@ -275,7 +285,7 @@
      "q_ref": "county-counts/040-forsyth-2017-03-03.csv",
      "lanes": 3,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 2635.0515463917527,
+     "s_vph": 1928.9809003722119,
      "s_source": "derived",
      "turn_share": {
       "L": 0.0718,
@@ -285,7 +295,7 @@
      "turn_source": "measured",
      "turn_evidence": "St. Louis County turning-movement count 040-forsyth-2017-03-03.csv, 17:00-18:00 (L 51, T 296, R 363)",
      "s_lanes_vph": 5400,
-     "s_evidence": "effective: q / Y_block, Y_block = 0.269 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane)"
+     "s_evidence": "effective: q / Y_block, Y_block = 0.368 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane)"
     },
     "WB": {
      "q_vph": 745.0,
@@ -294,7 +304,7 @@
      "q_ref": "county-counts/040-forsyth-2017-03-03.csv",
      "lanes": 3,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 2764.9484536082477,
+     "s_vph": 2024.071508137039,
      "s_source": "derived",
      "turn_share": {
       "L": 0.447,
@@ -304,7 +314,7 @@
      "turn_source": "measured",
      "turn_evidence": "St. Louis County turning-movement count 040-forsyth-2017-03-03.csv, 17:00-18:00 (L 333, T 198, R 214)",
      "s_lanes_vph": 5400,
-     "s_evidence": "effective: q / Y_block, Y_block = 0.269 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane)"
+     "s_evidence": "effective: q / Y_block, Y_block = 0.368 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane)"
     }
    },
    "timing": {
@@ -324,7 +334,8 @@
     },
     "phases": {
      "1": {
-      "movement": "SECONDS Big Bend Blvd. SB LT",
+      "movement": "Big Bend Blvd. SB LT",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 4.8,
       "all_red": 0.5,
@@ -333,6 +344,7 @@
      },
      "2": {
       "movement": "Big Bend Blvd. NB",
+      "overlap_right_turns": [],
       "recall": "RECALL-ON",
       "yellow": 4.8,
       "all_red": 0.5,
@@ -341,6 +353,7 @@
      },
      "3": {
       "movement": "Forsyth Blvd. WB & LT",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 4.9,
       "all_red": 0.5,
@@ -349,6 +362,7 @@
      },
      "4": {
       "movement": "Forsyth Blvd. EB & LT",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 4.9,
       "all_red": 0.5,
@@ -357,6 +371,7 @@
      },
      "5": {
       "movement": "Big Bend Blvd. NB LT",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 4.8,
       "all_red": 0.5,
@@ -365,6 +380,7 @@
      },
      "6": {
       "movement": "Big Bend Blvd. SB",
+      "overlap_right_turns": [],
       "recall": "RECALL-ON",
       "yellow": 4.8,
       "all_red": 0.5,
@@ -508,7 +524,8 @@
     },
     "phases": {
      "1": {
-      "movement": "SECONDS Big Bend Blvd. SB LT",
+      "movement": "Big Bend Blvd. SB LT",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 6.0,
       "all_red": 0.8,
@@ -517,6 +534,7 @@
      },
      "2": {
       "movement": "Big Bend Blvd. NB",
+      "overlap_right_turns": [],
       "recall": "RECALL-ON",
       "yellow": 6.0,
       "all_red": 0.8,
@@ -525,6 +543,7 @@
      },
      "3": {
       "movement": "Wydown Blvd. EB LT",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 5.3,
       "all_red": 0.5,
@@ -533,6 +552,7 @@
      },
      "4": {
       "movement": "Wydown Blvd. WB",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 5.3,
       "all_red": 0.5,
@@ -540,7 +560,10 @@
       "max_green": 30.0
      },
      "5": {
-      "movement": "Big Bend Blvd. NB LT",
+      "movement": "Big Bend Blvd. NB LT & EB RT",
+      "overlap_right_turns": [
+       "EB"
+      ],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 6.0,
       "all_red": 0.8,
@@ -549,6 +572,7 @@
      },
      "6": {
       "movement": "Big Bend Blvd. SB",
+      "overlap_right_turns": [],
       "recall": "RECALL-ON",
       "yellow": 6.0,
       "all_red": 0.8,
@@ -556,7 +580,8 @@
       "max_green": 50.0
      },
      "7": {
-      "movement": "SECONDS Wydown Blvd. WB LT",
+      "movement": "Wydown Blvd. WB LT",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 5.3,
       "all_red": 0.5,
@@ -565,6 +590,7 @@
      },
      "8": {
       "movement": "Wydown Blvd. EB",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 5.3,
       "all_red": 0.5,
@@ -589,7 +615,10 @@
     "min_main_block_s": 44.6,
     "min_side_block_s": 23.6,
     "adaptive_splits": false,
-    "coordinated_phases": null,
+    "coordinated_phases": [
+     2,
+     6
+    ],
     "clearance_main_s": 13.6,
     "clearance_side_s": 11.6,
     "L_s": 25.2,
@@ -707,7 +736,10 @@
     },
     "phases": {
      "1": {
-      "movement": "SECONDS Big Bend Blvd. SB LT",
+      "movement": "Big Bend Blvd. SB LT & WB RT",
+      "overlap_right_turns": [
+       "WB"
+      ],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 6.0,
       "all_red": 0.8,
@@ -716,6 +748,7 @@
      },
      "2": {
       "movement": "Big Bend Blvd. NB",
+      "overlap_right_turns": [],
       "recall": "RECALL-ON",
       "yellow": 6.0,
       "all_red": 0.8,
@@ -724,6 +757,7 @@
      },
      "3": {
       "movement": "Clayton Rd. EB LT",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 6.0,
       "all_red": 0.7,
@@ -732,6 +766,7 @@
      },
      "4": {
       "movement": "Clayton Rd. WB",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 6.0,
       "all_red": 0.7,
@@ -739,7 +774,10 @@
       "max_green": 35.0
      },
      "5": {
-      "movement": "Big Bend Blvd. NB LT",
+      "movement": "Big Bend Blvd. NB LT & EB RT",
+      "overlap_right_turns": [
+       "EB"
+      ],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 6.0,
       "all_red": 0.8,
@@ -748,6 +786,7 @@
      },
      "6": {
       "movement": "Big Bend Blvd. SB",
+      "overlap_right_turns": [],
       "recall": "RECALL-ON",
       "yellow": 6.0,
       "all_red": 0.8,
@@ -755,7 +794,10 @@
       "max_green": 40.0
      },
      "7": {
-      "movement": "SECONDS Clayton Rd. WB LT",
+      "movement": "Clayton Rd. WB LT & NB RT",
+      "overlap_right_turns": [
+       "NB"
+      ],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 6.0,
       "all_red": 0.7,
@@ -764,6 +806,7 @@
      },
      "8": {
       "movement": "Clayton Rd. EB",
+      "overlap_right_turns": [],
       "recall": "RECALL-OFF & NON-LOCKING",
       "yellow": 6.0,
       "all_red": 0.7,

@@ -148,8 +148,8 @@ def build(phases, splits, main_phases, C_plan, main_block_plan, left_demand=None
     pts = sorted(p for p in pts if 0 <= p <= C_plan)
     out = []
     for a, b in zip(pts, pts[1:]):
-        if b-a < 1e-3:
-            continue
+        # Retain even sub-millisecond intervals until cumulative endpoints
+        # are rounded in plan_to_sumo. Dropping them shortens the cycle.
         mid = (a+b)/2; col = {}
         for r in (1, 2):
             st = state_at(r, mid) or state_at(3-r, mid)
