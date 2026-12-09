@@ -1,21 +1,43 @@
 {
  "prediction": {
   "n_plans": 30,
-  "n_finite": 30,
-  "spearman": 0.1906562847608454,
-  "pearson": 0.22326505233548605,
-  "seconds": 141
+  "spearman": 0.7655172413793103,
+  "seconds": 105.71,
+  "sumo_launches": 60
  },
  "sumo_loop": {
   "evaluations": 120,
-  "seeds_per_eval": 2,
-  "best_delay_2seeds": 165.03048750000005,
-  "seconds": 431,
+  "infeasible_calls": 3,
+  "sumo_launches": 234,
+  "best_training_delay": 146.65665416666667,
+  "seconds": 962.56,
   "plan": "plans/study1-sumo-loop.json"
  },
  "formula_optimizer": {
-  "seconds": 1.3,
+  "objective": 128.38745606857472,
   "starts": 30,
-  "formula_delay": 114.22404684450184
- }
+  "successful_starts": 28,
+  "evaluations": 16108,
+  "seconds": 3.28
+ },
+ "training_draws": [
+  {
+   "phase": "train",
+   "route_seed": 42,
+   "sumo_seed": 1,
+   "routes": "routes.rou.xml",
+   "vehicles": 9920,
+   "excluded_at_cutoff": 8,
+   "sha256": "292efef21089f053442bff39f69a556188911a8a76a9ea17cd57ad7100a66a3f"
+  },
+  {
+   "phase": "train",
+   "route_seed": 43,
+   "sumo_seed": 2,
+   "routes": "routes/route-43.rou.xml",
+   "vehicles": 9924,
+   "excluded_at_cutoff": 4,
+   "sha256": "74cdce3594eec396439b270942b7e93ab4b81687074d7ae325dc09c40c8b9b6a"
+  }
+ ]
 }

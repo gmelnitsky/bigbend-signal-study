@@ -6,7 +6,8 @@ Measured files in data/measured/ always win over derived/assumed values.
 Measured override files (all optional, CSV with header):
   data/measured/approach_volumes.csv : light_id,approach,q_vph,L,T,R,note      (L/T/R shares optional)
 """
-import csv, json, math, statistics, tomllib, datetime, pathlib, sys
+import csv, json, math, re, statistics, tomllib, datetime, pathlib, sys
+import nema
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RAW, MEAS, BUILD, CFG = ROOT/"data/raw", ROOT/"data/measured", ROOT/"build", ROOT/"config"
@@ -26,8 +27,7 @@ def haversine(a, b):
 
 
 def county_stations():
-    feats = json.load(open(RAW/"county/county-count-locations-raw.json"))["features"]
-    hist = json.load(open(RAW/"county/county-count-history-raw.json"))["features"]
+    feats = json.loads((RAW/"county/county-count-locations-raw.json").read_text(encoding="utf-8"))["features"]
     st = {}
     for f in feats:
         a = f["attributes"]
@@ -38,7 +38,8 @@ def county_stations():
 
 
 def modot_rows():
-    return list(csv.DictReader(open(RAW/"modot/modot_aadt_2025_corridor.csv")))
+    with (RAW/"modot/modot_aadt_2025_corridor.csv").open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
 
 
 def modot_dir_ratio(rows, road, pt, d):
@@ -63,13 +64,13 @@ def county_counts(lid, hour):
         return None
     f = files[-1]; h0 = int(hour[:2])*60+int(hour[3:])
     agg = {}
-    for r in csv.DictReader(l for l in open(f) if not l.startswith("#")):
+    for r in csv.DictReader(line for line in f.read_text(encoding="utf-8").splitlines() if not line.startswith("#")):
         hh, mm = map(int, r["hour"].split(":")); t = hh*60+mm
         if h0 <= t < h0+60:
             a = agg.setdefault(r["approach"], dict(L=0, T=0, R=0))
             for k in ("L", "T", "R"):
                 a[k] += int(r[k])
-    return dict(file=f.name, date=f.stem.split("-", 3)[-1] if f.stem.count("-") >= 3 else "", approaches=agg)
+    return dict(file=f.name, date=datetime.date.fromisoformat(f.stem[-10:]).isoformat(), approaches=agg)
 
 
 def county_timing(lid, pattern, basis="signal_sequence"):
@@ -77,11 +78,13 @@ def county_timing(lid, pattern, basis="signal_sequence"):
     jf = MEAS/"county_timing.json"
     if not jf.exists():
         return None
-    T = json.load(open(jf)).get(lid)
+    T = json.loads(jf.read_text(encoding="utf-8")).get(lid)
     if not T or pattern not in T["patterns"]:
         return None
     P = T["patterns"][pattern]; ph = {int(k): v for k, v in T["phases"].items()}; sp = {int(k): v for k, v in P["splits"].items()}
-    main = [n for n in sp if "Big Bend" in ph.get(n, {}).get("movement", "")]
+    # The first movement defines the barrier group. An overlapping Big Bend
+    # right turn can also be displayed during a cross-street left phase.
+    main = [n for n in sp if re.search(r"\b(NB|SB|EB|WB)\b", ph[n]["movement"])[1] in ("NB", "SB")]
     side = [n for n in sp if n not in main]
     ring = lambda ns, r: [n for n in ns if (n <= 4) == (r == 1)]
     block = lambda ns: max(sum(sp[n] for n in ring(ns, 1)), sum(sp[n] for n in ring(ns, 2)))
@@ -95,8 +98,11 @@ def county_timing(lid, pattern, basis="signal_sequence"):
     else:
         Lm, Ls = ya(nm), ya(ns)
     lead_left = sum(sp[n] for n in main if "LT" in ph[n]["movement"]) / max(1, len({n <= 4 for n in main if "LT" in ph[n]["movement"]}))
+    min_block = lambda ns: max(sum(nema.clearance(ph[n]) + nema.minimum(ph[n]) for n in ring(ns, r)) for r in (1, 2))
     return dict(source="measured", sheet=T["file"], sheet_date=T["date"], pattern=pattern, C_s=P["cycle"], offset_county_s=P["offset"],
-                splits=sp, main_phases=main, side_phases=side, main_block_s=block(main), side_block_s=block(side),
+                splits=sp, phases=ph, main_phases=main, side_phases=side, main_block_s=block(main), side_block_s=block(side),
+                min_main_block_s=round(min_block(main), 3), min_side_block_s=round(min_block(side), 3),
+                adaptive_splits=pattern in T.get("adaptive_patterns", []), coordinated_phases=P.get("coordinated_phases", T.get("coordinated_phases")),
                 clearance_main_s=Lm, clearance_side_s=Ls, L_s=round(Lm+Ls, 2),
                 yellow_main_s=ph[nm]["yellow"], all_red_main_s=ph[nm]["all_red"] or 0.0,
                 yellow_side_s=ph[ns]["yellow"], all_red_side_s=ph[ns]["all_red"] or 0.0,
@@ -104,13 +110,30 @@ def county_timing(lid, pattern, basis="signal_sequence"):
                 main_start_s=round((P["offset"]-lead_left) % P["cycle"], 2),
                 lost_time_basis=basis,
                 note=f"2-phase reduction ({basis}): main green = Big Bend block minus its clearances; "
-                     "main start = County offset (start of Big Bend through green) minus the leading protected-left split")
+                     "assumed offset translation subtracts the nominal leading left split from the sheet offset")
+
+
+def directed_arrivals(upstream, downstream, direction):
+    approaches = upstream["approaches"]
+    def movement(approach, turn):
+        a = approaches[approach]
+        return a["q_vph"] * a["turn_share"][turn]
+
+    through = movement(direction, "T")
+    turns = movement("EB", "R") + movement("WB", "L") if direction == "SB" else movement("EB", "L") + movement("WB", "R")
+    propagated = through + turns
+    target = downstream["approaches"][direction]["q_vph"]
+    # Balancing removals apply to all arrivals with the same probability.
+    retained = through * min(1.0, target / propagated) if propagated > 0 else 0.0
+    return dict(target_vph=target, propagated_vph=propagated, balance_vph=target - propagated,
+                through_vph=through, platoon_upper=retained / target if target > 0 else 0.0)
 
 
 def main():
     cor, asm = load_toml("corridor.toml"), load_toml("assumptions.toml")
     st, mrows = county_stations(), modot_rows()
-    sig = {r["signal_id"]: r for r in csv.DictReader(open(RAW/"county/county-signals.csv"))}
+    with (RAW/"county/county-signals.csv").open(encoding="utf-8", newline="") as stream:
+        sig = {r["signal_id"]: r for r in csv.DictReader(stream)}
 
     # corridor's own peak-hour factor
     ks = [st[i]["pk"]/st[i]["awt"] for i in cor["peak_factor"]["stations"] if st.get(i) and st[i]["awt"]]
@@ -119,11 +142,14 @@ def main():
     measured = {}
     mfile = MEAS/"approach_volumes.csv"
     if mfile.exists():
-        for r in csv.DictReader(open(mfile)):
-            measured[(r["light_id"], r["approach"])] = r
+        with mfile.open(encoding="utf-8", newline="") as stream:
+            for r in csv.DictReader(stream):
+                measured[(r["light_id"], r["approach"])] = r
 
     sa, ts = asm["signal"], asm["turn_shares"]
     hour = cor.get("counts", {}).get("design_hour", "17:00"); pattern = cor.get("timing", {}).get("pattern", "37")
+    signal_mode = cor.get("sumo", {}).get("signal_program", "two_phase")
+    lost_time_basis = asm["model"].get("lost_time_basis", "two_phase") if signal_mode == "nema" else "two_phase"
     counts_by_light = {lid: county_counts(lid, hour) for lid in cor["corridor"]["order"]}
     lights = []
     for lid in cor["corridor"]["order"]:
@@ -171,7 +197,7 @@ def main():
                            s_vph=lanes*sa["sat_flow_per_lane_vph"], s_source=sa["tag_sat_flow"],
                            turn_share=shares, turn_source=sh_src, turn_evidence=sh_ev)
         lights.append(dict(id=lid, name=c["name"], cross_street=c["cross_street"], lat=pos[0], lon=pos[1], approaches=apps,
-                           timing=county_timing(lid, pattern, asm["model"].get("lost_time_basis", "two_phase"))))
+                           timing=county_timing(lid, pattern, lost_time_basis)))
 
     sp = asm["speeds"]; links = []
     for a, b in zip(lights, lights[1:]):
@@ -181,17 +207,18 @@ def main():
         v = mph*0.44704
         links.append(dict(**{"from": a["id"], "to": b["id"]}, length_m=round(L, 1), length_source="derived",
                           length_evidence="straight-line distance between County signal coordinates",
-                          speed_mps=round(v, 2), speed_source=sp["tag"], tau_s=round(L/v, 2)))
+                          speed_mps=round(v, 2), speed_source=sp["tag"], tau_s=round(L/v, 2),
+                          arrivals={"SB": directed_arrivals(a, b, "SB"), "NB": directed_arrivals(b, a, "NB")}))
 
     mo = asm["model"]
     Lmeas = [l["timing"]["L_s"] for l in lights if l["timing"]]
     L_global = round(sum(Lmeas)/len(Lmeas), 2) if len(Lmeas) == len(lights) else 2*sa["lost_time_per_phase_s"]
-    L_src = "measured" if len(Lmeas) == len(lights) else sa["tag_lost_time"]
+    L_src = "derived" if len(Lmeas) == len(lights) else sa["tag_lost_time"]
     L_ev = ("mean of per-light yellow+all-red (main + side) from County timing sheets; per-light values in lights[].timing.L_s"
-            if L_src == "measured" else sa["evidence_lost_time"])
+            if len(Lmeas) == len(lights) else sa["evidence_lost_time"])
     params = dict(L_s=L_global, L_source=L_src, L_evidence=L_ev,
                   p=mo["p_platoon"], g_min_s=mo["g_min_s"], C_min_s=mo["C_min_s"], C_max_s=mo["C_max_s"], x_max=mo["x_max"],
-                  model_source=mo["tag"], yellow_s=sa["yellow_s"], all_red_s=sa["all_red_s"],
+                  model_source=mo["tag"], yellow_s=sa["yellow_s"], all_red_s=sa["all_red_s"], signal_program=signal_mode,
                   sat_flow_per_lane_vph=sa["sat_flow_per_lane_vph"])
     counts = {"measured": 0, "derived": 0, "assumed": 0}
     for l in lights:
@@ -199,7 +226,7 @@ def main():
             counts[a["q_source"]] += 1
     out = dict(meta=dict(name=cor["corridor"]["name"], peak=cor["corridor"]["peak"],
                          built=datetime.datetime.now().isoformat(timespec="seconds"),
-                         version=("v2" if (measured or any(counts_by_light.values()) or Lmeas) else "v1"), peak_hour_factor=round(K, 4),
+                         version="v4", peak_hour_factor=round(K, 4),
                          peak_hour_factor_evidence=f"median of {len(ks)} County stations (PkHrVol/AWT)",
                          approach_volume_sources=counts, design_hour=hour, timing_pattern=pattern,
                          lights_with_measured_timing=[l["id"] for l in lights if l["timing"]]),
@@ -209,27 +236,24 @@ def main():
         print(f"  {l['id']} {l['name']:16s} " + "  ".join(f"{d}:{l['approaches'][d]['q_vph']:7.1f}" for d in DIRS))
     # effective saturation flows along the real phase sequence (see assumptions.toml [model].capacity_basis)
     if asm["model"].get("capacity_basis") == "signal_sequence":
-        import nema
-        rawt = json.load(open(MEAS/"county_timing.json")) if (MEAS/"county_timing.json").exists() else {}
         spl = sa["sat_flow_per_lane_vph"]
         for l in lights:
             T = l["timing"]
-            if not T or l["id"] not in rawt:
+            if not T:
                 continue
-            A = l["approaches"]; ph = {int(k): v for k, v in rawt[l["id"]]["phases"].items()}
-            has_lt = {a for v in ph.values() for a in __import__("re").findall(r"(NB|SB|EB|WB)\s*LT", v["movement"])}
+            A = l["approaches"]; ph = T["phases"]
             nt = lambda a: (2 if a in ("NB", "SB") else max(A[a]["lanes"]-1, 1))
             mv = lambda a, k: A[a]["q_vph"]*A[a]["turn_share"][k]
             def y_phase(n):
-                prot, perm = nema._moves(ph[n]["movement"], has_lt); ys = [0.0]
+                prot, _ = nema._moves(ph[n]["movement"]); ys = [0.0]
                 for a, ms in prot.items():
                     if ms == {"R"}:
                         continue
-                    if ms == {"L"}:
+                    if "L" in ms:
                         ys.append(mv(a, "L")/spl)
-                    elif "L" in ms:
-                        ys.append(A[a]["q_vph"]/(spl*(nt(a)+1)))
-                    else:
+                    if "T" in ms:
+                        # A dedicated left bay cannot serve unused through
+                        # capacity, even when both get green in a split phase.
                         ys.append((mv(a, "T")+mv(a, "R"))/(spl*nt(a)))
                 return max(ys)
             sp = {int(k): v for k, v in T["splits"].items()}
@@ -237,14 +261,15 @@ def main():
                 Y = max(sum(y_phase(n) for n in block if (n <= 4) == (r == 1)) for r in (1, 2))
                 for d in dirs:
                     A[d]["s_lanes_vph"] = A[d]["s_vph"]
-                    A[d]["s_vph"] = round(A[d]["q_vph"]/Y, 1) if Y > 0 else A[d]["s_vph"]
+                    A[d]["s_vph"] = A[d]["q_vph"]/Y if Y > 0 and A[d]["q_vph"] > 0 else A[d]["s_vph"]
                     A[d]["s_source"] = "derived"
                     A[d]["s_evidence"] = (f"effective: q / Y_block, Y_block = {Y:.3f} = critical flow ratio of this block along the County "
                                           f"phase sequence (measured volumes, lanes; {spl} veh/h/lane)")
 
     # two-phase feasibility: sum over phases of max flow ratio y = q/s must leave room for lost time at C_max and x_max
-    Lt, xm, Cmax = params["L_s"], params["x_max"], params["C_max_s"]
+    xm, Cmax = params["x_max"], params["C_max_s"]
     for l in lights:
+        Lt = (l["timing"] or {}).get("L_s", params["L_s"])
         A = l["approaches"]
         y_main = max(A[d]["q_vph"]/A[d]["s_vph"] for d in ("NB", "SB")); y_side = max(A[d]["q_vph"]/A[d]["s_vph"] for d in ("EB", "WB"))
         need = (y_main + y_side)/xm
@@ -257,7 +282,7 @@ def main():
 
 def _write(out):
     BUILD.mkdir(exist_ok=True)
-    json.dump(out, open(BUILD/"corridor.json", "w"), indent=1)
+    (BUILD/"corridor.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

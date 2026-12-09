@@ -1,19 +1,45 @@
 """Shared helpers: paths, network loading, and labelling each signal approach as NB/SB (Big Bend) or EB/WB (cross street)."""
-import json, math, pathlib, sys, functools
+import json, math, pathlib, sys, functools, os, shutil
+from importlib.util import find_spec
 import sumolib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BUILD = ROOT/"build"
 SUMO = BUILD/"sumo"
-BIN = pathlib.Path(sys.executable).parent
+
+
+def sumo_home():
+    """Locate the pinned wheel, with SUMO_HOME available for a standalone install."""
+    spec = find_spec("sumo")
+    packaged = pathlib.Path(spec.origin).parent if spec and spec.origin else None
+    configured = os.environ.get("SUMO_HOME")
+    for path in (packaged, pathlib.Path(configured) if configured else None):
+        if path and (path / "tools").is_dir():
+            return path
+    raise RuntimeError("Install eclipse-sumo from requirements.txt or set SUMO_HOME to a SUMO installation.")
+
+
+def sumo_binary(name):
+    filename = f"{name}.exe" if os.name == "nt" else name
+    installed = sumo_home() / "bin" / filename
+    if installed.is_file():
+        return str(installed)
+    command = shutil.which(filename, path=str(pathlib.Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""))
+    if command:
+        return command
+    raise RuntimeError(f"SUMO executable {filename} could not be found.")
+
+
+def sumo_environment():
+    return dict(os.environ, SUMO_HOME=str(sumo_home()))
 
 
 def corridor():
-    return json.load(open(BUILD/"corridor.json"))
+    return json.loads((BUILD/"corridor.json").read_text(encoding="utf-8"))
 
 
 def tls_map():
-    return json.load(open(SUMO/"tls_map.json"))
+    return json.loads((SUMO/"tls_map.json").read_text(encoding="utf-8"))
 
 
 @functools.lru_cache(maxsize=1)

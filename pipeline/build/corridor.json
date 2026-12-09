@@ -2,8 +2,8 @@
  "meta": {
   "name": "Big Bend Blvd, Forest Park Pkwy to Clayton Rd (St. Louis County, MO)",
   "peak": "PM",
-  "built": "2026-11-17T14:27:45",
-  "version": "v2",
+  "built": "2026-11-19T03:49:41",
+  "version": "v4",
   "peak_hour_factor": 0.0972,
   "peak_hour_factor_evidence": "median of 11 County stations (PkHrVol/AWT)",
   "approach_volume_sources": {
@@ -35,7 +35,7 @@
      "q_ref": "county-counts/051-forest-park-pkwy-2021-06-30.csv",
      "lanes": 2,
      "lanes_source": "measured (MoDOT segment lanes)",
-     "s_vph": 2632.5,
+     "s_vph": 2632.513162565813,
      "s_source": "derived",
      "turn_share": {
       "L": 0.1624,
@@ -54,7 +54,7 @@
      "q_ref": "county-counts/051-forest-park-pkwy-2021-06-30.csv",
      "lanes": 2,
      "lanes_source": "measured (MoDOT segment lanes)",
-     "s_vph": 3285.0,
+     "s_vph": 3285.016425082126,
      "s_source": "derived",
      "turn_share": {
       "L": 0.1644,
@@ -73,7 +73,7 @@
      "q_ref": "county-counts/051-forest-park-pkwy-2021-06-30.csv",
      "lanes": 3,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 2456.9,
+     "s_vph": 2456.9037272607247,
      "s_source": "derived",
      "turn_share": {
       "L": 0.2482,
@@ -92,7 +92,7 @@
      "q_ref": "county-counts/051-forest-park-pkwy-2021-06-30.csv",
      "lanes": 3,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 2758.0,
+     "s_vph": 2757.9573511618314,
      "s_source": "derived",
      "turn_share": {
       "L": 0.1369,
@@ -122,6 +122,82 @@
      "7": 18,
      "8": 42
     },
+    "phases": {
+     "1": {
+      "movement": "Forest Park Pkwy. EB LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 15.0
+     },
+     "2": {
+      "movement": "Forest Park Pkwy. WB",
+      "overlap_right_turns": [],
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 50.0
+     },
+     "3": {
+      "movement": "Big Bend Blvd. SB LT & WB RT",
+      "overlap_right_turns": [
+       "WB"
+      ],
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.4,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "4": {
+      "movement": "Big Bend Blvd. NB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-ON",
+      "yellow": 5.4,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 35.0
+     },
+     "5": {
+      "movement": "Forest Park Pkwy. WB LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 15.0
+     },
+     "6": {
+      "movement": "Forest Park Pkwy. EB",
+      "overlap_right_turns": [],
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 50.0
+     },
+     "7": {
+      "movement": "Big Bend Blvd. NB LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL OFF \u2013 NON LOCKING",
+      "yellow": 5.4,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "8": {
+      "movement": "Big Bend Blvd. SB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-ON",
+      "yellow": 5.4,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 35.0
+     }
+    },
     "main_phases": [
      3,
      4,
@@ -136,6 +212,13 @@
     ],
     "main_block_s": 60,
     "side_block_s": 60,
+    "min_main_block_s": 23.8,
+    "min_side_block_s": 23.6,
+    "adaptive_splits": true,
+    "coordinated_phases": [
+     4,
+     8
+    ],
     "clearance_main_s": 11.8,
     "clearance_side_s": 11.6,
     "L_s": 23.4,
@@ -147,7 +230,7 @@
     "lead_left_s": 18.0,
     "main_start_s": 112.0,
     "lost_time_basis": "signal_sequence",
-    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; main start = County offset (start of Big Bend through green) minus the leading protected-left split"
+    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; assumed offset translation subtracts the nominal leading left split from the sheet offset"
    }
   },
   {
@@ -164,7 +247,7 @@
      "q_ref": "county-counts/040-forsyth-2017-03-03.csv",
      "lanes": 2,
      "lanes_source": "measured (MoDOT segment lanes)",
-     "s_vph": 2555.7,
+     "s_vph": 2555.7443896489362,
      "s_source": "derived",
      "turn_share": {
       "L": 0.192,
@@ -183,7 +266,7 @@
      "q_ref": "county-counts/040-forsyth-2017-03-03.csv",
      "lanes": 2,
      "lanes_source": "measured (MoDOT segment lanes)",
-     "s_vph": 2923.8,
+     "s_vph": 2923.8434059566866,
      "s_source": "derived",
      "turn_share": {
       "L": 0.1044,
@@ -202,7 +285,7 @@
      "q_ref": "county-counts/040-forsyth-2017-03-03.csv",
      "lanes": 3,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 2635.1,
+     "s_vph": 1928.9809003722119,
      "s_source": "derived",
      "turn_share": {
       "L": 0.0718,
@@ -212,7 +295,7 @@
      "turn_source": "measured",
      "turn_evidence": "St. Louis County turning-movement count 040-forsyth-2017-03-03.csv, 17:00-18:00 (L 51, T 296, R 363)",
      "s_lanes_vph": 5400,
-     "s_evidence": "effective: q / Y_block, Y_block = 0.269 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane)"
+     "s_evidence": "effective: q / Y_block, Y_block = 0.368 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane)"
     },
     "WB": {
      "q_vph": 745.0,
@@ -221,7 +304,7 @@
      "q_ref": "county-counts/040-forsyth-2017-03-03.csv",
      "lanes": 3,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 2764.9,
+     "s_vph": 2024.071508137039,
      "s_source": "derived",
      "turn_share": {
       "L": 0.447,
@@ -231,7 +314,7 @@
      "turn_source": "measured",
      "turn_evidence": "St. Louis County turning-movement count 040-forsyth-2017-03-03.csv, 17:00-18:00 (L 333, T 198, R 214)",
      "s_lanes_vph": 5400,
-     "s_evidence": "effective: q / Y_block, Y_block = 0.269 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane)"
+     "s_evidence": "effective: q / Y_block, Y_block = 0.368 = critical flow ratio of this block along the County phase sequence (measured volumes, lanes; 1800 veh/h/lane)"
     }
    },
    "timing": {
@@ -249,6 +332,62 @@
      "5": 19,
      "6": 37
     },
+    "phases": {
+     "1": {
+      "movement": "Big Bend Blvd. SB LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 4.8,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 25.0
+     },
+     "2": {
+      "movement": "Big Bend Blvd. NB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-ON",
+      "yellow": 4.8,
+      "all_red": 0.5,
+      "min_green": 20.0,
+      "max_green": 40.0
+     },
+     "3": {
+      "movement": "Forsyth Blvd. WB & LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 4.9,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 25.0
+     },
+     "4": {
+      "movement": "Forsyth Blvd. EB & LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 4.9,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 25.0
+     },
+     "5": {
+      "movement": "Big Bend Blvd. NB LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 4.8,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 25.0
+     },
+     "6": {
+      "movement": "Big Bend Blvd. SB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-ON",
+      "yellow": 4.8,
+      "all_red": 0.5,
+      "min_green": 20.0,
+      "max_green": 40.0
+     }
+    },
     "main_phases": [
      1,
      2,
@@ -261,6 +400,13 @@
     ],
     "main_block_s": 56,
     "side_block_s": 64,
+    "min_main_block_s": 36.6,
+    "min_side_block_s": 22.8,
+    "adaptive_splits": false,
+    "coordinated_phases": [
+     2,
+     6
+    ],
     "clearance_main_s": 10.6,
     "clearance_side_s": 10.8,
     "L_s": 21.4,
@@ -272,7 +418,7 @@
     "lead_left_s": 17.0,
     "main_start_s": 27.0,
     "lost_time_basis": "signal_sequence",
-    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; main start = County offset (start of Big Bend through green) minus the leading protected-left split"
+    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; assumed offset translation subtracts the nominal leading left split from the sheet offset"
    }
   },
   {
@@ -289,7 +435,7 @@
      "q_ref": "county-counts/063-wydown-2025-09-26.csv",
      "lanes": 2,
      "lanes_source": "measured (MoDOT segment lanes)",
-     "s_vph": 1639.1,
+     "s_vph": 1639.0515364913244,
      "s_source": "derived",
      "turn_share": {
       "L": 0.0444,
@@ -308,7 +454,7 @@
      "q_ref": "county-counts/063-wydown-2025-09-26.csv",
      "lanes": 2,
      "lanes_source": "measured (MoDOT segment lanes)",
-     "s_vph": 3595.8,
+     "s_vph": 3595.7658202972525,
      "s_source": "derived",
      "turn_share": {
       "L": 0.0393,
@@ -327,7 +473,7 @@
      "q_ref": "county-counts/063-wydown-2025-09-26.csv",
      "lanes": 2,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 1536.7,
+     "s_vph": 1536.653157179415,
      "s_source": "derived",
      "turn_share": {
       "L": 0.1474,
@@ -346,7 +492,7 @@
      "q_ref": "county-counts/063-wydown-2025-09-26.csv",
      "lanes": 2,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 1824.4,
+     "s_vph": 1824.3929913922937,
      "s_source": "derived",
      "turn_share": {
       "L": 0.2685,
@@ -376,6 +522,82 @@
      "7": 20,
      "8": 34
     },
+    "phases": {
+     "1": {
+      "movement": "Big Bend Blvd. SB LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 10.0
+     },
+     "2": {
+      "movement": "Big Bend Blvd. NB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-ON",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 25.0,
+      "max_green": 50.0
+     },
+     "3": {
+      "movement": "Wydown Blvd. EB LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 10.0
+     },
+     "4": {
+      "movement": "Wydown Blvd. WB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 30.0
+     },
+     "5": {
+      "movement": "Big Bend Blvd. NB LT & EB RT",
+      "overlap_right_turns": [
+       "EB"
+      ],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 10.0
+     },
+     "6": {
+      "movement": "Big Bend Blvd. SB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-ON",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 25.0,
+      "max_green": 50.0
+     },
+     "7": {
+      "movement": "Wydown Blvd. WB LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 10.0
+     },
+     "8": {
+      "movement": "Wydown Blvd. EB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 5.3,
+      "all_red": 0.5,
+      "min_green": 6.0,
+      "max_green": 30.0
+     }
+    },
     "main_phases": [
      1,
      2,
@@ -390,6 +612,13 @@
     ],
     "main_block_s": 66,
     "side_block_s": 54,
+    "min_main_block_s": 44.6,
+    "min_side_block_s": 23.6,
+    "adaptive_splits": false,
+    "coordinated_phases": [
+     2,
+     6
+    ],
     "clearance_main_s": 13.6,
     "clearance_side_s": 11.6,
     "L_s": 25.2,
@@ -401,7 +630,7 @@
     "lead_left_s": 17.0,
     "main_start_s": 51.0,
     "lost_time_basis": "signal_sequence",
-    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; main start = County offset (start of Big Bend through green) minus the leading protected-left split"
+    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; assumed offset translation subtracts the nominal leading left split from the sheet offset"
    }
   },
   {
@@ -418,7 +647,7 @@
      "q_ref": "county-counts/034-clayton-rd-2026-06-24.csv",
      "lanes": 2,
      "lanes_source": "measured (MoDOT segment lanes)",
-     "s_vph": 1459.6,
+     "s_vph": 1459.5843365585595,
      "s_source": "derived",
      "turn_share": {
       "L": 0.2026,
@@ -437,7 +666,7 @@
      "q_ref": "county-counts/034-clayton-rd-2026-06-24.csv",
      "lanes": 2,
      "lanes_source": "measured (MoDOT segment lanes)",
-     "s_vph": 3815.6,
+     "s_vph": 3815.569342836363,
      "s_source": "derived",
      "turn_share": {
       "L": 0.2116,
@@ -456,7 +685,7 @@
      "q_ref": "county-counts/034-clayton-rd-2026-06-24.csv",
      "lanes": 4,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 3226.0,
+     "s_vph": 3226.046048847058,
      "s_source": "derived",
      "turn_share": {
       "L": 0.1233,
@@ -475,7 +704,7 @@
      "q_ref": "county-counts/034-clayton-rd-2026-06-24.csv",
      "lanes": 4,
      "lanes_source": "measured (OpenStreetMap approach lanes, config override)",
-     "s_vph": 3728.8,
+     "s_vph": 3728.7595026472163,
      "s_source": "derived",
      "turn_share": {
       "L": 0.2299,
@@ -505,6 +734,86 @@
      "7": 23,
      "8": 31
     },
+    "phases": {
+     "1": {
+      "movement": "Big Bend Blvd. SB LT & WB RT",
+      "overlap_right_turns": [
+       "WB"
+      ],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "2": {
+      "movement": "Big Bend Blvd. NB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-ON",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 40.0
+     },
+     "3": {
+      "movement": "Clayton Rd. EB LT",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.7,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "4": {
+      "movement": "Clayton Rd. WB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.7,
+      "min_green": 6.0,
+      "max_green": 35.0
+     },
+     "5": {
+      "movement": "Big Bend Blvd. NB LT & EB RT",
+      "overlap_right_turns": [
+       "EB"
+      ],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "6": {
+      "movement": "Big Bend Blvd. SB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-ON",
+      "yellow": 6.0,
+      "all_red": 0.8,
+      "min_green": 6.0,
+      "max_green": 40.0
+     },
+     "7": {
+      "movement": "Clayton Rd. WB LT & NB RT",
+      "overlap_right_turns": [
+       "NB"
+      ],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.7,
+      "min_green": 6.0,
+      "max_green": 20.0
+     },
+     "8": {
+      "movement": "Clayton Rd. EB",
+      "overlap_right_turns": [],
+      "recall": "RECALL-OFF & NON-LOCKING",
+      "yellow": 6.0,
+      "all_red": 0.7,
+      "min_green": 6.0,
+      "max_green": 35.0
+     }
+    },
     "main_phases": [
      1,
      2,
@@ -519,6 +828,13 @@
     ],
     "main_block_s": 66,
     "side_block_s": 54,
+    "min_main_block_s": 25.6,
+    "min_side_block_s": 25.4,
+    "adaptive_splits": false,
+    "coordinated_phases": [
+     2,
+     6
+    ],
     "clearance_main_s": 13.6,
     "clearance_side_s": 13.4,
     "L_s": 27.0,
@@ -530,7 +846,7 @@
     "lead_left_s": 25.5,
     "main_start_s": 117.5,
     "lost_time_basis": "signal_sequence",
-    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; main start = County offset (start of Big Bend through green) minus the leading protected-left split"
+    "note": "2-phase reduction (signal_sequence): main green = Big Bend block minus its clearances; assumed offset translation subtracts the nominal leading left split from the sheet offset"
    }
   }
  ],
@@ -543,7 +859,23 @@
    "length_evidence": "straight-line distance between County signal coordinates",
    "speed_mps": 13.41,
    "speed_source": "measured",
-   "tau_s": 34.76
+   "tau_s": 34.76,
+   "arrivals": {
+    "SB": {
+     "target_vph": 977.0,
+     "propagated_vph": 715.9830999999999,
+     "balance_vph": 261.0169000000001,
+     "through_vph": 505.01399999999995,
+     "platoon_upper": 0.5169027635619242
+    },
+    "NB": {
+     "target_vph": 585.0,
+     "propagated_vph": 844.9788,
+     "balance_vph": -259.9788,
+     "through_vph": 580.0368,
+     "platoon_upper": 0.6864513050504936
+    }
+   }
   },
   {
    "from": "040",
@@ -553,7 +885,23 @@
    "length_evidence": "straight-line distance between County signal coordinates",
    "speed_mps": 15.65,
    "speed_source": "measured",
-   "tau_s": 29.07
+   "tau_s": 29.07,
+   "arrivals": {
+    "SB": {
+     "target_vph": 1630.0,
+     "propagated_vph": 1538.0166,
+     "balance_vph": 91.98340000000007,
+     "through_vph": 841.9786,
+     "platoon_upper": 0.5165512883435583
+    },
+    "NB": {
+     "target_vph": 854.0,
+     "propagated_vph": 697.98,
+     "balance_vph": 156.01999999999998,
+     "through_vph": 601.9786,
+     "platoon_upper": 0.7048929742388759
+    }
+   }
   },
   {
    "from": "063",
@@ -563,12 +911,28 @@
    "length_evidence": "straight-line distance between County signal coordinates",
    "speed_mps": 15.65,
    "speed_source": "measured",
-   "tau_s": 62.01
+   "tau_s": 62.01,
+   "arrivals": {
+    "SB": {
+     "target_vph": 1626.0,
+     "propagated_vph": 1681.0316,
+     "balance_vph": -55.031600000000026,
+     "through_vph": 1511.01,
+     "platoon_upper": 0.8988587721967868
+    },
+    "NB": {
+     "target_vph": 743.0,
+     "propagated_vph": 637.9395,
+     "balance_vph": 105.06050000000005,
+     "through_vph": 418.9792,
+     "platoon_upper": 0.5639020188425302
+    }
+   }
   }
  ],
  "params": {
   "L_s": 24.25,
-  "L_source": "measured",
+  "L_source": "derived",
   "L_evidence": "mean of per-light yellow+all-red (main + side) from County timing sheets; per-light values in lights[].timing.L_s",
   "p": 0.8,
   "g_min_s": 10.0,
@@ -578,6 +942,7 @@
   "model_source": "assumed",
   "yellow_s": 3.5,
   "all_red_s": 0.5,
+  "signal_program": "nema",
   "sat_flow_per_lane_vph": 1800
  }
 }

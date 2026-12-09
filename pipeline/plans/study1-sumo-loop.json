@@ -1,25 +1,23 @@
 {
  "name": "study1-sumo-loop",
- "source": "Study 1: Nelder-Mead on SUMO delay (120 evaluations x 2 seeds), warm start = formula optimum",
- "C": 124.72178981894406,
- "L_s": 24.25,
+ "source": "Nelder\u2013Mead on training SUMO draws from the formula stand-in",
+ "C": 125.51829979102348,
  "lights": {
   "051": {
-   "g_main": 36.95461757495281,
+   "g_main": 36.39660813149895,
    "offset_s": 0.0
   },
   "040": {
-   "g_main": 49.7646824471766,
-   "offset_s": 52.65151778796101
+   "g_main": 49.42897180176122,
+   "offset_s": 52.3845133933194
   },
   "063": {
-   "g_main": 70.17749449756025,
-   "offset_s": 100.30402716998056
+   "g_main": 71.91347274073773,
+   "offset_s": 104.89427647145364
   },
   "034": {
-   "g_main": 59.243827169568455,
-   "offset_s": 48.32090198365389
+   "g_main": 59.932725408561254,
+   "offset_s": 53.3805034779971
   }
- },
- "notes": ""
+ }
 }

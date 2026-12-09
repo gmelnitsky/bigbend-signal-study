@@ -26,27 +26,27 @@
   <connection from="SB_mid_040" to="SB_to_040" fromLane="0" toLane="0"/>
   <connection from="SB_mid_040" to="SB_to_040" fromLane="1" toLane="1"/>
   <connection from="SB_mid_040" to="WOUT_051_040" fromLane="0" toLane="0"/>
-  <connection from="EIN_051_040" to="SB_to_040" fromLane="0" toLane="0"/>
+  <connection from="WIN_051_040" to="SB_to_040" fromLane="0" toLane="0"/>
   <connection from="SB_mid_063" to="SB_to_063" fromLane="0" toLane="0"/>
   <connection from="SB_mid_063" to="SB_to_063" fromLane="1" toLane="1"/>
   <connection from="SB_mid_063" to="WOUT_040_063" fromLane="0" toLane="0"/>
-  <connection from="EIN_040_063" to="SB_to_063" fromLane="0" toLane="0"/>
+  <connection from="WIN_040_063" to="SB_to_063" fromLane="0" toLane="0"/>
   <connection from="SB_mid_034" to="SB_to_034" fromLane="0" toLane="0"/>
   <connection from="SB_mid_034" to="SB_to_034" fromLane="1" toLane="1"/>
   <connection from="SB_mid_034" to="WOUT_063_034" fromLane="0" toLane="0"/>
-  <connection from="EIN_063_034" to="SB_to_034" fromLane="0" toLane="0"/>
+  <connection from="WIN_063_034" to="SB_to_034" fromLane="0" toLane="0"/>
   <connection from="NB_mid_063" to="NB_to_063" fromLane="0" toLane="0"/>
   <connection from="NB_mid_063" to="NB_to_063" fromLane="1" toLane="1"/>
   <connection from="NB_mid_063" to="EOUT_063_034" fromLane="0" toLane="0"/>
-  <connection from="WIN_063_034" to="NB_to_063" fromLane="0" toLane="0"/>
+  <connection from="EIN_063_034" to="NB_to_063" fromLane="0" toLane="0"/>
   <connection from="NB_mid_040" to="NB_to_040" fromLane="0" toLane="0"/>
   <connection from="NB_mid_040" to="NB_to_040" fromLane="1" toLane="1"/>
   <connection from="NB_mid_040" to="EOUT_040_063" fromLane="0" toLane="0"/>
-  <connection from="WIN_040_063" to="NB_to_040" fromLane="0" toLane="0"/>
+  <connection from="EIN_040_063" to="NB_to_040" fromLane="0" toLane="0"/>
   <connection from="NB_mid_051" to="NB_to_051" fromLane="0" toLane="0"/>
   <connection from="NB_mid_051" to="NB_to_051" fromLane="1" toLane="1"/>
   <connection from="NB_mid_051" to="EOUT_051_040" fromLane="0" toLane="0"/>
-  <connection from="WIN_051_040" to="NB_to_051" fromLane="0" toLane="0"/>
+  <connection from="EIN_051_040" to="NB_to_051" fromLane="0" toLane="0"/>
   <connection from="SB_bay_051" to="SB_from_051" fromLane="0" toLane="0"/>
   <connection from="SB_bay_051" to="SB_from_051" fromLane="1" toLane="1"/>
   <connection from="SB_bay_051" to="WB_out_051" fromLane="0" toLane="0"/>

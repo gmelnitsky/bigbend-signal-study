@@ -1,45 +1,41 @@
-"""Sanity check: simulated hourly volumes into each light vs the corridor dataset (County / MoDOT derived).
+"""Compare simulated stop-line crossings against the composite County counts.
 
-GEH = sqrt(2 (M - C)^2 / (M + C)), M = simulated veh/h, C = target veh/h. Standard traffic-model check:
-GEH < 5 good, 5-10 look at it, > 10 problem. Entry approaches match by construction; the interior Big Bend
-approaches are the real test (their volume emerges from upstream turning + side-street inflow).
-Usage: validate.py [plan] (uses that plan's seed runs; default webster-common)
+Targets also inform demand and interior balancing, so this is an in-sample
+volume-fit check. It reads only the seeds selected in the current result.
 """
-import sys, json, math, pathlib, statistics
-sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from common import BUILD, SUMO, corridor, tls_map, tls_links
+import json
+import math
+import statistics
+import sys
+
+from common import BUILD, SUMO, corridor
 
 
-def main(plan="webster-common"):
-    cor = corridor(); tm = tls_map(); dem = json.load(open(SUMO/"demand.json"))
-    hours = dem["measure_s"]/3600
-    runs = sorted((BUILD/"runs"/plan).glob("seed*/metrics.json"))
-    if not runs:
-        sys.exit(f"no runs for {plan}; run run_sumo.py first")
-    entered = [json.load(open(r))["entered"] for r in runs]
-    entries = {f["id"] for f in dem["flows"]}
+def main(plan="county-current"):
+    result = json.loads((BUILD / "results_summary.json").read_text(encoding="utf-8"))[plan]
+    dem = json.loads((SUMO / "demand.json").read_text(encoding="utf-8"))
+    hours = dem["measure_s"] / 3600
     rows = []
-    for l in cor["lights"]:
-        lid = l["id"]
-        for lab, A in l["approaches"].items():
-            edges = {e_in.getID() for _, e_in, _, lb, _ in tls_links(tm[lid]["tls"]) if lb == lab}
-            if f"{lid}_{lab}" in entries:
-                kind = "entry"
-                sim = A["q_vph"]   # inserted at this rate by construction (checked via throughput)
-            else:
-                kind = "interior"
-                sim = statistics.mean(sum(en.get(e, 0) for e in edges) for en in entered)/hours
-            tgt = A["q_vph"]
-            geh = math.sqrt(2*(sim-tgt)**2/(sim+tgt)) if sim+tgt > 0 else 0
-            rows.append(dict(light=lid, name=l["name"], approach=lab, kind=kind, target_vph=round(tgt), sim_vph=round(sim),
-                             geh=round(geh, 2), target_source=A["q_source"], target_ref=A["q_ref"]))
-    json.dump(rows, open(BUILD/"validation.json", "w"), indent=1)
-    print(f"validation ({plan}, {len(runs)} seeds):  light approach kind     target   sim   GEH")
-    for r in rows:
-        flag = "" if r["geh"] < 5 else ("  <- check" if r["geh"] < 10 else "  <- PROBLEM")
-        print(f"  {r['light']} {r['name']:16s} {r['approach']}  {r['kind']:8s} {r['target_vph']:6d} {r['sim_vph']:6d} {r['geh']:5.2f}{flag}")
-    inter = [r["geh"] for r in rows if r["kind"] == "interior"]
-    print(f"interior approaches: {sum(g < 5 for g in inter)}/{len(inter)} with GEH < 5")
+    runs = [json.loads((BUILD / "runs" / plan / f"route{seed}" / "metrics.json").read_text(encoding="utf-8"))
+            for seed in result["route_seeds"]]
+    entries = {flow["id"] for flow in dem["flows"]}
+    for light in corridor()["lights"]:
+        lid = light["id"]
+        for direction, approach in light["approaches"].items():
+            target = approach["q_vph"]
+            sim = statistics.mean(run["stop_line"][f"{lid}:{direction}"] for run in runs) / hours
+            percent = 100 * (sim - target) / target if target else None
+            geh = math.sqrt(2 * (sim - target)**2 / (sim + target)) if sim + target > 0 else 0.0
+            kind = "entry" if f"{lid}_{direction}" in entries else "interior"
+            rows.append(dict(light=lid, name=light["name"], approach=direction, kind=kind, target_vph=round(target),
+                             sim_vph=sim, pct_error=percent, geh=geh,
+                             target_source=approach["q_source"], target_ref=approach["q_ref"]))
+    (BUILD / "validation.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+    print(f"Volume fit ({plan}, {len(runs)} matched draws, stop-line crossings)")
+    for row in rows:
+        print(f"  {row['light']} {row['name']:16s} {row['approach']} {row['kind']:8s}"
+              f" {row['target_vph']:5d} counted {row['sim_vph']:7.1f} simulated  GEH {row['geh']:.2f}")
+    print(f"{sum(row['geh'] < 5 for row in rows)}/{len(rows)} approaches with GEH < 5")
 
 
 if __name__ == "__main__":

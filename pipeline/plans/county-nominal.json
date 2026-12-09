@@ -1,0 +1,26 @@
+{
+ "name": "county-nominal",
+ "source": "County-derived fixed-time sensitivity, nominal phase splits with the same block offsets",
+ "C": 120,
+ "lights": {
+  "051": {
+   "g_main": 48.2,
+   "offset_s": 0.0
+  },
+  "040": {
+   "g_main": 45.4,
+   "offset_s": 35.0
+  },
+  "063": {
+   "g_main": 52.4,
+   "offset_s": 59.0
+  },
+  "034": {
+   "g_main": 52.4,
+   "offset_s": 5.5
+  }
+ },
+ "L_s": 24.25,
+ "notes": "Sheet offset interpreted as nominal through-green start. Translation and adaptive operation are unverified in the field.",
+ "phase_allocation": "nominal"
+}

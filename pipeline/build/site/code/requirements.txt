@@ -6,5 +6,6 @@ pillow==13.0.0
 pymupdf==2.1
 pyproj==3.8.0
 scipy==1.18.1
+sumo-data==1.28.0
 sumolib==1.28.0
 traci==1.28.0

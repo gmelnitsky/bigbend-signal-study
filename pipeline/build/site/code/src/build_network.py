@@ -4,9 +4,9 @@ Manual fixes (lanes, turn bays) go in config/net_patches/ as netconvert patch fi
 """
 import json, subprocess, pathlib, sys, glob, tomllib
 import sumolib
+from common import sumo_binary, sumo_environment
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BIN = pathlib.Path(sys.executable).parent
 OUT = ROOT/"build/sumo"
 
 
@@ -17,7 +17,7 @@ def main():
         return build_network_gen.main()
     net = OUT/"net.net.xml"
     cfg = tomllib.load(open(ROOT/"config/corridor.toml", "rb")).get("network", {})
-    cmd = [str(BIN/"netconvert"), "--osm-files", str(ROOT/"data/raw/osm/bigbend.osm"), "-o", str(net),
+    cmd = [sumo_binary("netconvert"), "--osm-files", str(ROOT/"data/raw/osm/bigbend.osm"), "-o", str(net),
            "--junctions.right-before-left.speed-threshold", str(cfg.get("rbl_speed_threshold", 13.89)),
            "--keep-edges.by-vclass", "passenger", "--remove-edges.isolated",
            "--osm.turn-lanes", "--geometry.remove", "--roundabouts.guess", "--ramps.guess",
@@ -26,7 +26,7 @@ def main():
     patches = sorted(glob.glob(str(ROOT/"config/net_patches/*.edg.xml")))
     for p in patches:
         cmd += ["--edge-files", p]
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, env=sumo_environment())
 
     # patches from config: lane counts by street name (only edges with fewer lanes) and by edge id
     n0 = sumolib.net.readNet(str(net))
@@ -39,8 +39,8 @@ def main():
     if patch:
         pf = OUT/"lane_patch.edg.xml"
         pf.write_text("<edges>\n" + "".join(f'  <edge id="{i}" numLanes="{k}"/>\n' for i, k in patch.items()) + "</edges>\n")
-        subprocess.run([str(BIN/"netconvert"), "-s", str(net), "-e", str(pf), "-o", str(net),
-                        "--tls.ignore-internal-junction-jam", "--no-warnings"], check=True)
+        subprocess.run([sumo_binary("netconvert"), "-s", str(net), "-e", str(pf), "-o", str(net),
+                        "--tls.ignore-internal-junction-jam", "--no-warnings"], check=True, env=sumo_environment())
         print(f"patched lanes on {len(patch)} edges")
 
     cor = json.load(open(ROOT/"build/corridor.json"))

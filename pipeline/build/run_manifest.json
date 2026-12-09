@@ -1,0 +1,227 @@
+{
+ "python": "3.12.4",
+ "platform": "win32",
+ "hash_convention": "SHA-256 with CRLF normalized to LF for text; PDFs use original bytes. Route draw hashes use the exact generated route XML.",
+ "node": "v24.13.0",
+ "packages": {
+  "eclipse-sumo": "1.28.0",
+  "sumo-data": "1.28.0",
+  "pymupdf": "2.1",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2"
+ },
+ "window_s": [
+  900,
+  4500
+ ],
+ "study": {
+  "evaluation_draws": 10,
+  "formula_starts": 30,
+  "prediction_plans": 30,
+  "search_budget": 120
+ },
+ "training": [
+  {
+   "phase": "train",
+   "route_seed": 42,
+   "sumo_seed": 1,
+   "routes": "routes.rou.xml",
+   "vehicles": 9920,
+   "excluded_at_cutoff": 8,
+   "sha256": "292efef21089f053442bff39f69a556188911a8a76a9ea17cd57ad7100a66a3f"
+  },
+  {
+   "phase": "train",
+   "route_seed": 43,
+   "sumo_seed": 2,
+   "routes": "routes/route-43.rou.xml",
+   "vehicles": 9924,
+   "excluded_at_cutoff": 4,
+   "sha256": "74cdce3594eec396439b270942b7e93ab4b81687074d7ae325dc09c40c8b9b6a"
+  }
+ ],
+ "evaluation": [
+  {
+   "phase": "evaluation",
+   "route_seed": 2042,
+   "sumo_seed": 2001,
+   "routes": "routes/route-2042.rou.xml",
+   "vehicles": 9922,
+   "excluded_at_cutoff": 6,
+   "sha256": "f0f69537db7ba2db257b725e68102acfb16c1c0d7115a97b9503277fa7ae0d0e"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 2043,
+   "sumo_seed": 2002,
+   "routes": "routes/route-2043.rou.xml",
+   "vehicles": 9921,
+   "excluded_at_cutoff": 7,
+   "sha256": "47d3851353459b549a3bb95807ec983fbde2752b83a3811d84b887ce5776d199"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 2044,
+   "sumo_seed": 2003,
+   "routes": "routes/route-2044.rou.xml",
+   "vehicles": 9923,
+   "excluded_at_cutoff": 5,
+   "sha256": "36d4a750b03aa994e4ce8e1229a8df76d2d6b7c2088185680f532616084aea9a"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 2045,
+   "sumo_seed": 2004,
+   "routes": "routes/route-2045.rou.xml",
+   "vehicles": 9923,
+   "excluded_at_cutoff": 5,
+   "sha256": "cf5015f73f0a2e25ed05ced9aafc502ec3b6e62c25846835062423867fc51645"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 2046,
+   "sumo_seed": 2005,
+   "routes": "routes/route-2046.rou.xml",
+   "vehicles": 9922,
+   "excluded_at_cutoff": 6,
+   "sha256": "c1bc0e17edc6923f411a18ca97103100504a584aac67aa723b643312343d6a7c"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 2047,
+   "sumo_seed": 2006,
+   "routes": "routes/route-2047.rou.xml",
+   "vehicles": 9923,
+   "excluded_at_cutoff": 5,
+   "sha256": "614b38cdaf9b25ed9d6b5ea361b585827f12e18f126bd25c4715696e604ef5ff"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 2048,
+   "sumo_seed": 2007,
+   "routes": "routes/route-2048.rou.xml",
+   "vehicles": 9922,
+   "excluded_at_cutoff": 6,
+   "sha256": "68e8e8b8eb665555ebc97b65c52f21790cd9d21b79a586db5727ff0a33769671"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 2049,
+   "sumo_seed": 2008,
+   "routes": "routes/route-2049.rou.xml",
+   "vehicles": 9921,
+   "excluded_at_cutoff": 7,
+   "sha256": "8675759b1d9301a335a8164ad31016b788b506283eda7ebd126f9eeae0e2913f"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 2050,
+   "sumo_seed": 2009,
+   "routes": "routes/route-2050.rou.xml",
+   "vehicles": 9924,
+   "excluded_at_cutoff": 4,
+   "sha256": "7dab3aa2c873136a9576932d06dc9353c93db33f030f2a1ba4ba477170557f4b"
+  },
+  {
+   "phase": "evaluation",
+   "route_seed": 2051,
+   "sumo_seed": 2010,
+   "routes": "routes/route-2051.rou.xml",
+   "vehicles": 9920,
+   "excluded_at_cutoff": 8,
+   "sha256": "14da77a70d88bd90edb7834ececea8c92741c27ddc0630ad0716480619c12123"
+  }
+ ],
+ "inputs_sha256": {
+  "config/assumptions.toml": "afc0e4f7f5bc76f7db60a67635387bbaa6865912028af284ff7e4c1ad23b73ef",
+  "config/corridor.toml": "6e7c37dc10e0b6e68723d7b818fc8ee4f05a93d0da4141abeec6f4744da4bcc3",
+  "data/measured/county-counts/034-clayton-rd-2026-06-24.csv": "035806f05fe72660bd57ebee3e9a7a776fd9edeb2a6e1e01a13bc79f910c3797",
+  "data/measured/county-counts/034-clayton-rd-2026-06-24.totals.csv": "d14824d873c03cc2cede34a2649f09ed77f86a69eaf4dda134eec603ac4ff448",
+  "data/measured/county-counts/040-forsyth-2017-03-03.csv": "c85e976001cddc3022b09c3cf0aa310ded62e9316bfea51cabc9b52ded878186",
+  "data/measured/county-counts/040-forsyth-2017-03-03.totals.csv": "15c40dd192c1f3dcedb06e0c5b32534a3da8918558c0ffda2ddf96611fff7b32",
+  "data/measured/county-counts/051-forest-park-pkwy-2021-06-30.csv": "4255f6319ed11ff8aeef7a9e5bd36732a3a8a6bca827e943a794b560f7f74b5f",
+  "data/measured/county-counts/051-forest-park-pkwy-2021-06-30.totals.csv": "72cee2ce42fc81848e8ba054ebccb49e3a6174603240420f5e7220c5257d351f",
+  "data/measured/county-counts/063-wydown-2025-09-26.csv": "fb82b31e05a397d379a1bf27c50b1209fbda7f07241cbac4902a5d695e93e153",
+  "data/measured/county-counts/063-wydown-2025-09-26.totals.csv": "a3c353845453394ced8efca01e5e0010f03f8c738feebf60fbbb958545ce47c3",
+  "data/measured/county-timing/034-clayton-rd.pdf": "335a2b41cf0ec51230de00042fd384935bb9b215ec081507de27add2a6fd4a0b",
+  "data/measured/county-timing/040-forsyth.pdf": "80758087d2d9d4f65a69c324ee4845c605457d9eba3427b4a0fd7de387d99cf3",
+  "data/measured/county-timing/051-forest-park-pkwy.pdf": "a61340dc4d833f616b271968c120b825a68c4da3ff32bc09b5022b052b93df9f",
+  "data/measured/county-timing/063-wydown.pdf": "9cda4fd7e3f0c3863475492f8875cc8c83716b889e1c084cfc9a28447247a3e1",
+  "data/measured/county_timing.json": "2380ff110814c24453af1458b42f8bc83940e3b8474e0e84e5fd75b9fec41f73",
+  "data/raw/county/county-count-history-raw.json": "54b447487f82a590b87ab65a6d21639795b9b595bf1a976a931feb69b0059e89",
+  "data/raw/county/county-count-locations-raw.json": "009a1ea1255dc1c8d6e1c1524fd3e0a2a905ec174b6294c5880713d7525d8055",
+  "data/raw/county/county-counts-corridor.csv": "b58e12b27569c4ba8c276604779e610e47d392da7b5f9013e12df4ab41423df6",
+  "data/raw/county/county-signals-raw.json": "8006ca8d1ef8f77cd17785089707d295f45086dfcce05fb09d39bc986f5ffdbb",
+  "data/raw/county/county-signals.csv": "ad482ec7e85dba95137cf03fd84bbe3097d28ca9be41c9b7cb171cfbdcf00629",
+  "data/raw/county/stlco_traffic_counts_corridor.csv": "3d7c0fde09b67bd0ba3d80eeae72fe456cf378de363c14d0e4b2732cd0835ae3",
+  "data/raw/modot/modot_aadt_2025_corridor.csv": "e83f3393a54b004ac076c5339036396e3dc69a599474bb0cebd6598d3470adab",
+  "data/raw/osm/bigbend.osm": "cda859652fa27b10d916ea5a0f82307b3f3cf3ee0e245d8f56ed0cc3301c912c",
+  "data/raw/osm/context/t1.osm": "5d6579a53a6bc2f9b17ef5cfa1f9f441f21b3caa358bb3eb415b52826f26bf68",
+  "data/raw/osm/context/t2.osm": "0742ea44012dd03a15537ed09a908ce6389ce1382e5f01d2cb59d650101471f6",
+  "data/raw/osm/context/t3.osm": "47b7d63cbfb735786c4f5330926a601e8f5a4738728282751e29a63ef42d32e6",
+  "data/raw/osm/context/t4.osm": "66af67670886df9b0e65c4c1239c9358fb6853009f6c6b12bf5a9153b49d2388",
+  "data/raw/osm/context/t5.osm": "dc6095e42f874d50f1e11a339eb96796499d497d2d02ab3c344e717b4126ce0f"
+ },
+ "code_sha256": {
+  "run_all.py": "32f2cd01495318c49a56ca9131d4e038d3274ac608b3e3a28ec3462ed4d6be5d",
+  "run_all.sh": "5c478a00b209be24b0969937037ce80fdaba4e18b47c2ce058ea19ed3f3d748a",
+  "requirements.txt": "a5f66961b20cec007ba7eb2ac7201cf64325ca1abc15ce30552be388071ea325",
+  "src/build_demand.py": "392d7055c82027157f1fe9cb1cd0a5dd8e81787dc9cc83839eb356a42bd1285c",
+  "src/build_network.py": "5f9d2c3aa087b4974d2bc69263456e99b7cfd390408c44ad4fa16c60492e9a70",
+  "src/build_network_gen.py": "7a411bf44cfdf36982dce6334e4d245498b89c983fe25427cdae651c882e0f64",
+  "src/code_page.py": "c6d9b29f1f8140e3e96a97dbe2ea680fd066573fe2d89efc85e0ebc67d28d908",
+  "src/common.py": "0cd30a932bf9e2387f7ca62028838292d9ad5b5edd10a243efe53a12071d67f0",
+  "src/derive.py": "6682c77c84240d9fcb519ec31a9df9ea2a9d00c31d4b09f66eb6049d3d6c7117",
+  "src/formula.py": "d699913915f056ba4620248ab3cbc0180c4e81f5bea496fcec4318fc2cf15674",
+  "src/nema.py": "a30a600954bf1579967a13a3e49a3cbf9eb7bb5461e88af25a9580b2727c543d",
+  "src/parse_county_counts.py": "65ad5d3775188345f5c24a9a25898c2eb8152e3f1d8471cd8ec32d0713bd714e",
+  "src/parse_county_timing.py": "7d74e0d9f2d76ab3bb68561adcd1afee84c3d4084c598a06a706bcd6f186d5bd",
+  "src/plan_to_sumo.py": "2c8aa7bc2a48eb28881fb7dcfdfb464ab920fa1cb26c4af1406a733cf598fd01",
+  "src/plans.py": "daa3ea89d6d9820f72236f8abed24be4494f7e420a13d66cbc959b0917c50a86",
+  "src/report_tables.py": "7c5d316b274648ad8a9cf26525874a3a55262cb04fe79544b8436e240ae86810",
+  "src/review_page.py": "a4267f2bbcaa7e2dd27600e785c44baac7b944ed8089f19a9f98260cd4b79148",
+  "src/run_sumo.py": "d89160f2e91b0c39916a35c852a8f1567c684dd282795666399475c9c5744508",
+  "src/sim_export.py": "22ffb986df6de6987b6fe6f9faf93a8f8049eacdc9475e3b2b80603f64becfd3",
+  "src/site_explain.py": "ee13663a77ebf012c55694e67c6a17906f8a1707a482c87a5fa8a1401acc869b",
+  "src/site_figs.py": "f1e1a9d63808bc0f2a4c5ad5568d6b865971754ff55060bd65c228636b3a8ef1",
+  "src/site_page.py": "e1f0524fa82d404a4f9ed620eb8ba55d1c7bb47b824381c8ff79d9318747700b",
+  "src/study1.py": "343360409000b6078093a3efb1d6c5f7015982dbe284dc5de78fdd2d08a33e8e",
+  "src/to_optimizer.py": "91225fd0cab7baba1f4309b2483962f61b12ec61487f5be43058472e2acbec19",
+  "src/validate.py": "8e9b9d8b52502e246f02d0987224cfd422b03480fc72ed0e0129bac3b9837e76",
+  "src/verify_counts.py": "4ac5571a9b905d8aa54574ef5b04696797ac4432bbe23227f2d0cbecfa56535a",
+  "sim/core.js": "505492da1e0185b385ac5c812ee053b68628c12afacf8eca17423f17d07d83d0",
+  "sim/ui.js": "aa93632eda18004167d02622fe8559b04f9956d878932c96649d7d15cfbc5ef7",
+  "sim/validate.js": "82af52b2f72b8358a7db411c90888234e438d4e4cc2167df063f511633320d71"
+ },
+ "plans_sha256": {
+  "plans/equal-split.json": "1750a0d6f61deccb269f49801eac685e348c668f57db817504cd44957cf32c0e",
+  "plans/webster-per-light.json": "786d42ce6e0bd60295e1179c598de476e67acfce03be66c0f8740f68cd18582b",
+  "plans/webster-common.json": "fd63bcd6545fc48a232c0e91551dc4f7692871c81642367c25f8eadbb4ff5fe7",
+  "plans/county-current.json": "3b90f4a1fd06563a4a1e2e6559d424f35c0ad4cf6a92616e463dbf7325ced2bf",
+  "plans/county-nominal.json": "2808aea48bab044935c1379110fe56fe2e44ec32f2b975e9b9f2fa4c768ead32",
+  "plans/sumo-coordinated.json": "c40c6806161f46366e1e3956d84ed2cca622c87c3ccfd3ba87bc967815490ace",
+  "plans/formula-optimum-standin.json": "45a11a3679a0f4a4382b01195c6dc1031369ecbb7f08ff06d993adab45f49a63",
+  "plans/formula-splits-only.json": "763801fe1dc17859621972753160b0840417e2ae58f2996517e9110d8a6bd9ea",
+  "plans/formula-offsets-only.json": "ff31f6e77beb674df1651a0ea66fc6ba754939b4ed1df0c95b0f519f01a9b521",
+  "plans/formula-splits-offsets.json": "2ef2ffd5c27efd06c3d0d2c0b0e502cf49a470584246811087fb07f11661cdc9",
+  "plans/study1-sumo-loop.json": "3841f9127a1753e38fa11875b7da862f6db7709a8f3973cebe47367a129e60b4"
+ },
+ "outputs_sha256": {
+  "build/sumo/net.net.xml": "fa979b99fd8a35e4ccfb637a7c4f89d99d3f8058bc53d6af47b5c24ec804b43c",
+  "build/runs/all_runs.csv": "5672ea482b9705e5c937862bc296f6287999f802e9bc0e76b7efbe966e85bf40",
+  "build/study1/evaluation.json": "162a40ef92c70760e8d9293d8acfe060b51ac48f0872efeec5d496e7a16aa0b3",
+  "build/results_summary.json": "2235e1d9dbf32b89d896dc9429aeb73d359491dd202f00a87895ca8c9155f104",
+  "build/sumo/plans/equal-split.tls.add.xml": "f946c36b5aaecf42cc103d036bb19671ed92cc30deb84f3385fe1859bd9ae199",
+  "build/sumo/plans/webster-per-light.tls.add.xml": "a69c82a961d258f40ce0e7d1ba497201bc55e1b934d10e08adc0b427369d5e6b",
+  "build/sumo/plans/webster-common.tls.add.xml": "a133b40146b74e54d92eef7811a17089fe8c06fd626e15d08fb6c037363516be",
+  "build/sumo/plans/county-current.tls.add.xml": "d42c8fb715aad968ba6dafefcecf5214a0023a38bb25d81da00a5f70aecc34d6",
+  "build/sumo/plans/county-nominal.tls.add.xml": "91185f4735357d8ea9bffded0b9be58176503201c12641380272257eb4a046dd",
+  "build/sumo/plans/sumo-coordinated.tls.add.xml": "486d948c779ac2f045cb23d177861eeb9cd6775b420a7091aa6bf3e7c500ac2f",
+  "build/sumo/plans/formula-optimum-standin.tls.add.xml": "3de7d236ea3490545f3d8b4dc4a2f169893e7b83bc9454f6d72d68770387e007",
+  "build/sumo/plans/formula-splits-only.tls.add.xml": "71b543094fb1956eda639e0c5f843c193e368d8961b50e4d4ce8ee1b076bbde2",
+  "build/sumo/plans/formula-offsets-only.tls.add.xml": "2f8bfac46bd06609e9d81979284a7ed0f3b3774dbbe2f6736b5fc18764ea643a",
+  "build/sumo/plans/formula-splits-offsets.tls.add.xml": "1b90178348ca7d4c80c09f255bc177ec95e2a28bb60923798c895acd78dae789",
+  "build/sumo/plans/study1-sumo-loop.tls.add.xml": "63e84c93d3836dd2d816f662dd54cdbbaecf9b70ca62f4b023007fe2bda387d0"
+ }
+}
