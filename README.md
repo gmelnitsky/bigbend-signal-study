@@ -16,7 +16,7 @@ With Webster’s splits and a 150-second cycle, adjusting only the offsets reduc
 
 ![Figure 1. Mean paired delay savings and 95% confidence intervals for five plan comparisons. Offsets alone saved 31.94 vehicle-hours per hour compared with shared Webster timing.](results/paired-delay.png)
 
-**Scope.** We combined weekday 5–6 p.m. counts collected in different years. The County plan approximates field operation with fixed timing. The [volume check](results/validation.md) uses counts that also informed demand. Independent observations would be needed to estimate savings in the field. The browser simulation illustrates the signals. The reported comparisons use SUMO.
+**Scope.** We combined weekday 5–6 p.m. counts collected in different years. The County plan approximates field operation with fixed timing. The [volume check](results/validation.md) uses counts that also informed demand. Independent observations would be needed to estimate savings in the field. The browser simulation illustrates the signals. Table 1 and Figure 1 use the SUMO runs.
 
 ## Verify the report
 
@@ -31,13 +31,13 @@ The check verifies the archived input, plan and output hashes available here. It
 | Report material | Source and evidence |
 | --- | --- |
 | Turning counts, signal timing and assumptions | [County files](pipeline/data/measured/), [network and traffic data](pipeline/data/raw/), [settings](pipeline/config/) |
-| Two-phase MAXBAND and nonlinear comparison | [Model assumptions and results](models/README.md), [optimizer input](results/optimizer_input.json), [100 starts](results/comparison.json) |
+| Two-phase MAXBAND and nonlinear comparison | [Report reconstruction and v4 comparison](models/README.md), [historical inputs](results/optimizer_input_v3.json), [report reconstruction results](results/report_comparison.json) |
 | Revised delay formula and SUMO evaluation | [Formula](pipeline/src/formula.py), [signal plans](results/plans/), [simulation code](pipeline/src/run_sumo.py) |
 | Table 1 and Figure 1 | [Plan means](results/results_summary.json), [paired differences](results/search/evaluation.json), [figure script](scripts/plot_results.py) |
 | Computational cost and search quality | [Prediction sample](results/search/prediction.csv), [search history](results/search/optimization.csv), [timings](results/search/summary.json) |
 | Software, seeds and checksums | [Original run manifest](results/run_manifest.json), [pinned packages](pipeline/requirements.txt) |
 
-The [two-phase comparison](models/README.md) uses a fixed 80% platoon share. Its values are a new calculation with the available corridor export. The original fixed-share estimates could not be reproduced from these inputs. The revised formula uses directional through greens and limits platoons by available upstream traffic. Only the revised model supplies the optimized plans in Table 1.
+The [two-phase comparison](models/README.md) reproduces the report's fixed-share estimates of 142.9 with zero offsets, 126.3 with MAXBAND and 114.2 with SLSQP, in vehicle-hours of delay per hour. It uses the historical v3 corridor inputs and an equally optimal MAXBAND schedule reconstructed at the report's precision. The revised formula used for the optimized plans in Table 1 accounts for directional through greens and limits platoons by available upstream traffic.
 
 ## Run the code
 
@@ -64,7 +64,7 @@ Run any of these commands from the root with the environment active.
 | Goal | Command |
 | --- | --- |
 | Redraw Figure 1 | `python scripts/plot_results.py` |
-| Compare zero offsets, MAXBAND and SLSQP | `python models/compare_models.py --output build/comparison.json` |
+| Reproduce the report's zero-offset, MAXBAND and SLSQP estimates | `python models/compare_models.py --report --output build/report-comparison.json` |
 | Replay the three main plans on one scenario | `python scripts/replay.py --spot-check` |
 | Replay all 11 archived plans on ten scenarios | `python scripts/replay.py --workers 4` |
 | Check the complete workflow with a shorter search and two evaluation draws | `python -X utf8 pipeline/run_all.py --smoke` |

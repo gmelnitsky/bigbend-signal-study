@@ -1,9 +1,13 @@
 """Physical checks for the two-phase comparison on both corridor inputs."""
+import json
 import unittest
 
 import numpy as np
 
-from compare_models import DEFAULT_INPUT, corridor_data, example_data, run_comparison
+from compare_models import (
+    DEFAULT_INPUT, REPORT_INPUT, REPORT_MAXBAND, corridor_data, example_data,
+    maxband_reference_plan, run_comparison,
+)
 from linear_maxband import solve_maxband_milp
 from non_linear_webster import build_constraints, platoon_delay_exact
 
@@ -44,6 +48,28 @@ class ComparisonTests(unittest.TestCase):
             self.assertTrue(np.all(constraints.A @ x <= constraints.ub + 1e-6))
         valid = [v for v in result["start_delays"] if v is not None]
         self.assertAlmostEqual(min(valid), result["slsqp"]["delay_veh_h_per_h"])
+
+    def test_report_inputs_and_reconstructed_maxband(self):
+        historical, ids, limits = corridor_data(REPORT_INPUT)
+        current, current_ids, current_limits = corridor_data(DEFAULT_INPUT)
+        self.assertEqual(ids, current_ids)
+        self.assertEqual(limits, current_limits)
+        for index in (0, 2, 3, 4, 5):
+            np.testing.assert_array_equal(historical[index], current[index])
+        np.testing.assert_array_equal(np.argwhere(historical[1] != current[1]), [[1, 2], [1, 3]])
+
+        reference = json.loads(REPORT_MAXBAND.read_bytes())
+        result = run_comparison(historical, limits, starts=3, slsqp_start=(100.0, 57.0),
+                                maxband_reference=reference)
+        self.assertAlmostEqual(result["zero_offsets"]["delay_veh_h_per_h"], 142.9, places=1)
+        self.assertAlmostEqual(result["maxband"]["delay_veh_h_per_h"], 126.3, places=1)
+        self.assertEqual(result["slsqp_initial"], {"cycle_s": 100.0, "green_s": [57.0] * 4})
+
+        q, s, _, travel, lost, _ = historical
+        _, _, _, _, optimum = solve_maxband_milp(q, s, travel, lost, **limits)
+        narrower = {**reference, "bandwidth_s": [reference["bandwidth_s"][0] - 1, reference["bandwidth_s"][1]]}
+        with self.assertRaisesRegex(ValueError, "does not attain the optimal bandwidth"):
+            maxband_reference_plan(narrower, historical, -optimum.fun)
 
     def test_platoon_delay_including_cycle_boundary(self):
         for phase in (0, 17, 38, 75, 94):

@@ -1,0 +1,8 @@
+{
+  "about": "Reconstructed v3 plan. Wydown starts at 28.25 seconds, a choice among tied MAXBAND schedules that matches the precision reported in the paper. Both green bands are held fixed.",
+  "cycle_s": 123.13035997567044,
+  "green_s": [36.08432151105362, 56.317888240914215, 71.9900948666516, 58.302050633771344],
+  "offsets_s": [0.0, 34.76, 28.25, 120.42071995134084],
+  "band_start_at_first_light_s": [0.0, 0.0],
+  "bandwidth_s": [36.08432151105362, 2.707528265243771]
+}
