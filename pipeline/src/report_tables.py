@@ -1,4 +1,4 @@
-"""Tables + figures for the report (Data / Setup / Results / Study 1) -> build/report/.
+"""Tables + figures for the report (Data / Setup / Results / Search) -> build/report/.
 
 Every table is regenerated from build/ outputs, so it always matches the current data and runs.
   provenance.md   every model input: value, measured / derived / assumed, evidence
@@ -6,7 +6,7 @@ Every table is regenerated from build/ outputs, so it always matches the current
   timing.md       County PM timing (pattern, cycle, offset, phase splits) and its 2-phase reduction
   results.md      held-out delay, throughput, approach halts, congestion and formula status
   validation.md   in-sample stop-line volume fit
-  study1.md       Study 1 summary (if run)
+  study1.md       Simulation search summary (if run)
   figures: corridor.png, results.png, (study1 figures live in build/study1/)
 """
 import json, sys, pathlib, tomllib
@@ -22,7 +22,7 @@ OUT = BUILD/"report"
 PLAN_LABELS = {
     "county-current": "County-derived, demand-adjusted",
     "county-nominal": "County-derived, nominal splits",
-    "formula-optimum-standin": "Formula stand-in, variable cycle",
+    "formula-optimum-standin": "Variable-cycle formula",
     "study1-sumo-loop": "Simulator search",
     "formula-splits-only": "Formula, splits only",
     "formula-offsets-only": "Formula, offsets only",
@@ -165,7 +165,7 @@ def main():
     rows = [[row["route_seed"], row["sumo_seed"], number(row["formula_delay"]), number(row["simulator_delay"]),
              number(row["saving"], "+.2f")] for row in evaluation["pairs"]]
     (OUT/"study1.md").write_text(
-        "# Study 1 · Formula versus simulator search\n\n"
+        "# Formula versus simulator search\n\n"
         f"Training Spearman correlation across {prediction['n_plans']} random feasible plans was {rho}. "
         f"The simulator search used {loop['evaluations']} objective calls, including {loop['infeasible_calls']} infeasible calls, "
         f"and {loop['sumo_launches']} SUMO launches in {loop['seconds']:.1f} seconds.\n\n"

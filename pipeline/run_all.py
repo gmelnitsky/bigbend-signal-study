@@ -113,7 +113,7 @@ def main():
     python_stage("Build SUMO network", "build_network")
     python_stage("Generate training and held-out route draws", "build_demand", "--eval-draws", draws)
     python_stage("Build baselines and formula plans", "plans", "--starts", starts)
-    python_stage("Run Study 1 training", "study1", "--n-random", random_plans, "--budget", budget)
+    python_stage("Run prediction tests and simulator search", "study1", "--n-random", random_plans, "--budget", budget)
     worker_args = ("--workers", args.workers) if args.workers is not None else ()
     python_stage("Score every saved plan on held-out draws", "run_sumo", *worker_args)
     python_stage("Check stop-line volumes", "validate", "county-current")

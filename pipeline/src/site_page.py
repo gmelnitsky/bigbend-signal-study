@@ -68,7 +68,7 @@ def main():
                   number(row["balance_vph"], "+.0f"), number(row["platoon_upper"], ".0%")] for row in demand["balancing"]]
     run_rows = [
         [f"Prediction check on {prediction['n_plans']} random feasible plans", number(prediction["spearman"], ".2f"), f"{prediction['sumo_launches']} SUMO launches"],
-        ["Formula stand-in", f"{opt['objective']:.2f} formula veh-h/h", f"{opt['successful_starts']}/{opt['starts']} converged starts · {opt['seconds']:.2f} s"],
+        ["Variable-cycle formula", f"{opt['objective']:.2f} formula veh-h/h", f"{opt['successful_starts']}/{opt['starts']} converged starts · {opt['seconds']:.2f} s"],
         ["Simulator search", f"{loop['best_training_delay']:.2f} training SUMO veh-h/h",
          f"{loop['evaluations']} objective calls · {loop['infeasible_calls']} infeasible · {loop['sumo_launches']} SUMO launches · {loop['seconds']:.1f} s"],
     ]
@@ -125,7 +125,7 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:8px;font-siz
 </header>
 {small}
 <p class="abstract">In the composite weekday 5–6 p.m. simulation, the County-derived fixed-time baseline averaged <b>{current:.1f}</b> veh-h/h.
-The formula stand-in averaged <b>{formula:.1f}</b> and simulator search averaged <b>{search:.1f}</b> across {draws} paired held-out draws.{nominal_note}</p>
+The variable-cycle formula plan averaged <b>{formula:.1f}</b> and simulator search averaged <b>{search:.1f}</b> across {draws} paired held-out draws.{nominal_note}</p>
 <p>{summary}{comparison_note}</p>
 <figure><img src="results.png" alt="Held-out SUMO delay by plan with standard deviation bars">
 <figcaption>Delay by plan. Bars show the mean and whiskers show one standard deviation across the same held-out draws.</figcaption></figure>
@@ -168,7 +168,7 @@ Directional through-corridor travel times include the entry wait of vehicles arr
 <figure><img src="time-space.png" alt="Through-green windows before and after simulator search, northbound and southbound">
 <figcaption>Green marks the northbound and southbound through signals recorded from SUMO at one-second steps. Dashed lines illustrate free-flow travel at the posted speeds.</figcaption></figure>
 
-<h2>6. Study 1 · Formula versus simulator search</h2>
+<h2>6. Formula versus simulator search</h2>
 {block("study")}
 {table(["training test", "result", "compute"], run_rows)}
 <p>{summary}{comparison_note} Evaluation uses new route files and SUMO seeds, paired across the two saved plans.</p>
@@ -186,7 +186,7 @@ The final comparison lets the formula retune the cycle, splits and offsets toget
 <p><a href="held-out-runs.csv" download>Download every held-out run, including all 16 stop-line counts (CSV)</a>
  · <a href="run-manifest.json">Run settings, seeds and hashes</a></p>
 <details><summary>Appendix · input provenance</summary>{table(["intersection", "approach", "count evidence", "lanes", "capacity basis"], provenance)}</details>
-<footer>Generated from the study pipeline on {day}. The formula plan uses the project’s stand-in implementation.</footer>
+<footer>Generated from the study pipeline on {day}. The browser demo illustrates the timing plans. The tables use SUMO.</footer>
 </main></html>
 """
     (SITE / "index.html").write_text(page, encoding="utf-8")

@@ -1,4 +1,4 @@
-"""Stand-in Webster and platoon delay surrogate for Study 1.
+"""Webster and platoon delay for the County phase sequence.
 
 Lights run north to south. A plan's offset is the start of its Big Bend block.
 The progression term uses the directional through-green windows within that block.
@@ -153,7 +153,7 @@ def sample(cor, rng):
 
 
 def optimize(cor, starts=30, seed=0, *, cycle=None, greens=None, offsets=None):
-    """Multistart SLSQP. Optional fixed coordinates provide the Study 1 ablations."""
+    """Multistart SLSQP. Optional fixed coordinates provide the fixed-cycle comparisons."""
     n = len(cor["lights"])
     rng = np.random.default_rng(seed)
     limits = list(_limits(cor))

@@ -57,9 +57,9 @@ img{{height:auto;max-width:100%}} p{{max-width:76ch}} .figs{{display:grid;grid-t
 {section("Turning counts and lanes", "volumes.md")}
 {section("County timing sheets", "timing.md")}
 {section("Input provenance", "provenance.md")}
-{section("Study 1 training and held-out comparison", "study1.md")}
-<div class="figs"><img src="build/study1/prediction.png" alt="Study 1 prediction">
-<img src="build/study1/convergence.png" alt="Study 1 convergence"></div>
+{section("Training and held-out comparison", "study1.md")}
+<div class="figs"><img src="build/study1/prediction.png" alt="Formula prediction">
+<img src="build/study1/convergence.png" alt="Simulator search convergence"></div>
 <img src="build/report/time-space.png" alt="Northbound and southbound through-green windows by plan">
 </body></html>
 """

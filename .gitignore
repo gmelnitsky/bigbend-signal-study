@@ -1,8 +1,18 @@
-pipeline/.venv/
-pipeline/.wrangler/
-pipeline/build/runs/
-pipeline/build/sumo/routes/
+# Environments and caches
+.venv/
+venv/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.wrangler/
 .DS_Store
-# over GitHub's 100 MB limit; public Clayton document, not used by the pipeline
-data/clayton-docs/concordia-phases2-5/
+Thumbs.db
+.env
+
+# Generated artifacts. Original measurements and archived results stay in Git.
+/pipeline/build/
+/pipeline/plans/
+/pipeline/REVIEW.html
+/pipeline/data/measured/county_timing.json
+/pipeline/data/measured/county-timing/*.txt
+/build/
