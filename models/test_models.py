@@ -6,8 +6,8 @@ import numpy as np
 
 from audit_report import convexity_trial, restart_statistics, saturation_probe
 from compare_models import (
-    DEFAULT_INPUT, REPORT_INPUT, REPORT_MAXBAND, corridor_data, example_data,
-    maxband_reference_plan, run_comparison,
+    DEFAULT_INPUT, HISTORICAL_INPUT, HISTORICAL_SLSQP_START, corridor_data,
+    example_data, run_comparison,
 )
 from linear_maxband import solve_maxband_milp
 from non_linear_webster import build_constraints, platoon_delay_exact
@@ -15,7 +15,7 @@ from non_linear_webster import build_constraints, platoon_delay_exact
 
 class ComparisonTests(unittest.TestCase):
     def test_bands_fit_greens_and_follow_travel_time(self):
-        for inputs, ids, limits in (corridor_data(DEFAULT_INPUT), example_data()):
+        for inputs, ids, limits in (corridor_data(DEFAULT_INPUT), corridor_data(HISTORICAL_INPUT), example_data()):
             with self.subTest(lights=ids):
                 q, s, n, travel, lost, _ = inputs
                 cycle, green, offsets, _, result = solve_maxband_milp(q, s, travel, lost, **limits)
@@ -50,8 +50,8 @@ class ComparisonTests(unittest.TestCase):
         valid = [v for v in result["start_delays"] if v is not None]
         self.assertAlmostEqual(min(valid), result["slsqp"]["delay_veh_h_per_h"])
 
-    def test_report_inputs_and_reconstructed_maxband(self):
-        historical, ids, limits = corridor_data(REPORT_INPUT)
+    def test_historical_inputs_and_starting_plan(self):
+        historical, ids, limits = corridor_data(HISTORICAL_INPUT)
         current, current_ids, current_limits = corridor_data(DEFAULT_INPUT)
         self.assertEqual(ids, current_ids)
         self.assertEqual(limits, current_limits)
@@ -59,18 +59,9 @@ class ComparisonTests(unittest.TestCase):
             np.testing.assert_array_equal(historical[index], current[index])
         np.testing.assert_array_equal(np.argwhere(historical[1] != current[1]), [[1, 2], [1, 3]])
 
-        reference = json.loads(REPORT_MAXBAND.read_bytes())
-        result = run_comparison(historical, limits, starts=3, slsqp_start=(100.0, 57.0),
-                                maxband_reference=reference)
+        result = run_comparison(historical, limits, starts=3, slsqp_start=HISTORICAL_SLSQP_START)
         self.assertAlmostEqual(result["zero_offsets"]["delay_veh_h_per_h"], 142.9, places=1)
-        self.assertAlmostEqual(result["maxband"]["delay_veh_h_per_h"], 126.3, places=1)
         self.assertEqual(result["slsqp_initial"], {"cycle_s": 100.0, "green_s": [57.0] * 4})
-
-        q, s, _, travel, lost, _ = historical
-        _, _, _, _, optimum = solve_maxband_milp(q, s, travel, lost, **limits)
-        narrower = {**reference, "bandwidth_s": [reference["bandwidth_s"][0] - 1, reference["bandwidth_s"][1]]}
-        with self.assertRaisesRegex(ValueError, "does not attain the optimal bandwidth"):
-            maxband_reference_plan(narrower, historical, -optimum.fun)
 
     def test_platoon_delay_including_cycle_boundary(self):
         for phase in (0, 17, 38, 75, 94):
@@ -79,8 +70,8 @@ class ComparisonTests(unittest.TestCase):
             self.assertAlmostEqual(platoon_delay_exact(phase, 40, 38, 100), wait.mean())
 
     def test_report_sensitivity_respects_the_other_clayton_limit(self):
-        inputs, ids, limits = corridor_data(REPORT_INPUT)
-        archive = json.loads(REPORT_INPUT.with_name("report_comparison.json").read_bytes())
+        inputs, ids, limits = corridor_data(HISTORICAL_INPUT)
+        archive = json.loads(HISTORICAL_INPUT.with_name("historical_comparison.json").read_bytes())
         probe = saturation_probe(inputs, limits, archive["slsqp"], ids.index("034"))
         np.testing.assert_allclose(probe["clayton_sb_nb_saturation"], [0.9, 0.9], atol=1e-7)
         cases = probe["cases"]
@@ -97,7 +88,7 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(stats["within_0_01_of_best"], 3)
 
     def test_convexity_trial_saves_a_feasible_platoon_counterexample(self):
-        inputs, _, limits = corridor_data(REPORT_INPUT)
+        inputs, _, limits = corridor_data(HISTORICAL_INPUT)
         trial = convexity_trial(inputs, limits, pairs=128, seed=42)
         self.assertEqual(trial["webster_only"]["violations"], 0)
         self.assertGreater(trial["with_platoons"]["violations"], 0)

@@ -14,9 +14,8 @@ from non_linear_webster import build_constraints, objective
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "results" / "optimizer_input.json"
-REPORT_INPUT = ROOT / "results" / "optimizer_input_v3.json"
-REPORT_MAXBAND = ROOT / "results" / "report_maxband_plan.json"
-REPORT_SLSQP_START = (100.0, 57.0)
+HISTORICAL_INPUT = ROOT / "results" / "optimizer_input_v3.json"
+HISTORICAL_SLSQP_START = (100.0, 57.0)
 
 
 def example_data():
@@ -66,32 +65,6 @@ def unpack_corridor(data):
     return (q, s, len(ids), travel, lost, param["p"]), ids, limits
 
 
-def maxband_reference_plan(reference, inputs, optimal_bandwidth):
-    """Check a saved timing plan against the MILP's optimum and both green bands."""
-    q, s, _, travel, lost, _ = inputs
-    cycle = reference["cycle_s"]
-    green = np.asarray(reference["green_s"])
-    offsets = np.asarray(reference["offsets_s"])
-    widths = np.asarray(reference["bandwidth_s"])
-    starts = np.asarray(reference["band_start_at_first_light_s"])
-
-    main, side = np.max(q[:, :2] / s[:, :2], axis=1), np.max(q[:, 2:] / s[:, 2:], axis=1)
-    expected_green = main / (main + side) * (cycle - lost)
-    if not np.allclose(green, expected_green, rtol=0, atol=1e-7):
-        raise ValueError("Reference MAXBAND plan does not use proportional green splits")
-
-    travel_from_first = np.r_[0.0, np.cumsum(travel)]
-    band_arrivals = starts + np.column_stack((travel_from_first, -travel_from_first))
-    local_starts = (band_arrivals - offsets[:, None] + 1e-8) % cycle - 1e-8
-    if np.any(widths < 0) or np.any(local_starts + widths > green[:, None] + 1e-7):
-        raise ValueError("Reference MAXBAND bands do not fit the green windows")
-
-    weighted_width = q[:, :2].sum(axis=0) @ widths / cycle
-    if not np.isclose(weighted_width, optimal_bandwidth, rtol=1e-9, atol=1e-7):
-        raise ValueError("Reference MAXBAND plan does not attain the optimal bandwidth")
-    return np.r_[cycle, green, offsets / cycle], widths.tolist()
-
-
 def feasible_timing(x, bounds, constraints):
     return (np.isfinite(x).all() and np.all(bounds.lb - 1e-7 <= x)
             and np.all(x <= bounds.ub + 1e-7)
@@ -104,7 +77,7 @@ def solve_slsqp(initial, inputs, bounds, constraints):
                     options={"maxiter": 500, "ftol": 1e-8})
 
 
-def run_comparison(inputs, limits, starts=100, seed=42, *, slsqp_start=None, maxband_reference=None):
+def run_comparison(inputs, limits, starts=100, seed=42, *, slsqp_start=None):
     q, s, n, travel, lost, share = inputs
     bounds, linear = build_constraints(q, s, lost, **limits)
     cycle, green, offsets, seconds, result = solve_maxband_milp(q, s, travel, lost, **limits)
@@ -116,12 +89,8 @@ def run_comparison(inputs, limits, starts=100, seed=42, *, slsqp_start=None, max
                     cycle_s=float(x[0]), green_s=x[1:n+1].tolist(),
                     offsets_s=(x[n+1:] * x[0]).tolist())
 
-    band_plan = np.r_[cycle, green, offsets]
-    widths = (result.x[1:3] * cycle).tolist()
-    if maxband_reference is not None:
-        band_plan, widths = maxband_reference_plan(maxband_reference, inputs, -result.fun)
-    band = record(band_plan, seconds)
-    band["bandwidth_s"] = widths
+    band = record(np.r_[cycle, green, offsets], seconds)
+    band["bandwidth_s"] = (result.x[1:3] * cycle).tolist()
     # Use one feasible cycle and split vector for every start. Only offsets change.
     base = np.r_[cycle, green, np.zeros(n)]
     fixed, _ = build_constraints(q, s, lost, **limits)
@@ -159,7 +128,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--input", type=Path, help="Pipeline optimizer_input.json (default: v4 archive)")
-    group.add_argument("--report", action="store_true", help="Reproduce the report's historical v3 comparison")
+    group.add_argument("--historical", "--report", action="store_true", dest="historical",
+                       help="Run the historical v3 inputs with the documented SLSQP starts")
     group.add_argument("--example", action="store_true", help="Use the original synthetic example")
     parser.add_argument("--starts", type=int)
     parser.add_argument("--seed", type=int, default=42)
@@ -173,26 +143,21 @@ def main():
         inputs, ids, limits = example_data()
         label = "Synthetic example"
     else:
-        input_path = REPORT_INPUT if args.report else args.input or DEFAULT_INPUT
+        input_path = HISTORICAL_INPUT if args.historical else args.input or DEFAULT_INPUT
         content = input_path.read_bytes().replace(b"\r\n", b"\n")
         data = json.loads(content)
         inputs, ids, limits = unpack_corridor(data)
         label = input_path.name
         provenance.update(dataset_version=data.get("dataset_version"),
                           input_sha256=sha256(content).hexdigest())
-    options = {}
-    if args.report:
-        reference = REPORT_MAXBAND.read_bytes().replace(b"\r\n", b"\n")
-        options.update(slsqp_start=REPORT_SLSQP_START, maxband_reference=json.loads(reference))
-        provenance.update(maxband_plan=REPORT_MAXBAND.name, maxband_sha256=sha256(reference).hexdigest())
     print(f"{label} | two-phase formula | fixed platoon share {inputs[-1]:.0%}")
-    report = run_comparison(inputs, limits, starts, args.seed, **options)
+    slsqp_start = HISTORICAL_SLSQP_START if args.historical else None
+    report = run_comparison(inputs, limits, starts, args.seed, slsqp_start=slsqp_start)
     report.update(dataset=label, light_order=ids, provenance=provenance)
-    precision = 1 if args.report else 2
     print(f"{'Method':<16} {'Delay (veh-h/h)':>16} {'Cycle (s)':>11} {'Runtime (s)':>13}")
     for name, key in (("Zero offsets", "zero_offsets"), ("MAXBAND", "maxband"), ("SLSQP", "slsqp")):
         row = report[key]
-        print(f"{name:<16} {row['delay_veh_h_per_h']:16.{precision}f} {row['cycle_s']:11.2f} {row['seconds']:13.4f}")
+        print(f"{name:<16} {row['delay_veh_h_per_h']:16.2f} {row['cycle_s']:11.2f} {row['seconds']:13.4f}")
     valid = sum(d is not None for d in report["start_delays"])
     print(f"Converged feasible SLSQP starts: {valid}/{starts}. All delays are formula estimates.")
     if args.output:

@@ -8,7 +8,7 @@ import numpy as np
 from scipy import __version__ as scipy_version
 
 from compare_models import (
-    REPORT_INPUT, REPORT_SLSQP_START, feasible_timing, run_comparison,
+    HISTORICAL_INPUT, HISTORICAL_SLSQP_START, feasible_timing, run_comparison,
     solve_slsqp, unpack_corridor,
 )
 from non_linear_webster import build_constraints, objective
@@ -126,10 +126,10 @@ def main():
     if args.pairs < 1 or args.seed < 0:
         parser.error("--pairs must be positive and --seed must be nonnegative")
 
-    content = REPORT_INPUT.read_bytes().replace(b"\r\n", b"\n")
+    content = HISTORICAL_INPUT.read_bytes().replace(b"\r\n", b"\n")
     data = json.loads(content)
     inputs, ids, limits = unpack_corridor(data)
-    comparison = run_comparison(inputs, limits, seed=args.seed, slsqp_start=REPORT_SLSQP_START)
+    comparison = run_comparison(inputs, limits, seed=args.seed, slsqp_start=HISTORICAL_SLSQP_START)
     result = dict(dataset_version=data["dataset_version"], input_sha256=sha256(content).hexdigest(),
                   numpy=np.__version__, scipy=scipy_version, seed=args.seed,
                   slsqp_initial=comparison["slsqp_initial"],

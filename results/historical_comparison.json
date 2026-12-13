@@ -4,7 +4,7 @@
   "seed": 42,
   "zero_offsets": {
     "delay_veh_h_per_h": 142.92745275189293,
-    "seconds": 0.008017200001631863,
+    "seconds": 0.017387399995641317,
     "cycle_s": 125.87205439180553,
     "green_s": [
       35.98705450261476,
@@ -20,8 +20,8 @@
     ]
   },
   "maxband": {
-    "delay_veh_h_per_h": 126.29478774281749,
-    "seconds": 0.013962400000309572,
+    "delay_veh_h_per_h": 126.41579890092572,
+    "seconds": 0.012403799999447074,
     "cycle_s": 123.13035997567044,
     "green_s": [
       36.08432151105362,
@@ -32,7 +32,7 @@
     "offsets_s": [
       0.0,
       34.76,
-      28.25,
+      27.92422664440204,
       120.42071995134084
     ],
     "bandwidth_s": [
@@ -42,7 +42,7 @@
   },
   "slsqp": {
     "delay_veh_h_per_h": 114.2254554117821,
-    "seconds": 8.486963299998024,
+    "seconds": 8.264742999999726,
     "cycle_s": 124.836879645428,
     "green_s": [
       36.0728925912114,
@@ -179,8 +179,6 @@
     "numpy": "2.5.5",
     "scipy": "1.18.1",
     "dataset_version": "v3",
-    "input_sha256": "dd4309354f4ad8a8d1b290f8204eddf9d8eb16cd418655493f39bcf64801ea6f",
-    "maxband_plan": "report_maxband_plan.json",
-    "maxband_sha256": "0e06a99b7ec76aefb90c8ba73ce28f0196dc83dca0b252e8a9fbec5656f286b2"
+    "input_sha256": "dd4309354f4ad8a8d1b290f8204eddf9d8eb16cd418655493f39bcf64801ea6f"
   }
 }

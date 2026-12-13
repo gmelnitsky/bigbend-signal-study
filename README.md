@@ -28,17 +28,19 @@ python scripts/check_results.py
 
 The check verifies the archived input, plan and output hashes available here. It pairs runs by both route seed and SUMO seed, then recomputes the seven rows of Table 1, the five intervals in Figure 1 and the rank correlation for 30 training plans.
 
+The [run manifest](results/run_manifest.json) records the code and input hashes from the [original SUMO run revision](https://github.com/gmelnitsky/bigbend-signal-study/tree/61d0dd21e259b229e0fab8719b588d455bd0ed97). Some paths and packaging code changed for this submission. The replay command uses the saved plans and seeds to check the archived results with the packaged simulator code.
+
 | Report material | Source and evidence |
 | --- | --- |
 | Turning counts, signal timing and assumptions | [County files](pipeline/data/measured/), [network and traffic data](pipeline/data/raw/), [settings](pipeline/config/) |
-| Two-phase MAXBAND and nonlinear comparison | [Report reconstruction and v4 comparison](models/README.md), [historical inputs](results/optimizer_input_v3.json), [report reconstruction results](results/report_comparison.json) |
+| Two-phase MAXBAND and nonlinear comparison | [Historical and updated comparisons](models/README.md), [historical inputs](results/optimizer_input_v3.json), [historical rerun](results/historical_comparison.json), [v4 archive](results/comparison.json) |
 | SLSQP restarts, saturation sensitivity and convexity | [Historical model audit](models/README.md#restart-sensitivity-and-convexity-checks), [audit results](results/report_diagnostics.json) |
 | Revised delay formula and SUMO evaluation | [Formula](pipeline/src/formula.py), [signal plans](results/plans/), [simulation code](pipeline/src/run_sumo.py) |
 | Table 1 and Figure 1 | [Plan means](results/results_summary.json), [paired differences](results/search/evaluation.json), [figure script](scripts/plot_results.py) |
 | Computational cost and search quality | [Prediction sample](results/search/prediction.csv), [search history](results/search/optimization.csv), [timings](results/search/summary.json) |
 | Software, seeds and checksums | [Original run manifest](results/run_manifest.json), [pinned packages](pipeline/requirements.txt) |
 
-The [two-phase comparison](models/README.md) reproduces the report's fixed-share estimates of 142.9 with zero offsets, 126.3 with MAXBAND and 114.2 with SLSQP, in vehicle-hours of delay per hour. It uses the historical v3 corridor inputs and an equally optimal MAXBAND schedule reconstructed at the report's precision. The revised formula used for the optimized plans in Table 1 accounts for directional through greens and limits platoons by available upstream traffic.
+The [historical two-phase comparison](models/README.md) reruns the archived v3 inputs and estimates 142.93 with zero offsets, 126.42 with MAXBAND, and 114.23 with SLSQP, in vehicle-hours of delay per hour. The model notes explain the later Forsyth capacity correction and the small difference from the report's MAXBAND estimate. The revised formula used for the optimized plans in Table 1 accounts for directional through greens and limits platoons by available upstream traffic.
 
 ## Run the code
 
@@ -65,7 +67,7 @@ Run any of these commands from the root with the environment active.
 | Goal | Command |
 | --- | --- |
 | Redraw Figure 1 | `python scripts/plot_results.py` |
-| Reproduce the report's zero-offset, MAXBAND and SLSQP estimates | `python models/compare_models.py --report --output build/report-comparison.json` |
+| Rerun the historical zero-offset, MAXBAND and SLSQP comparison | `python models/compare_models.py --historical --output build/historical-comparison.json` |
 | Check restarts, saturation limits and convexity | `python models/audit_report.py --output build/report-diagnostics.json` |
 | Replay the three main plans on one scenario | `python scripts/replay.py --spot-check` |
 | Replay all 11 archived plans on ten scenarios | `python scripts/replay.py --workers 4` |
@@ -75,6 +77,16 @@ Run any of these commands from the root with the environment active.
 The replay rebuilds the network and demand using the saved corridor and plans. It compares each simulated row with the archive. A full rebuild also repeats the optimization, so solutions and runtimes may vary. The short run checks the workflow and uses a smaller sample than the report.
 
 New results go to `build/` or `pipeline/build/`. New plans go to `pipeline/plans/`. The [archive](results/) stays separate. See the [pipeline guide](pipeline/README.md) for the measurement window, seed assignments, local website and output files.
+
+### Submission archive
+
+From a Git checkout, package the checked-out revision with:
+
+```sh
+git -c core.autocrlf=false archive --format=zip --prefix=Big_Bend_Submission/ --output=../Big_Bend_Submission.zip HEAD
+```
+
+The archive includes the models, pipeline, original inputs, tests and saved results. Git's export rule leaves the team report drafts out of the software package. The website download covers the SUMO pipeline. The repository archive contains the two-phase models and their evidence as well.
 
 ### Tests
 
