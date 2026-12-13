@@ -7,9 +7,11 @@ def build_constraints(q, s, L, C_min=60.0, C_max=150.0, g_min=10.0, x_max=0.9):
     """
     q, s: NumPy arrays of shape (N, 4) in vehicles/hour [forward, reverse, cross 1, cross 2]
     L: total lost seconds per cycle, scalar or one value per light
+    x_max: saturation limit, scalar or one value per approach in an (N, 4) array
     """
     N = q.shape[0]
     L = np.broadcast_to(L, (N,))
+    x_max = np.broadcast_to(x_max, q.shape)
     num_vars = 1 + 2 * N  # [C, g_0..g_{N-1}, w_0..w_{N-1}]
 
     # 1. BOX BOUNDS
@@ -46,17 +48,18 @@ def build_constraints(q, s, L, C_min=60.0, C_max=150.0, g_min=10.0, x_max=0.9):
         for a in [0, 1]:
             row = np.zeros(num_vars)
             row[0] = q[i, a]
-            row[1 + i] = -x_max * s[i, a]
+            row[1 + i] = -x_max[i, a] * s[i, a]
             A_rows.append(row)
             ub_rows.append(0.0)
 
         # Side streets (columns 2 and 3): g_ia = C - L - g_i
         for a in [2, 3]:
             row = np.zeros(num_vars)
-            row[0] = q[i, a] - x_max * s[i, a]
-            row[1 + i] = x_max * s[i, a]
+            capacity = x_max[i, a] * s[i, a]
+            row[0] = q[i, a] - capacity
+            row[1 + i] = capacity
             A_rows.append(row)
-            ub_rows.append(-x_max * s[i, a] * L[i])
+            ub_rows.append(-capacity * L[i])
 
     A = np.array(A_rows)
     lb = np.full(len(ub_rows), -np.inf)

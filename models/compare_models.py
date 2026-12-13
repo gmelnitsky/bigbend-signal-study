@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "results" / "optimizer_input.json"
 REPORT_INPUT = ROOT / "results" / "optimizer_input_v3.json"
 REPORT_MAXBAND = ROOT / "results" / "report_maxband_plan.json"
+REPORT_SLSQP_START = (100.0, 57.0)
 
 
 def example_data():
@@ -91,27 +92,29 @@ def maxband_reference_plan(reference, inputs, optimal_bandwidth):
     return np.r_[cycle, green, offsets / cycle], widths.tolist()
 
 
+def feasible_timing(x, bounds, constraints):
+    return (np.isfinite(x).all() and np.all(bounds.lb - 1e-7 <= x)
+            and np.all(x <= bounds.ub + 1e-7)
+            and np.all(constraints.A @ x <= constraints.ub + 1e-6))
+
+
+def solve_slsqp(initial, inputs, bounds, constraints):
+    return minimize(objective, initial, args=(inputs,), method="SLSQP",
+                    bounds=bounds, constraints=[constraints],
+                    options={"maxiter": 500, "ftol": 1e-8})
+
+
 def run_comparison(inputs, limits, starts=100, seed=42, *, slsqp_start=None, maxband_reference=None):
     q, s, n, travel, lost, share = inputs
     bounds, linear = build_constraints(q, s, lost, **limits)
     cycle, green, offsets, seconds, result = solve_maxband_milp(q, s, travel, lost, **limits)
 
-    def feasible(x):
-        return (np.isfinite(x).all() and np.all(bounds.lb - 1e-7 <= x)
-                and np.all(x <= bounds.ub + 1e-7)
-                and np.all(linear.A @ x <= linear.ub + 1e-6))
-
     def record(x, elapsed):
-        if not feasible(x):
+        if not feasible_timing(x, bounds, linear):
             raise ValueError("Solver returned an infeasible plan")
         return dict(delay_veh_h_per_h=float(objective(x, inputs)), seconds=elapsed,
                     cycle_s=float(x[0]), green_s=x[1:n+1].tolist(),
                     offsets_s=(x[n+1:] * x[0]).tolist())
-
-    def solve(initial, box):
-        return minimize(objective, initial, args=(inputs,), method="SLSQP",
-                        bounds=box, constraints=[linear],
-                        options={"maxiter": 500, "ftol": 1e-8})
 
     band_plan = np.r_[cycle, green, offsets]
     widths = (result.x[1:3] * cycle).tolist()
@@ -124,7 +127,7 @@ def run_comparison(inputs, limits, starts=100, seed=42, *, slsqp_start=None, max
     fixed, _ = build_constraints(q, s, lost, **limits)
     fixed.ub[n+1:] = 0
     begin = time.perf_counter()
-    uncoordinated = solve(base, fixed)
+    uncoordinated = solve_slsqp(base, inputs, fixed, linear)
     if not uncoordinated.success:
         raise RuntimeError(f"Zero-offset optimization failed: {uncoordinated.message}")
     zero = record(uncoordinated.x, time.perf_counter() - begin)
@@ -139,8 +142,8 @@ def run_comparison(inputs, limits, starts=100, seed=42, *, slsqp_start=None, max
     for _ in range(starts):
         x = base.copy()
         x[n+2:] = rng.random(n-1)
-        run = solve(x, bounds)
-        ok = run.success and feasible(run.x) and np.isfinite(run.fun)
+        run = solve_slsqp(x, inputs, bounds, linear)
+        ok = run.success and feasible_timing(run.x, bounds, linear) and np.isfinite(run.fun)
         scores.append(float(run.fun) if ok else None)
         if ok and (best is None or run.fun < best.fun):
             best = run
@@ -180,7 +183,7 @@ def main():
     options = {}
     if args.report:
         reference = REPORT_MAXBAND.read_bytes().replace(b"\r\n", b"\n")
-        options.update(slsqp_start=(100.0, 57.0), maxband_reference=json.loads(reference))
+        options.update(slsqp_start=REPORT_SLSQP_START, maxband_reference=json.loads(reference))
         provenance.update(maxband_plan=REPORT_MAXBAND.name, maxband_sha256=sha256(reference).hexdigest())
     print(f"{label} | two-phase formula | fixed platoon share {inputs[-1]:.0%}")
     report = run_comparison(inputs, limits, starts, args.seed, **options)

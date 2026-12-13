@@ -26,9 +26,29 @@ python models/compare_models.py --input results/optimizer_input.json --output bu
 python models/compare_models.py --example
 ```
 
-The report command starts SLSQP at a 100-second cycle with 57-second main-road greens, as stated in the report. The v4 command starts with MAXBAND's cycle and greens, as in its [archived run](../results/comparison.json). Both default to 100 starts with seed 42 and vary the last three initial offsets. The first light anchors the common clock. The report reconstruction recorded 95 feasible converged starts and a 25.1% spread between the best and worst converged delays. It records the actual scores and runtime for this rerun. The original local-minimum counts and sensitivity estimate could not be verified. After rebuilding the pipeline, use `--input pipeline/build/optimizer_input.json` to compare timing plans on a new export. The illustrative example uses a 70% platoon share and ten starts.
+The report command starts SLSQP at a 100-second cycle with 57-second main-road greens, as stated in the report. The v4 command starts with MAXBAND's cycle and greens, as in its [archived run](../results/comparison.json). Both default to 100 starts with seed 42 and vary the last three initial offsets. The first light anchors the common clock. After rebuilding the pipeline, use `--input pipeline/build/optimizer_input.json` to compare timing plans on a new export. The illustrative example uses a 70% platoon share and ten starts.
 
 The [driver](compare_models.py) orders approaches as southbound, northbound, eastbound and westbound. New JSON outputs record the NumPy and SciPy versions, the initial cycle and greens, and the input file's SHA-256 with CRLF normalized to LF. Failed or infeasible starts are recorded as `null` and excluded from the minimum.
+
+## Restart, sensitivity and convexity checks
+
+```sh
+python models/audit_report.py --output build/report-diagnostics.json
+```
+
+The [saved audit](../results/report_diagnostics.json) uses v3 and the pinned NumPy and SciPy versions. It reruns the 100 SLSQP starts, reoptimizes locally under the relaxed saturation limits, and tests the convexity inequality on fresh feasible timing pairs. The original restart and convexity logs are unavailable.
+
+| Check | Report | Reproduction |
+| --- | --- | --- |
+| SLSQP best and worst | Best 114.2 veh-h/h, worst about 25% higher | Best 114.225, worst 142.928, a 25.1% spread |
+| SLSQP restart counts | 15–16 distinct solutions and about 30% near the best | 95 feasible converged starts, 25 distinct delay scores rounded to 0.001, 16 of 95 within 0.001 of the best and 20 of 95 within 0.01 |
+| Raise the saturation cap from 90% to 91% | About 0.19 veh-h/h attributed to Clayton southbound | 0.0000 for southbound alone, 0.1942 for both Clayton main-road directions, and 0.1942 corridor-wide |
+| Convexity without platoons | 0 violations in 20,000 pairs | 0 violations |
+| Convexity with an 80% platoon share | 5,975 violations in 20,000 pairs (29.88%) | 5,926 violations (29.63%) and a saved counterexample |
+
+At Clayton, both main-road directions have the same flow-to-capacity ratio and use the same green. Both reach 90% saturation in the best plan. Relaxing the southbound constraint leaves the identical northbound constraint binding. The 0.1942 saving comes from reoptimizing when both constraints are relaxed. This check measures a finite change in the estimated delay, and the original multiplier calculation is unavailable.
+
+The convexity audit draws two plans and one blend per pair with seed 42. It samples cycles uniformly over the feasible interval and samples each green uniformly within its feasible interval at that cycle. Both objectives use the same pairs and a tolerance of 10⁻⁹ veh-h/h. The Webster result describes these draws. The saved violating pair establishes nonconvexity for the platoon objective.
 
 ## How the models fit together
 

@@ -32,6 +32,7 @@ The check verifies the archived input, plan and output hashes available here. It
 | --- | --- |
 | Turning counts, signal timing and assumptions | [County files](pipeline/data/measured/), [network and traffic data](pipeline/data/raw/), [settings](pipeline/config/) |
 | Two-phase MAXBAND and nonlinear comparison | [Report reconstruction and v4 comparison](models/README.md), [historical inputs](results/optimizer_input_v3.json), [report reconstruction results](results/report_comparison.json) |
+| SLSQP restarts, saturation sensitivity and convexity | [Historical model audit](models/README.md#restart-sensitivity-and-convexity-checks), [audit results](results/report_diagnostics.json) |
 | Revised delay formula and SUMO evaluation | [Formula](pipeline/src/formula.py), [signal plans](results/plans/), [simulation code](pipeline/src/run_sumo.py) |
 | Table 1 and Figure 1 | [Plan means](results/results_summary.json), [paired differences](results/search/evaluation.json), [figure script](scripts/plot_results.py) |
 | Computational cost and search quality | [Prediction sample](results/search/prediction.csv), [search history](results/search/optimization.csv), [timings](results/search/summary.json) |
@@ -65,6 +66,7 @@ Run any of these commands from the root with the environment active.
 | --- | --- |
 | Redraw Figure 1 | `python scripts/plot_results.py` |
 | Reproduce the report's zero-offset, MAXBAND and SLSQP estimates | `python models/compare_models.py --report --output build/report-comparison.json` |
+| Check restarts, saturation limits and convexity | `python models/audit_report.py --output build/report-diagnostics.json` |
 | Replay the three main plans on one scenario | `python scripts/replay.py --spot-check` |
 | Replay all 11 archived plans on ten scenarios | `python scripts/replay.py --workers 4` |
 | Check the complete workflow with a shorter search and two evaluation draws | `python -X utf8 pipeline/run_all.py --smoke` |

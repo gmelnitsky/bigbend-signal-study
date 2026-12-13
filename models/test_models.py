@@ -4,6 +4,7 @@ import unittest
 
 import numpy as np
 
+from audit_report import convexity_trial, restart_statistics, saturation_probe
 from compare_models import (
     DEFAULT_INPUT, REPORT_INPUT, REPORT_MAXBAND, corridor_data, example_data,
     maxband_reference_plan, run_comparison,
@@ -76,6 +77,35 @@ class ComparisonTests(unittest.TestCase):
             arrivals = (phase + (np.arange(4000) + 0.5) / 100) % 100
             wait = np.where(arrivals < 38, 0, 100 - arrivals)
             self.assertAlmostEqual(platoon_delay_exact(phase, 40, 38, 100), wait.mean())
+
+    def test_report_sensitivity_respects_the_other_clayton_limit(self):
+        inputs, ids, limits = corridor_data(REPORT_INPUT)
+        archive = json.loads(REPORT_INPUT.with_name("report_comparison.json").read_bytes())
+        probe = saturation_probe(inputs, limits, archive["slsqp"], ids.index("034"))
+        np.testing.assert_allclose(probe["clayton_sb_nb_saturation"], [0.9, 0.9], atol=1e-7)
+        cases = probe["cases"]
+        self.assertAlmostEqual(cases["clayton_sb_only"]["saving_veh_h_per_h"], 0.0, places=5)
+        self.assertAlmostEqual(cases["clayton_sb_and_nb"]["saving_veh_h_per_h"], 0.19, places=2)
+        self.assertAlmostEqual(cases["all_approaches"]["saving_veh_h_per_h"],
+                               cases["clayton_sb_and_nb"]["saving_veh_h_per_h"], places=5)
+
+    def test_restart_counts_exclude_failed_runs(self):
+        stats = restart_statistics([114.2, None, 114.2005, 114.205, 142.9])
+        self.assertEqual(stats["starts"], 5)
+        self.assertEqual(stats["feasible_converged"], 4)
+        self.assertEqual(stats["within_0_001_of_best"], 2)
+        self.assertEqual(stats["within_0_01_of_best"], 3)
+
+    def test_convexity_trial_saves_a_feasible_platoon_counterexample(self):
+        inputs, _, limits = corridor_data(REPORT_INPUT)
+        trial = convexity_trial(inputs, limits, pairs=128, seed=42)
+        self.assertEqual(trial["webster_only"]["violations"], 0)
+        self.assertGreater(trial["with_platoons"]["violations"], 0)
+        counterexample = trial["with_platoons"]["largest_violation"]
+        weight = counterexample["weight"]
+        chord = weight * counterexample["delay_a"] + (1 - weight) * counterexample["delay_b"]
+        self.assertAlmostEqual(counterexample["delay_blend"] - chord,
+                               trial["with_platoons"]["largest_gap_veh_h_per_h"])
 
     def test_infeasible_cycle(self):
         (q, s, _, travel, lost, _), _, _ = example_data()

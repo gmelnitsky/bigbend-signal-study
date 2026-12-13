@@ -1,0 +1,112 @@
+{
+  "dataset_version": "v3",
+  "input_sha256": "dd4309354f4ad8a8d1b290f8204eddf9d8eb16cd418655493f39bcf64801ea6f",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "seed": 42,
+  "slsqp_initial": {
+    "cycle_s": 100.0,
+    "green_s": [
+      57.0,
+      57.0,
+      57.0,
+      57.0
+    ]
+  },
+  "restarts": {
+    "starts": 100,
+    "feasible_converged": 95,
+    "distinct_scores_rounded_to_0_001": 25,
+    "within_0_001_of_best": 16,
+    "within_0_01_of_best": 20,
+    "best_delay_veh_h_per_h": 114.2254554117821,
+    "worst_delay_veh_h_per_h": 142.9275265583697,
+    "worst_above_best_pct": 25.127561140480292
+  },
+  "sensitivity": {
+    "initial_cap": 0.9,
+    "relaxed_cap": 0.91,
+    "original_delay_veh_h_per_h": 114.2254554117821,
+    "clayton_sb_nb_flow_ratios": [
+      0.42614872222222216,
+      0.42614872222222216
+    ],
+    "clayton_sb_nb_saturation": [
+      0.9000000000000002,
+      0.9000000000000002
+    ],
+    "cases": {
+      "clayton_sb_only": {
+        "delay_veh_h_per_h": 114.2254554117821,
+        "saving_veh_h_per_h": 0.0,
+        "clayton_sb_nb_saturation": [
+          0.9000000000000002,
+          0.9000000000000002
+        ]
+      },
+      "clayton_sb_and_nb": {
+        "delay_veh_h_per_h": 114.03123553461367,
+        "saving_veh_h_per_h": 0.19421987716842182,
+        "clayton_sb_nb_saturation": [
+          0.908339683130509,
+          0.908339683130509
+        ]
+      },
+      "all_approaches": {
+        "delay_veh_h_per_h": 114.03123553461367,
+        "saving_veh_h_per_h": 0.19421987716842182,
+        "clayton_sb_nb_saturation": [
+          0.908339683130509,
+          0.908339683130509
+        ]
+      }
+    }
+  },
+  "convexity": {
+    "pairs": 20000,
+    "seed": 42,
+    "feasible_cycle_bounds_s": [
+      123.13035997567037,
+      150.0
+    ],
+    "tolerance_veh_h_per_h": 1e-09,
+    "webster_only": {
+      "platoon_share": 0.0,
+      "violations": 0,
+      "largest_gap_veh_h_per_h": -7.533247332958126e-05
+    },
+    "with_platoons": {
+      "platoon_share": 0.8,
+      "violations": 5926,
+      "largest_gap_veh_h_per_h": 22.784144272224296,
+      "largest_violation": {
+        "plan_a": [
+          146.2557538625662,
+          37.093396360632134,
+          66.25855234779974,
+          79.45149066744129,
+          72.60089373008084,
+          0.0,
+          0.5128511183781327,
+          0.6643386272701017,
+          0.08262877971385536
+        ],
+        "plan_b": [
+          147.02609415390765,
+          43.55690537166059,
+          80.80148611470848,
+          75.59712436425693,
+          74.21223347877833,
+          0.0,
+          0.9324237830455213,
+          0.19933323490514873,
+          0.857719890460154
+        ],
+        "weight": 0.552938249463058,
+        "delay_a": 129.1736435715338,
+        "delay_b": 141.81195829339455,
+        "delay_blend": 157.60789494714996
+      }
+    }
+  }
+}
