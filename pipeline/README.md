@@ -4,16 +4,16 @@ CSE 5403 traffic-signal project. Four Big Bend signals run north to south from F
 
 ## Reproduce the results
 
-Use Python 3.12 and Node.js 22 or later. The pinned Python requirements install SUMO 1.28.0 as well as its tools. The ZIP includes all four County PDFs and the hand-transcribed count CSVs.
+Use Python 3.12 and Node.js 22 or later. The pinned Python requirements install SUMO 1.28.0 as well as its tools. The data directory includes all four County PDFs and the hand-transcribed count CSVs.
 
-On macOS or Linux, from the pipeline directory:
+On macOS or Linux, from the pipeline directory.
 
 ```sh
 bash run_all.sh
 bash run_all.sh --smoke
 ```
 
-On Windows PowerShell, from the pipeline directory:
+On Windows PowerShell, from the pipeline directory.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -23,13 +23,13 @@ py -3.12 -m venv .venv
 
 The full run uses 30 formula starts, 30 formula-prediction samples, a 120-call simulator-search budget, and 10 paired held-out runs per plan. It can take tens of minutes. Use `--smoke` to check the entire workflow with a shorter search and two held-out draws. Use `--workers N` to limit concurrent scoring processes. A positional integer sets the held-out draw count.
 
-The command verifies the original inputs, builds the corridor and SUMO network, generates route draws, creates the baseline and formula plans, runs Study 1 training, scores every saved plan on held-out draws, checks volumes, and regenerates the review page, report, site, and ZIP. It stops at the failing stage. The paired results are in `build/study1/evaluation.json`. See `build/run_manifest.json` for the run settings, hashes, and seed assignments, and `build/runs/` for per-draw metrics and SUMO logs.
+The command verifies the original inputs, builds the corridor and SUMO network, generates route draws, creates the baseline and formula plans, runs the prediction test and simulator search, scores every saved plan on held-out draws, checks volumes, and regenerates the review page, report, site, and ZIP. It stops at the failing stage. The paired results are in `build/study1/evaluation.json`. See `build/run_manifest.json` for the run settings, hashes, and seed assignments, and `build/runs/` for per-draw metrics and SUMO logs.
 
 Use `build/site/held-out-runs.csv` to audit the reported statistics without running SUMO. Each row gives both seeds, the two delay components, arrivals, congestion measures and all 16 stop-line counts for one plan. The CSV is a copy of `build/runs/all_runs.csv`. For a spot check after the full run, `python -X utf8 src/run_sumo.py county-current --seeds 1` writes to a separate directory under `build/runs/`. Use `--output-dir PATH` to choose its location.
 
 Open `REVIEW.html` for the local report preview. To preview the site and demo, run `python -m http.server --directory build/site` and open `http://localhost:8000`.
 
-Run the regression checks from the pipeline directory with the project environment active:
+Run the regression checks from the pipeline directory with the project environment active.
 
 ```sh
 python -X utf8 -m unittest discover -s tests
@@ -44,9 +44,9 @@ node --test tests/mini.test.js
 - Each plan specifies a cycle in seconds, effective Big Bend green `g_main`, and `offset_s` at the start of the Big Bend block on the shared clock. The directional through greens can start later. The formula uses the same ring schedule as SUMO for progression. Its Webster terms use effective block green and block-level saturation estimates. The optimizer JSON exports per-light clearance-based lost time, vehicle minima, turn shares, saturation parameters and directional platoon bounds. Use `plans.check(plan, cor, optimizer_candidate=True)` to check a candidate against the study constraints.
 - The real counts inform both the input rates and the interior balancing flows. `build/report/validation.md` is an in-sample volume-fit check with actual stop-line crossings. Independent travel times and queues would be needed to calibrate corridor performance in the field.
 
-## Study 1 and metrics
+## Optimization and metrics
 
-The stand-in uses multistart SLSQP on the formula. The simulator search uses Nelder–Mead from that plan with two fixed training scenarios. The saved plans are evaluated on separate route draws and separate SUMO driving seeds, paired across plans. Positive paired savings favor the simulator-search plan. The comparison reports a paired t interval across the draws.
+The variable-cycle plan uses multistart SLSQP on the formula. The simulator search uses Nelder–Mead from that plan with two fixed training scenarios. The saved plans are evaluated on separate route draws and separate SUMO driving seeds, paired across plans. Positive paired savings favor the simulator-search plan. The comparison reports a paired t interval across the draws.
 
 The corrected network models right turns into and out of three mid-block access points. Netconvert's turn directions are checked at all 12 connections. Training uses route seeds 42–43 and driving seeds 1–2. The ten held-out scenarios for this network use route seeds 2042–2051 and driving seeds 2001–2010. The report also gives paired differences for the fixed-cycle comparisons.
 

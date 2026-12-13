@@ -1,4 +1,4 @@
-"""Study 1 compares the formula stand-in with simulation-in-the-loop search.
+"""Compare the optimized formula plan with simulation-in-the-loop search.
 
 The prediction check and search use the training route and driving draws.
 run_sumo.py scores the two saved plans on a separate paired evaluation set.
@@ -48,7 +48,7 @@ def prediction(cor, count, scenarios):
     draws = [formula.sample(cor, rng) for _ in range(count)]
     def compare(item):
         index, (C, g, o) = item
-        candidate = plan_from(cor, C, g, o, f"_study1_prediction_{index}", "Study 1 prediction sample")
+        candidate = plan_from(cor, C, g, o, f"_study1_prediction_{index}", "Formula prediction sample")
         simulated, teleports = training_delay(candidate, scenarios)
         row = dict(sample=index, cycle_s=C, formula_delay=formula.evaluate(cor, C, g, o),
                    sumo_delay=simulated, teleports=teleports)
@@ -81,7 +81,7 @@ def search(cor, budget, scenarios):
             if violation < -1e-7:
                 score = 1e4 - violation
             else:
-                candidate = plan_from(cor, C, g, o, "study1-sumo-loop", "Nelder–Mead on training SUMO draws from the formula stand-in")
+                candidate = plan_from(cor, C, g, o, "study1-sumo-loop", "Nelder–Mead on training SUMO draws from the variable-cycle formula plan")
                 score, teleports = training_delay(candidate, scenarios, executor)
                 row.update(sumo_delay=score, status="scored", launches=len(scenarios), teleports=teleports)
                 if best is None or score < best[0]:
@@ -111,7 +111,7 @@ def search(cor, budget, scenarios):
         minimize(objective, z0, method="Nelder-Mead",
                  options=dict(maxfev=budget, initial_simplex=np.array(simplex), xatol=1e-2, fatol=0.5))
     if best is None:
-        raise RuntimeError("Study 1 search produced no feasible SUMO candidate.")
+        raise RuntimeError("Simulator search produced no feasible SUMO candidate.")
     plans.check(best[1], cor, optimizer_candidate=True)
     plans.save(best[1])
     return history, best[0]
@@ -131,14 +131,14 @@ def figures(rows, history):
     fig, ax = plt.subplots(figsize=(5, 4))
     ax.scatter([row["formula_delay"] for row in rows], [row["sumo_delay"] for row in rows], s=18)
     ax.set(xlabel="Formula delay (veh-h/h)", ylabel="Training SUMO delay (veh-h/h)",
-           title="Study 1 · Formula prediction")
+           title="Formula prediction")
     fig.tight_layout()
     fig.savefig(OUT / "prediction.png", dpi=150)
     plt.close(fig)
     scored = [row for row in history if row["sumo_delay"] is not None]
     fig, ax = plt.subplots(figsize=(5, 3.5))
     ax.step([row["evaluation"] for row in scored], np.minimum.accumulate([row["sumo_delay"] for row in scored]), where="post")
-    ax.set(xlabel="Objective calls", ylabel="Best training delay (veh-h/h)", title="Study 1 · Simulator search")
+    ax.set(xlabel="Objective calls", ylabel="Best training delay (veh-h/h)", title="Simulator search")
     fig.tight_layout()
     fig.savefig(OUT / "convergence.png", dpi=150)
     plt.close(fig)
@@ -174,7 +174,7 @@ def main():
     )
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1, allow_nan=False) + "\n", encoding="utf-8")
     figures(rows, history)
-    print(f"Study 1 search finished with {summary['sumo_loop']['sumo_launches']} training SUMO launches.")
+    print(f"Simulator search finished with {summary['sumo_loop']['sumo_launches']} training SUMO launches.")
 
 
 if __name__ == "__main__":

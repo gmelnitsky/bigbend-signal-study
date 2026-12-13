@@ -1,15 +1,17 @@
 import time
 import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp, minimize
+from scipy.optimize import Bounds, LinearConstraint, milp
 
 
 def solve_maxband_milp(q, s, travel_time, L, C_min=60.0, C_max=150.0, g_min=10.0, x_max=0.9):
     """
-    Solves Little's MAXBAND Mixed-Integer Linear Program using scipy.optimize.milp (HiGHS).
+    Two-way MAXBAND with proportional green splits and symmetric travel times.
+    EB/WB denote forward/reverse (southbound/northbound on Big Bend).
     Returns C_opt, g_opt, w_opt (normalized offsets in [0, 1)), solve_time, and milp_result.
     """
     t0 = time.perf_counter()
     N = q.shape[0]
+    L = np.broadcast_to(L, (N,))
 
     # Critical flow ratios per phase at each intersection
     y_main = np.maximum(q[:, 0] / s[:, 0], q[:, 1] / s[:, 1])  # max(EB, WB)
@@ -22,12 +24,15 @@ def solve_maxband_milp(q, s, travel_time, L, C_min=60.0, C_max=150.0, g_min=10.0
 
     for i in range(N):
         # g_main >= g_min  =>  alpha_i * (1 - L*z) >= g_min * z
-        z_max = min(z_max, alpha[i] / (g_min + alpha[i] * L))
+        z_max = min(z_max, alpha[i] / (g_min + alpha[i] * L[i]))
         # g_side >= g_min  =>  (1 - alpha_i) * (1 - L*z) >= g_min * z
-        z_max = min(z_max, (1.0 - alpha[i]) / (g_min + (1.0 - alpha[i]) * L))
+        z_max = min(z_max, (1.0 - alpha[i]) / (g_min + (1.0 - alpha[i]) * L[i]))
         # Capacity x <= x_max  =>  y <= x_max * lambda
-        z_max = min(z_max, (1.0 - y_main[i] / (x_max * alpha[i])) / L)
-        z_max = min(z_max, (1.0 - y_side[i] / (x_max * (1.0 - alpha[i]))) / L)
+        z_max = min(z_max, (1.0 - y_main[i] / (x_max * alpha[i])) / L[i])
+        z_max = min(z_max, (1.0 - y_side[i] / (x_max * (1.0 - alpha[i]))) / L[i])
+
+    if z_max < z_min - 1e-12:
+        raise ValueError("No feasible common cycle for proportional splits")
 
     # Decision vector layout (total = 3*N + 2 variables):
     # [0]: z = 1/C
@@ -72,7 +77,7 @@ def solve_maxband_milp(q, s, travel_time, L, C_min=60.0, C_max=150.0, g_min=10.0
         row_eb = np.zeros(num_vars)
         row_eb[idx_w(i)] = 1.0
         row_eb[idx_b_eb] = 1.0
-        row_eb[idx_z] = alpha[i] * L
+        row_eb[idx_z] = alpha[i] * L[i]
         A_rows.append(row_eb)
         b_l.append(-np.inf)
         b_u.append(alpha[i])
@@ -81,21 +86,21 @@ def solve_maxband_milp(q, s, travel_time, L, C_min=60.0, C_max=150.0, g_min=10.0
         row_wb = np.zeros(num_vars)
         row_wb[idx_wbar(i)] = 1.0
         row_wb[idx_b_wb] = 1.0
-        row_wb[idx_z] = alpha[i] * L
+        row_wb[idx_z] = alpha[i] * L[i]
         A_rows.append(row_wb)
         b_l.append(-np.inf)
         b_u.append(alpha[i])
 
     # 2. Loop closure equality constraints between adjacent intersections (i, i+1):
     # (w_i - w_{i+1}) + (wbar_i - wbar_{i+1}) + (t_EB + t_WB)*z + (r_i - r_{i+1}) - m_i = 0
-    # Note: r_i - r_{i+1} = (alpha_{i+1} - alpha_i) + (alpha_i - alpha_{i+1}) * L * z
+    # Note: r_i - r_{i+1} = (alpha_{i+1} - alpha_i) + (alpha_i L_i - alpha_{i+1} L_{i+1}) * z
     for i in range(N - 1):
         row = np.zeros(num_vars)
         row[idx_w(i)] = 1.0
         row[idx_w(i + 1)] = -1.0
         row[idx_wbar(i)] = 1.0
         row[idx_wbar(i + 1)] = -1.0
-        row[idx_z] = 2.0 * travel_time[i] + (alpha[i] - alpha[i + 1]) * L
+        row[idx_z] = 2.0 * travel_time[i] + alpha[i] * L[i] - alpha[i + 1] * L[i + 1]
         row[idx_m(i)] = -1.0
 
         rhs = alpha[i] - alpha[i + 1]
@@ -111,16 +116,17 @@ def solve_maxband_milp(q, s, travel_time, L, C_min=60.0, C_max=150.0, g_min=10.0
     )
     elapsed = time.perf_counter() - t0
 
+    if not res.success:
+        raise RuntimeError(f"MAXBAND failed: {res.message}")
+
     # Convert MILP solution back to physical (C, g, w) coordinates
     z_opt = res.x[idx_z]
     C_opt = 1.0 / z_opt
     g_opt = alpha * (C_opt - L)
 
-    # Start of green at light i relative to light 0:
-    # Red starts at 0, lasts r_i * C; EB band starts at (r_i + w_i) * C
-    r_opt = 1.0 - g_opt / C_opt
-    w_eb_vals = np.array([res.x[idx_w(i)] for i in range(N)])
-    green_starts = (r_opt + w_eb_vals) % 1.0
-    w_opt = (green_starts - green_starts[0]) % 1.0
-
+    # w_i is the forward band's slack after green starts, not a signal offset.
+    # Unwrap the arrival clock along the route, then anchor the first light at zero.
+    slack = res.x[3:3 + N]
+    arrival = np.r_[0.0, np.cumsum(travel_time)] / C_opt
+    w_opt = (arrival + slack[0] - slack) % 1.0
     return C_opt, g_opt, w_opt, elapsed, res

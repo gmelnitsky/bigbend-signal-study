@@ -188,7 +188,7 @@ def paired_comparison(formula_rows, simulator_rows):
     reference = {(r["route_seed"], r["sumo_seed"]): r["delay_veh_h_per_h"] for r in formula_rows}
     candidate = {(r["route_seed"], r["sumo_seed"]): r["delay_veh_h_per_h"] for r in simulator_rows}
     if not reference or reference.keys() != candidate.keys() or len(reference) != len(formula_rows) or len(candidate) != len(simulator_rows):
-        raise ValueError("Study 1 requires one run of each plan on each matched evaluation draw.")
+        raise ValueError("Paired evaluation requires one run of each plan on each matched evaluation draw.")
     pairs = [{"route_seed": route, "sumo_seed": driving, "formula_delay": ref, "simulator_delay": candidate[(route, driving)],
               "saving": ref - candidate[(route, driving)]} for (route, driving), ref in sorted(reference.items())]
     savings = [pair["saving"] for pair in pairs]

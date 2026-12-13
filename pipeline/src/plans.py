@@ -1,4 +1,4 @@
-"""Canonical timing-plan format + baseline generators + readers for outside formats.
+"""Canonical timing-plan format and baseline generators.
 
 Plan JSON (plans/<name>.json):
 { "name": str, "source": str, "C": float (common cycle, s),
@@ -6,8 +6,6 @@ Plan JSON (plans/<name>.json):
   "phase_allocation": "demand" | "nominal" (optional), "notes": str }
 g_main is effective Big Bend green. Side green is C - L_i - g_main.
 offset_s is the start of the Big Bend block in the shared clock.
-
-The ONLY place that knows Michael + Noah's output format is `from_their_format()` below.
 """
 import argparse
 import json
@@ -113,7 +111,7 @@ def estimated_current(cor):
     a = tomllib.load(open(ROOT/"config/assumptions.toml", "rb"))["current_timing"]
     L = cor["params"]["L_s"]; C = a["C_s"]
     lights = {l["id"]: dict(g_main=round((C-L)*a["main_share"], 2), offset_s=0.0) for l in cor["lights"]}
-    return dict(name="estimated-current", source=f"ASSUMED placeholder ({a['evidence']})", C=C, lights=lights, L_s=L,
+    return dict(name="estimated-current", source=f"Assumed timing ({a['evidence']})", C=C, lights=lights, L_s=L,
                 notes="replace with stopwatch or County timing sheets")
 
 
@@ -163,12 +161,6 @@ def sumo_coordinated(cor):
                 C=C, lights=lights, L_s=base["L_s"], notes="SUMO built-in green-wave coordination")
 
 
-def from_their_format(path):
-    """Adapter for Michael + Noah's plan files. FORMAT UNKNOWN YET: fill this in when their format arrives.
-    Expected to return a plan dict in the canonical format above."""
-    raise NotImplementedError("Waiting for Michael + Noah's plan-file format")
-
-
 def formula_score(cor, plan):
     """Separate the valid surrogate scores from unsupported or saturated plans."""
     if any("C" in v and v["C"] != plan["C"] for v in plan["lights"].values()):
@@ -202,7 +194,7 @@ def main():
                                source="County-derived fixed-time sensitivity, nominal phase splits with the same block offsets"))
     if (SUMO/"routes.rou.xml").exists():
         candidates.append(sumo_coordinated(cor))
-    full = formula_plan(cor, "formula-optimum-standin", "Formula stand-in, multistart SLSQP with variable cycle", args.starts)
+    full = formula_plan(cor, "formula-optimum-standin", "Variable-cycle formula with multistart SLSQP", args.starts)
     candidates.append(full)
     C = reference["C"]
     g = [reference["lights"][light["id"]]["g_main"] for light in cor["lights"]]

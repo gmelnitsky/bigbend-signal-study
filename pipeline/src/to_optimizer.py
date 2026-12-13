@@ -1,9 +1,7 @@
-"""corridor.json -> Michael + Noah's optimizer input.
+"""Export approach volumes, saturation flows, travel times and timing limits.
 
-THE ONLY FILE that knows their input format. Their format hasn't arrived, so this writes our proposed template:
-  build/optimizer_input.json : lights (ordered N->S) with q (veh/h) and s (veh/h) per approach, links with tau (s), params
-  build/optimizer_input.csv  : same per-approach numbers as a flat table, with a `source` column (measured/derived/assumed)
-When their format arrives, change `write_theirs()` only.
+The comparison in models/compare_models.py consumes optimizer_input.json.
+The companion CSV lists each approach and the source of its volume estimate.
 """
 import sys, json, csv, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -31,11 +29,6 @@ def template(cor):
     )
 
 
-def write_theirs(cor):
-    """Placeholder: convert to Michael + Noah's format once known."""
-    return None
-
-
 def main():
     cor = corridor()
     json.dump(template(cor), open(BUILD/"optimizer_input.json", "w"), indent=1)
@@ -45,7 +38,6 @@ def main():
         for l in cor["lights"]:
             for d, a in l["approaches"].items():
                 w.writerow([l["id"], l["name"], d, a["q_vph"], a["s_vph"], a["lanes"], light_L(cor, l), a["q_source"], a["q_evidence"]])
-    write_theirs(cor)
     print("wrote build/optimizer_input.json and build/optimizer_input.csv")
 
 
